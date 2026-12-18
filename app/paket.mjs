@@ -52,7 +52,7 @@ alla.sort();
 const files = alla.map((p) => ({ name: path.relative(WWW, p).split(path.sep).join('/'), data: fs.readFileSync(p) }));
 if (!files.some((f) => f.name === 'index.html')) throw new Error('index.html saknas i app/www');
 // Sonniss-licensen förbjuder vidarespridning: paketet läggs publikt på GitHub Pages och får aldrig ha de slingorna
-const { SONNISS } = await import(new URL('../tools/miljoljud.mjs', import.meta.url));
+const SONNISS = ['landsbygd_gok', 'brand_stor'];   // spärren står kvar: Sonniss-filer får aldrig hamna i paketet
 const sonniss = files.filter((f) => SONNISS.some((n) => f.name.endsWith(`/${n}.m4a`)));
 if (sonniss.length) throw new Error(`Sonniss-ljud får inte ligga i självuppdateringen: ${sonniss.map((f) => f.name).join(', ')}`);
 const vfil = files.find((f) => f.name === 'js/config.js')?.data.toString() || '';
