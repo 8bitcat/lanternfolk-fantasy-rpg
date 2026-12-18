@@ -1,6 +1,6 @@
-# Lanternfolk – App Store page in Norwegian Bokmål (no)
+# Lanternfolk – App Store page (no)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/nb.js`.
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +9,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Koselige pikseleventyr
+Turbasert pikselfantasy-RPG
 ```
 
 **Promotional Text** (max 170)
 ```
-Du er den nye skriveren i et lite eventyrerlaug. Velg oppdrag fra tavlen, send ut grupper på tre helter og les hva som skjedde når de kommer hjem.
+Solen har sluttet å stå opp i Duskmere. Led en karavane av modige små dyr med lykter, vinn turbaserte kamper og tenn de mørke landsbyene én etter én.
 ```
 
 **Description** (max 4,000)
 ```
-Velkommen til Lanternfolk, en liten grenseby med et travelt eventyrerlaug – og du er den nye skriveren. Bønder, prester og sjøfolk setter opp problemene sine på OPPDRAGSTAVLEN. Det er opp til deg å velge hvem som drar.
+Solen står ikke lenger opp i Duskmere, og nattskapningene har sneket seg inn i landsbyene. Bare Lanternfolket bærer fortsatt lys. Led karavanen deres langs nattveiene og tenn hver eneste landsbylykt igjen.
 
-VELG ET OPPDRAG, SETT SAMMEN EN GRUPPE
-Hvert oppdrag viser risikoen, hvor lang tid det tar og hvilke klasser det trenger. Sett sammen en gruppe på tre helter, sjekk sjansen for å lykkes og trykk på SEND UT.
+TURBASERTE KAMPER MED TRE TRYKK
+Trykk på en følgesvenn, en evne og et mål. Når alle har handlet, slår nattskapningene tilbake. Korte kamper som er lette å lære, med ekte taktikk: Mossas Slim pluss Sir Bristles Piggrull gir dobbel skade, Lyktestrålen er ekstra sterk mot skygger, og en redd ulv står over turen sin. Vil du heller se på? Slå på Auto og 2× fart.
 
-EVENTYR I EKTE TID
-Gruppene reiser i ekte tid, fra to minutter til seks timer. Følg dem som små figurer på kartet mens du gjør andre ting. Når de kommer hjem, har de med seg gull, utstyr, rykte og en kort, morsom historie til laugets loggbok.
+FØLGESVENNER MED PERSONLIGHET
+• Sir Bristle – en pinnsvinridder med tornskjold
+• Mossa – en froskeheks som brygger slim og helbredelse
+• Strawick – et fugleskremsel med en lykt full av lys
+• Nutkin, Rufus og Bruno – en ekornbueskytter, en reveskald og en grevlingsmed som blir med underveis
+• Luna månefuglen, Tuva isbjørnungen, Vinja snøharen og Flicker, den sjeldne ildfluemagikeren
+Hver følgesvenn har tre evner, utstyrsplasser for et våpen og en amulett, og et ferdighetstre i fem trinn som låses opp når de går opp i nivå.
 
-HELTER MED KARAKTER
-• Ridder – modig, i en hjelm som er litt for stor
-• Heks – søvnig, i en kappe av lappeteppe
-• Tyv – godhjertet, under en dyp hette
-• Bueskytter – med en fjær i lua
-• Tidevannsprest – fra Saltkysten
-• Glødesmed – fra Askefjellene
-• Runeskald – fra Frostvidda, synger for ulvene
-Gi hver helt et våpen, en rustning og en amulett, få dem opp i nivå og verv nye.
+ET KART OVER MØRKE LANDSBYER
+Hver vei har tre til fem kamper, og helsen følger med fra kamp til kamp. Vinn den siste kampen, så tennes landsbylykten: landsbyboerne åpner butikken sin, og noen landsbyer sender en ny følgesvenn. Ti landsbyer i to områder – Dysterskogen og det snødekte Frostdalen – voktet av Skyggehjorten og Vintervokteren.
 
-ET KART SOM VOKSER
-Laugets RYKTE åpner nye områder: Bjørnebærdalen, Tåkeskogen, Saltkysten og Askefjellene, hvert med egne oppdrag og en egen helt å møte. Bak nordpasset venter en helt ny snøverden: Frostvidda, med yetier, frostdrager og lyktelandsbyen Lyktholm. Trofeer fra løste oppdrag fyller hyllene i laugshallen.
+LEIRLYKTEN
+Tilbake i leiren samler den store lykten lykteolje, selv mens du er borte. Bruk den til å heve følgesvennenes nivå og låse opp ferdighetstrærne deres.
 
 NOE NYTT HVER DAG
-Nye oppdrag hver dag, tre daglige ærend, et ukeoppdrag fortalt i flere deler og en daglig gave med en rekke av dager. Samle rare rariteter til Raritetshylla, heng opp bannere og ha et kjæledyr ved peisen, ta 16 prestasjoner og klatre på topplistene i Game Center.
+• En daglig gave med sju kort – går du glipp av en dag, holder rekken likevel
+• En daglig vei med tilfeldige nattskapninger og en bonus
+• Nattkjempen, en ukentlig sjef som alle kan utfordre
+• 14 prestasjoner og ledertavler i Game Center
+• Venner: bytt en sekssifret kode, se hverandres tente landsbyer og send en gave hver dag
 
-HJELP EN VENN
-Bytt en sekssifret vennekode, lån ut en helt til en venns laug og få en del av byttet. Ingen kontoer, ingen chat.
+Varm, håndlaget pikselgrafikk, et koselig lydspor og vennlige varsler når leirlykten er full.
 
-Varm pikselkunst, myke lyder og et varsel når en gruppe er hjemme igjen.
-
-Gratis å spille, uten reklame, uten tilfeldige heltetrekninger og uten sporing. Alt kan låses opp ved å spille; kjøp sparer bare tid og gir flere gruppeplasser. Valgfrie kjøp: Raske Hester, Startlaug, Tredje Bord, Askefjellkartet, Frostvidda-ekspedisjonen, Lyktepakken og Laugets Gullnøkkel.
+Gratis å spille, uten reklame og uten lootbokser. Alle områder kan fullføres gratis. Valgfrie kjøp er faste pakker: Krukke med lykteolje, Startkaravane, Lyktesmedens lager, Frostdal-pakken og Den store karavanen.
 
 Tilgjengelig på 15 språk.
 ```
 
-**Keywords** (max 100, commas without spaces)
+**Keywords** (max 100)
 ```
-idle,rpg,eventyr,ridder,heks,tyv,bueskytter,fantasy,pixel,vertshus,laug,gruppe,verve,strategi
+lykt,koselig,eventyr,taktikk,strategi,helter,dyr,rollespill,lag,retro,offline,karavane,landsby,quest
 ```
 
 **What's New**
 ```
-NYTT NAVN, MER Å GJØRE
-• Lanternfolk heter nå Lanternfolk
-• Festpass: åtte trinn med belønninger hver fest, gratis for alle
-• Smia gjør tre ting om til én bedre
-• Ukens udyr: hele lauget jakter på det sammen
-• Ekspedisjoner over natten med større bytte
-• Heltene har stjerner og egenskaper, og utstyret synes
-• Gaver og toppliste med venner
-• Vårfesten i mars og en sjelden helt i butikken
+Den første versjonen av Lanternfolk.
 ```
 
 **Support URL**

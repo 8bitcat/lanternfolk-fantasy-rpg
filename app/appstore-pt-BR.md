@@ -1,6 +1,5 @@
-# Lanternfolk – App Store page in Brazilian Portuguese (pt-BR)
-
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/pt.js`.
+# Lanternfolk – App Store page (pt-BR)
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +8,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Missões de fantasia em pixel
+RPG pixel art por turnos
 ```
 
 **Promotional Text** (max 170)
 ```
-Você cuida do balcão de uma pequena guilda de aventureiros. Escolha missões no mural, envie grupos de três heróis e leia o que aconteceu quando eles voltarem.
+O sol parou de nascer em Duskmere. Lidere uma caravana de bichinhos corajosos com lanternas, vença batalhas por turnos e ilumine as vilas escuras uma a uma.
 ```
 
 **Description** (max 4,000)
 ```
-Bem-vindo a Lanternfolk, uma pequena cidade de fronteira com uma guilda de aventureiros sempre movimentada – e você é quem cuida do balcão. Fazendeiros, padres e marinheiros afixam seus problemas no MURAL DE MISSÕES. Cabe a você escolher quem vai.
+O sol não nasce mais em Duskmere, e as criaturas da noite invadiram as vilas. Só o Povo das Lanternas ainda carrega a luz. Lidere a caravana deles pelas estradas da noite e acenda de novo a lanterna de cada vila.
 
-ESCOLHA UMA MISSÃO, MONTE UM GRUPO
-Cada missão mostra o risco, quanto tempo leva e quais classes precisa. Monte um grupo de três heróis, confira a chance de sucesso e toque em ENVIAR.
+BATALHAS POR TURNOS EM TRÊS TOQUES
+Toque em um companheiro, uma habilidade e um alvo. Quando todos tiverem agido, as criaturas da noite contra-atacam. Batalhas curtas, fáceis de aprender, com tática de verdade: a Gosma da Mossa mais a Rolada Espinhosa do Sir Bristle causam dano dobrado, o Raio da Lanterna é extraforte contra sombras e um lobo assustado perde a vez. Prefere assistir? Ative o Auto e a velocidade 2×.
 
-AVENTURAS EM TEMPO REAL
-Os grupos viajam em tempo real, de dois minutos a seis horas. Acompanhe as figurinhas no mapa enquanto faz outras coisas. Quando voltam, trazem ouro, equipamento, reputação e uma historinha divertida para o diário da guilda.
+COMPANHEIROS CHEIOS DE PERSONALIDADE
+• Sir Bristle – um cavaleiro ouriço com um escudo de espinhos
+• Mossa – uma bruxa sapo que prepara gosma e poções de cura
+• Strawick – um espantalho com uma lanterna cheia de luz
+• Nutkin, Rufus e Bruno – um esquilo arqueiro, uma raposa barda e um texugo ferreiro que se juntam pelo caminho
+• Luna, a Coruja da Lua, Tuva, a Filhote de Urso-Polar, Vinja, a Lebre da Neve, e Flicker, o raro Mago Vaga-lume
+Cada companheiro tem três habilidades, espaços de equipamento para uma arma e um amuleto, e uma árvore de habilidades de cinco etapas que se desbloqueia conforme sobe de nível.
 
-HERÓIS COM PERSONALIDADE
-• Cavaleiro – corajoso, com um elmo um pouco grande demais
-• Bruxa – sonolenta, com uma capa de retalhos
-• Ladrão – bom de coração, sob um capuz fundo
-• Arqueiro – com uma pena no chapéu
-• Padre da Maré – da Costa do Sal
-• Ferreiro Ígneo – dos Picos de Cinza
-• Bardo Rúnico – da Serra Fria, canta para os lobos
-Dê a cada herói uma arma, uma armadura e um amuleto, suba o nível deles e recrute novos.
+UM MAPA DE VILAS NO ESCURO
+Cada estrada tem de três a cinco batalhas, e sua vida continua de uma para a outra. Vença a última batalha e a lanterna da vila se acende: os moradores abrem a loja, e algumas vilas mandam um novo companheiro. Dez vilas em duas regiões – o Bosque Sombrio e o nevado Vale Gelado – guardadas pelo Cervo Sombrio e pelo Guardião do Inverno.
 
-UM MAPA QUE CRESCE
-A REPUTAÇÃO da guilda abre novas regiões: Vale das Amoras, Bosque da Névoa, Costa do Sal e os Picos de Cinza, cada uma com suas próprias missões e seu próprio herói para conhecer. Além do passo do norte fica um mundo nevado todo novo: a Serra Fria, com yetis, dragões de gelo e Lyktholm, a vila das lanternas. Os troféus das missões cumpridas enchem as estantes do salão da guilda.
+A LANTERNA DO ACAMPAMENTO
+De volta ao acampamento, a grande lanterna junta óleo de lanterna mesmo quando você está fora. Gaste-o para subir o nível dos companheiros e desbloquear suas árvores de habilidades.
 
 ALGO NOVO TODO DIA
-Missões novas todo dia, três tarefas do dia, uma missão da semana contada em várias partes e um presente diário com sequência de dias. Junte curiosidades estranhas para a estante de Curiosidades, pendure estandartes e tenha um bichinho junto à lareira, ganhe 16 conquistas e suba nos placares do Game Center.
+• Um presente diário com sete cartas – se perder um dia, sua sequência continua
+• Uma estrada diária com criaturas da noite aleatórias e um bônus
+• O Gigante da Noite, um chefe semanal que todos podem desafiar
+• 14 conquistas e rankings no Game Center
+• Amigos: troquem um código de seis dígitos, vejam as vilas iluminadas um do outro e mandem um presente todo dia
 
-AJUDE UM AMIGO
-Troque um código de amigo de seis dígitos, empreste um herói para a guilda de um amigo e ganhe parte do espólio. Sem contas, sem chat.
+Pixel art caloroso e feito à mão, uma trilha sonora aconchegante e notificações suaves quando a lanterna do acampamento está cheia.
 
-Pixel art aconchegante, sons suaves e um aviso quando um grupo volta para casa.
-
-Grátis para jogar, sem anúncios, sem sorteio de heróis e sem rastreamento. Tudo pode ser desbloqueado jogando; as compras só economizam tempo e dão mais vagas de grupo. Compras opcionais: Cavalos Velozes, Guilda Inicial, Terceira Mesa, Mapa dos Picos, Expedição Gelada, Pacote Lanterna e a Chave de Ouro.
+Grátis para jogar, sem anúncios e sem caixas de recompensa. Todas as regiões podem ser concluídas de graça. As compras opcionais são pacotes fixos: Pote de óleo de lanterna, Caravana Inicial, Armazém do Lanterneiro, Pacote Vale Gelado e A Grande Caravana.
 
 Disponível em 15 idiomas.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,aventura,grupo,cavaleiro,bruxa,ladrão,arqueiro,fantasia,pixel,taverna,guilda,recrutar
+lanterna,aconchegante,aventura,tática,estratégia,heróis,animais,missão,equipe,retrô,offline,fofo
 ```
 
 **What's New**
 ```
-NOVO NOME, MAIS PARA FAZER
-• Lanternfolk agora se chama Lanternfolk
-• Passe da festa: oito degraus de prêmios em cada festa, grátis para todos
-• A Forja transforma três itens em um melhor
-• Fera da semana: a guilda inteira a caça junta
-• Expedições noturnas com mais saque
-• Os heróis têm estrelas e traços, e o equipamento aparece
-• Presentes e ranking com amigos
-• A Festa da Primavera em março e uma heroína rara na loja
+A primeira versão de Lanternfolk.
 ```
 
 **Support URL**

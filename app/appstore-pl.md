@@ -1,6 +1,6 @@
-# Lanternfolk – App Store page in Polish (pl)
+# Lanternfolk – App Store page (pl)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/pl.js`.
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +9,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Przytulne pikselowe przygody
+Turowe pikselowe RPG fantasy
 ```
 
 **Promotional Text** (max 170)
 ```
-Obejmujesz posadę skryby w małej gildii poszukiwaczy przygód. Wybieraj zadania z tablicy, wysyłaj trzyosobowe drużyny i czytaj, co się stało, gdy wrócą.
+W Duskmere słońce przestało wschodzić. Poprowadź karawanę dzielnych zwierzątek z latarniami, wygrywaj turowe bitwy i rozświetlaj mroczne wioski jedną po drugiej.
 ```
 
 **Description** (max 4,000)
 ```
-Witaj w Lanternfolk, małym miasteczku na pograniczu z ruchliwą gildią poszukiwaczy przygód – a ty właśnie obejmujesz w niej posadę skryby. Rolnicy, kapłani i marynarze przypinają swoje kłopoty do tablicy. TABLICA ZADAŃ czeka, a to ty decydujesz, kto wyrusza.
+W Duskmere słońce już nie wschodzi, a nocne stwory wkradły się do wiosek. Tylko Lanternfolk wciąż niosą światło. Poprowadź ich karawanę nocnymi drogami i zapal na nowo latarnię w każdej wiosce.
 
-WYBIERZ ZADANIE, ZBIERZ DRUŻYNĘ
-Każde zadanie pokazuje ryzyko, czas trwania i potrzebne klasy. Złóż drużynę z trzech bohaterów, sprawdź szansę na sukces i dotknij WYŚLIJ.
+TUROWE BITWY W TRZECH DOTKNIĘCIACH
+Dotknij towarzysza, umiejętności i celu. Gdy wszyscy wykonają ruch, nocne stwory kontratakują. Krótkie bitwy, łatwe do opanowania, z prawdziwą taktyką: Śluz Mossy w połączeniu z Kolczastą Kulą Sir Bristle'a zadaje podwójne obrażenia, Promień Latarni jest wyjątkowo silny przeciwko cieniom, a przestraszony wilk traci turę. Wolisz patrzeć? Włącz Auto i prędkość 2×.
 
-PRZYGODY W CZASIE RZECZYWISTYM
-Drużyny podróżują na prawdziwych licznikach czasu, od dwóch minut do sześciu godzin. Oglądaj je jako małe postacie na mapie, gdy zajmujesz się czymś innym. Po powrocie przynoszą złoto, sprzęt, sławę i krótką, zabawną historię do kroniki gildii.
+TOWARZYSZE Z CHARAKTEREM
+• Sir Bristle – jeż rycerz z cierniową tarczą
+• Mossa – żabia wiedźma, która warzy śluz i mikstury leczące
+• Strawick – strach na wróble z latarnią pełną światła
+• Nutkin, Rufus i Bruno – wiewiórka łuczniczka, lis bard i borsuk kowal, którzy dołączają po drodze
+• Luna Księżycowa Sowa, Tuva Mały Niedźwiedź Polarny, Vinja Śnieżny Zając i Flicker, rzadki Mag Świetlików
+Każdy towarzysz ma trzy umiejętności, miejsca na broń i amulet oraz pięciostopniowe drzewko umiejętności, które odblokowuje się wraz z poziomami.
 
-BOHATEROWIE Z CHARAKTEREM
-• Rycerz – odważny, w nieco za dużym hełmie
-• Wiedźma – senna, w płaszczu z łatek
-• Złodziej – dobre serce pod głębokim kapturem
-• Łuczniczka – z piórkiem przy czapce
-• Kapłan Fal – z Solnego Brzegu
-• Kowal Żaru – z Popielnych Gór
-• Skald Run – z Mroźnych Hal, śpiewa wilkom
-Daj każdemu bohaterowi broń, zbroję i amulet, podnoś ich poziom i werbuj nowych.
+MAPA MROCZNYCH WIOSEK
+Każda droga to od trzech do pięciu bitew, a zdrowie przechodzi z bitwy na bitwę. Wygraj ostatnią bitwę, a latarnia wioski zapłonie: mieszkańcy otworzą sklep, a niektóre wioski przyślą nowego towarzysza. Dziesięć wiosek w dwóch krainach – Mrocznym Lesie i zaśnieżonej Mroźnej Dolinie – strzeżonych przez Cienistego Jelenia i Strażnika Zimy.
 
-ROSNĄCA MAPA
-SŁAWA gildii otwiera nowe krainy: Jeżynową Dolinę, Mglisty Las, Solny Brzeg i Popielne Góry – każda ma własne zadania i własnego bohatera do poznania. Za północną przełęczą czeka zupełnie nowy, śnieżny świat: Mroźne Hale, z yeti, mroźnymi smokami i wioską lampionów Lyktholm. Trofea z ukończonych zadań zapełniają półki w sali gildii.
+LATARNIA OBOZOWA
+W obozie wielka latarnia zbiera olej do latarni, nawet gdy cię nie ma. Wydawaj go, by podnosić poziomy towarzyszy i odblokowywać ich drzewka umiejętności.
 
 CODZIENNIE COŚ NOWEGO
-Świeże zadania każdego dnia, trzy cele dnia, zadanie tygodnia opowiedziane w kilku częściach i codzienny prezent za serię. Zbieraj dziwne drobiazgi na Półkę dziwów, wieszaj sztandary, trzymaj zwierzaka przy ognisku, zdobądź 16 osiągnięć i wspinaj się w rankingach Game Center.
+• Codzienny prezent z siedmioma kartami – opuszczony dzień nie przerywa serii
+• Codzienna droga z losowymi nocnymi stworami i bonusem
+• Nocny Olbrzym, cotygodniowy boss, z którym każdy może się zmierzyć
+• 14 osiągnięć i rankingi w Game Center
+• Znajomi: wymieńcie się sześciocyfrowym kodem, oglądajcie swoje rozświetlone wioski i wysyłajcie sobie prezent codziennie
 
-POMÓŻ ZNAJOMEMU
-Wymieńcie się sześciocyfrowymi kodami, użycz bohatera do gildii znajomego i zgarnij część łupu. Bez kont, bez czatu.
+Ciepła, ręcznie robiona grafika pikselowa, przytulna muzyka i delikatne powiadomienia, gdy latarnia obozowa jest pełna.
 
-Ciepła grafika pixel art, łagodne dźwięki i powiadomienie, gdy drużyna wróci do domu.
-
-Darmowa gra bez reklam, bez losowania bohaterów i bez śledzenia. Wszystko da się odblokować, grając; zakupy tylko oszczędzają czas i dodają miejsca na drużyny. Opcjonalne zakupy: Rącze konie, Gildia startowa, Trzeci stół, Mapa Popielnych Gór, Wyprawa w Mroźne Hale, Pakiet Lampionów i Złoty klucz gildii.
+Darmowa gra bez reklam i bez skrzynek z łupami. Każdą krainę można ukończyć za darmo. Opcjonalne zakupy to stałe pakiety: Słoik oleju do latarni, Karawana na start, Magazyn Mistrza Latarni, Pakiet Mroźnej Doliny i Wielka Karawana.
 
 Dostępna w 15 językach.
 ```
 
-**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
+**Keywords** (max 100)
 ```
-idle,rpg,przygoda,rycerz,wiedźma,złodziej,łucznik,fantasy,pixel,gildia,karczma,misja,drużyna
+latarnia,przytulna,przygoda,taktyka,strategia,bohater,zwierzęta,drużyna,retro,offline,karawana
 ```
 
-**What's New** (only used from the first update on)
+**What's New**
 ```
-NOWA NAZWA, WIĘCEJ DO ROBOTY
-• Lanternfolk nazywa się teraz Lanternfolk
-• Przepustka święta: osiem stopni nagród w każde święto, za darmo dla wszystkich
-• Kuźnia zamienia trzy przedmioty w jeden lepszy
-• Bestia tygodnia: cała gildia poluje na nią razem
-• Nocne wyprawy z większym łupem
-• Bohaterowie mają gwiazdki i cechy, a ich ekwipunek widać
-• Prezenty i ranking ze znajomymi
-• Święto Wiosny w marcu i rzadka bohaterka w sklepie
+Pierwsza wersja Lanternfolk.
 ```
 
 **Support URL**

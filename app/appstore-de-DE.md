@@ -1,6 +1,5 @@
-# Lanternfolk – die deutsche App-Store-Seite (de-DE)
-
-Übersetzt aus `app/appstore-en.md`. Gelesen von `node asc/asc-app.mjs` (die Codeblöcke unter jeder fetten Überschrift).
+# Lanternfolk – App Store page (de-DE)
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +8,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Gemütliche Pixel-Abenteuer
+Rundenbasiertes Pixel-RPG
 ```
 
 **Promotional Text** (max 170)
 ```
-Du führst die Bücher einer kleinen Abenteurergilde. Wähle Aufträge vom Brett, schick Dreiergruppen los und lies, was passiert ist, wenn sie heimkommen.
+In Duskmere geht die Sonne nicht mehr auf. Führe eine Karawane mutiger kleiner Tiere mit Laternen, gewinne Rundenkämpfe und erhelle ein dunkles Dorf nach dem anderen.
 ```
 
 **Description** (max 4,000)
 ```
-Willkommen in Lanternfolk, einer kleinen Grenzstadt mit einer geschäftigen Abenteurergilde – und ab heute führst du dort die Bücher. Bauern, Priester und Seeleute hängen ihre Sorgen ans AUFTRAGSBRETT. Du entscheidest, wer loszieht.
+In Duskmere geht die Sonne nicht mehr auf, und die Nachtwesen haben sich in die Dörfer geschlichen. Nur das Laternenvolk trägt noch Licht. Führe seine Karawane über die nächtlichen Straßen und entzünde jede Dorflaterne aufs Neue.
 
-AUFTRAG WÄHLEN, GRUPPE BILDEN
-Jeder Auftrag zeigt sein Risiko, seine Dauer und welche Klassen er braucht. Stell eine Gruppe aus drei Helden zusammen, prüfe ihre Erfolgschance und tippe auf LOSSCHICKEN.
+RUNDENKÄMPFE MIT DREI TIPPS
+Tippe auf einen Gefährten, eine Fähigkeit und ein Ziel. Wenn alle gehandelt haben, schlagen die Nachtwesen zurück. Kurze Kämpfe, schnell gelernt, mit echter Taktik: Mossas Schleim plus Sir Bristles Stachelrolle macht doppelten Schaden, der Laternenstrahl ist besonders stark gegen Schatten, und ein verängstigter Wolf setzt eine Runde aus. Lieber zuschauen? Schalte Auto und 2× Tempo ein.
 
-ABENTEUER IN ECHTZEIT
-Gruppen reisen mit echten Timern, von zwei Minuten bis zu sechs Stunden. Sieh ihnen als winzige Figuren auf der KARTE zu, während du etwas anderes machst. Zurück bringen sie Gold, Ausrüstung, Ruf und eine kurze, lustige Geschichte fürs Gildenbuch.
+GEFÄHRTEN MIT CHARAKTER
+• Sir Bristle – ein Igelritter mit Dornenschild
+• Mossa – eine Froschhexe, die Schleim und Heiltränke braut
+• Strawick – eine Vogelscheuche mit einer Laterne voller Licht
+• Nutkin, Rufus und Bruno – ein Eichhörnchen-Bogenschütze, ein Fuchsbarde und ein Dachsschmied, die sich unterwegs anschließen
+• Luna die Mondeule, Tuva das Eisbärjunge, Vinja der Schneehase und Flicker, der seltene Glühwürmchen-Magier
+Jeder Gefährte hat drei Fähigkeiten, Ausrüstungsplätze für eine Waffe und einen Talisman und einen fünfstufigen Talentbaum, der sich mit jedem Level weiter öffnet.
 
-HELDEN MIT CHARAKTER
-• Ritter – mutig, mit einem etwas zu großen Helm
-• Hexe – verschlafen, im Flickenumhang
-• Dieb – gutherzig, unter einer tiefen Kapuze
-• Schütze – mit einer Feder am Hut
-• Flutpriester – von der Salzküste
-• Glutschmied – aus den Aschegipfeln
-• Runenskalde – aus Frostfjell, singt für die Wölfe
-Gib jedem Helden Waffe, Rüstung und Amulett, steigere seine Stufe und wirb neue an.
+EINE KARTE VOLLER DUNKLER DÖRFER
+Jede Straße hat drei bis fünf Kämpfe, und deine Lebenspunkte bleiben zwischen ihnen erhalten. Gewinne den letzten Kampf, und die Dorflaterne leuchtet: Die Dorfbewohner öffnen ihren Laden, und manche Dörfer schicken dir einen neuen Gefährten. Zehn Dörfer in zwei Regionen – Düsterwald und das verschneite Frosttal – bewacht vom Schattenhirsch und vom Winterwächter.
 
-EINE WACHSENDE KARTE
-Der RUF der Gilde öffnet neue Gebiete: Brombeertal, Nebelwald, Salzküste und die Aschegipfel, jedes mit eigenen Aufträgen und einem eigenen Helden. Hinter dem Nordpass wartet eine ganz neue Schneewelt: Frostfjell, mit Yetis, Frostdrachen und dem Laternendorf Lyktholm. Trophäen aus erledigten Aufträgen füllen die Regale der Gildenhalle.
+DIE LAGERLATERNE
+Zurück im Lager sammelt die große Laterne Laternenöl, auch wenn du nicht spielst. Gib es aus, um deine Gefährten aufzuleveln und ihre Talentbäume freizuschalten.
 
 JEDEN TAG ETWAS NEUES
-Jeden Tag frische Aufträge, drei Tagesaufgaben, ein Wochenauftrag in mehreren Teilen und ein Tagesgeschenk mit Serie. Sammle seltsame Raritäten für das Raritätenregal, häng Banner auf, halte ein Haustier am Feuer, hol dir 16 Erfolge und klettere in den Bestenlisten im Game Center nach oben.
+• Ein Tagesgeschenk mit sieben Karten – verpasst du einen Tag, bleibt deine Serie trotzdem bestehen
+• Eine Tagesstraße mit zufälligen Nachtwesen und einem Bonus
+• Der Nachtriese, ein wöchentlicher Boss, den jeder herausfordern kann
+• 14 Erfolge und Bestenlisten im Game Center
+• Freunde: Tauscht einen sechsstelligen Code, seht die erleuchteten Dörfer des anderen und schickt euch jeden Tag ein Geschenk
 
-HILF DEINEN FREUNDEN
-Tauscht einen sechsstelligen Gildencode aus, leih einem Freund einen Helden für seine Gilde und bekomm einen Teil der Beute. Keine Konten, kein Chat.
+Warme, handgemachte Pixelgrafik, ein gemütlicher Soundtrack und sanfte Mitteilungen, wenn die Lagerlaterne voll ist.
 
-Warme Pixelgrafik, sanfte Klänge und eine Mitteilung, wenn eine Gruppe wieder daheim ist.
+Kostenlos spielbar, ohne Werbung und ohne Lootboxen. Jede Region kann kostenlos abgeschlossen werden. Optionale Käufe sind feste Pakete: Krug Laternenöl, Startkarawane, Laternenschmied-Lager, Frosttal-Paket und Die Große Karawane.
 
-Kostenlos spielbar, ohne Werbung, ohne zufällige Heldenziehungen und ohne Tracking. Alles lässt sich durch Spielen freischalten; Käufe sparen nur Zeit und bringen mehr Gruppenplätze. Optionale Käufe: Schnelle Pferde, Startergilde, Dritter Tisch, Aschegipfel-Karte, Frostfjell-Expedition, Laternenpaket und Gilden-Goldschlüssel.
-
-In 15 Sprachen verfügbar.
+Verfügbar in 15 Sprachen.
 ```
 
-**Keywords** (max 100, Kommas ohne Leerzeichen)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,gilde,ritter,hexe,dieb,fantasy,pixel,taverne,quest,manager,rekrutieren,gemütlich,mission
+laterne,gemütlich,abenteuer,taktik,strategie,helden,tiere,gruppe,quest,retro,offline,rollenspiel
 ```
 
-**What's New** (erst ab dem ersten Update)
+**What's New**
 ```
-NEUER NAME, MEHR ZU TUN
-• Lanternfolk heißt jetzt Lanternfolk
-• Festpass: acht Stufen mit Belohnungen pro Fest, für alle gratis
-• Die Schmiede macht aus drei Gegenständen einen besseren
-• Ungeheuer der Woche: die ganze Gilde jagt es gemeinsam
-• Expeditionen über Nacht mit mehr Beute
-• Helden haben Sterne und Eigenschaften, ihre Ausrüstung ist sichtbar
-• Geschenke und Bestenliste mit Freunden
-• Das Frühlingsfest im März und eine seltene Heldin im Laden
+Die erste Version von Lanternfolk.
 ```
 
 **Support URL**

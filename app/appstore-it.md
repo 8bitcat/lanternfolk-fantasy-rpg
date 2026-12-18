@@ -1,6 +1,5 @@
-# Lanternfolk – la pagina App Store in italiano (it)
-
-Tradotta da `app/appstore-en.md`. Letta da `node asc/asc-app.mjs` (i blocchi di codice sotto ogni titolo in grassetto).
+# Lanternfolk – App Store page (it)
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +8,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Missioni fantasy in pixel art
+RPG fantasy pixel a turni
 ```
 
 **Promotional Text** (max 170)
 ```
-Tieni i registri di una piccola gilda di avventurieri. Scegli le missioni in bacheca, invia gruppi di tre eroi e scopri cosa è successo quando tornano.
+A Duskmere il sole non sorge più. Guida una carovana di piccoli animali coraggiosi con le lanterne, vinci battaglie a turni e illumina i villaggi uno dopo l'altro.
 ```
 
 **Description** (max 4,000)
 ```
-Benvenuto a Lanternfolk, una piccola città di confine con una gilda di avventurieri sempre affollata – e da oggi i suoi registri li tieni tu. Contadini, preti e marinai appendono i loro guai alla BACHECA. Sta a te scegliere chi parte.
+A Duskmere il sole non sorge più e le creature della notte si sono insinuate nei villaggi. Solo il Popolo delle Lanterne porta ancora la luce. Guida la sua carovana lungo le strade della notte e riaccendi la lanterna di ogni villaggio.
 
-SCEGLI UNA MISSIONE, FORMA UN GRUPPO
-Ogni missione mostra il rischio, quanto dura e quali classi servono. Forma un gruppo di tre eroi, controlla le probabilità di successo e tocca INVIA.
+BATTAGLIE A TURNI IN TRE TOCCHI
+Tocca un compagno, un'abilità e un bersaglio. Quando tutti hanno agito, le creature della notte contrattaccano. Battaglie brevi, facili da imparare, con vera tattica: la Melma di Mossa insieme al Rotolo Spinoso di Sir Bristle fa danno doppio, il Raggio di Lanterna è fortissimo contro le ombre e un lupo spaventato salta il turno. Preferisci guardare? Attiva Auto e la velocità 2×.
 
-AVVENTURE IN TEMPO REALE
-I gruppi viaggiano con timer reali, da due minuti a sei ore. Guardali muoversi come figurine sulla MAPPA mentre fai altro. Al ritorno portano oro, equipaggiamento, fama e una breve storia divertente per il diario della gilda.
+COMPAGNI CON CARATTERE
+• Sir Bristle – un cavaliere riccio con uno scudo di spine
+• Mossa – una strega rana che prepara melma e pozioni curative
+• Strawick – uno spaventapasseri con una lanterna piena di luce
+• Nutkin, Rufus e Bruno – uno scoiattolo arciere, una volpe bardo e un tasso fabbro che si uniscono lungo la strada
+• Luna la Civetta Lunare, Tuva la Cucciola d'Orso Polare, Vinja la Lepre delle Nevi e Flicker, il raro Mago Lucciola
+Ogni compagno ha tre abilità, slot per un'arma e un amuleto e un albero delle abilità in cinque passi che si sblocca salendo di livello.
 
-EROI CON CARATTERE
-• Cavaliere – coraggioso, con un elmo un po’ troppo grande
-• Strega – assonnata, con un mantello di toppe
-• Ladro – di buon cuore, sotto un ampio cappuccio
-• Arciera – con una piuma sul cappello
-• Prete marino – dalla Costa Salata
-• Forgiabrace – da Montecenere
-• Bardo runico – da Montegelo, canta ai lupi
-Dai a ogni eroe un’arma, un’armatura e un amuleto, fallo salire di livello e recluta nuovi compagni.
+UNA MAPPA DI VILLAGGI AL BUIO
+Ogni strada ha da tre a cinque battaglie e la salute resta da una all'altra. Vinci l'ultima battaglia e la lanterna del villaggio si accende: gli abitanti aprono il loro negozio e alcuni villaggi ti mandano un nuovo compagno. Dieci villaggi in due regioni – Boscotetro e la nevosa Valgelo – sorvegliati dal Cervo d'Ombra e dal Guardiano dell'Inverno.
 
-UNA MAPPA CHE CRESCE
-La FAMA della gilda apre nuove regioni: Valle dei Rovi, Boscobruma, Costa Salata e Montecenere, ognuna con le sue missioni e il suo eroe da incontrare. Oltre il passo del nord si apre un mondo innevato tutto nuovo: Montegelo, con yeti, draghi di ghiaccio e Lyktholm, il villaggio delle lanterne. I trofei delle missioni compiute riempiono gli scaffali della sala della gilda.
+LA LANTERNA DELL'ACCAMPAMENTO
+Tornati all'accampamento, la grande lanterna raccoglie olio per lanterne anche quando non giochi. Spendilo per far salire di livello i compagni e sbloccare i loro alberi delle abilità.
 
-OGNI GIORNO QUALCOSA DI NUOVO
-Missioni nuove ogni giorno, tre sfide giornaliere, una missione settimanale raccontata in più parti e un regalo del giorno con serie. Raccogli strane curiosità per la mensola delle curiosità, appendi stendardi, tieni un animaletto accanto al fuoco, ottieni 16 obiettivi e scala le classifiche di Game Center.
+QUALCOSA DI NUOVO OGNI GIORNO
+• Un regalo giornaliero con sette carte – se salti un giorno, la serie resta
+• Una strada del giorno con creature della notte casuali e un bonus
+• Il Gigante della Notte, un boss settimanale che tutti possono sfidare
+• 14 obiettivi e classifiche in Game Center
+• Amici: scambiatevi un codice di sei cifre, guardate i villaggi illuminati dell'altro e mandatevi un regalo ogni giorno
 
-AIUTA I TUOI AMICI
-Scambiatevi un codice gilda di sei cifre, presta un eroe alla gilda di un amico e ricevi parte del bottino. Niente account, niente chat.
+Pixel art calda e fatta a mano, una colonna sonora accogliente e notifiche discrete quando la lanterna dell'accampamento è piena.
 
-Pixel art calda, suoni delicati e una notifica quando un gruppo torna a casa.
-
-Gratis, senza pubblicità, senza estrazioni casuali di eroi e senza tracciamento. Tutto si sblocca giocando; gli acquisti fanno solo risparmiare tempo e aggiungono posti gruppo. Acquisti facoltativi: Cavalli Veloci, Gilda Iniziale, Terzo Tavolo, Mappa di Montecenere, Spedizione al gelo, Kit Lanterne e Chiave d’Oro della Gilda.
+Gratis, senza pubblicità e senza loot box. Ogni regione si può completare gratis. Gli acquisti facoltativi sono pacchetti fissi: Vasetto d'olio per lanterne, Carovana iniziale, Magazzino del Lanternaio, Pacchetto Valgelo e La Grande Carovana.
 
 Disponibile in 15 lingue.
 ```
 
-**Keywords** (max 100, virgole senza spazi)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,gilda,avventura,cavaliere,strega,ladro,arciera,fantasy,pixel,taverna,gestionale,reclute
+lanterna,avventura,tattica,strategia,eroi,animali,missione,squadra,retro,offline,gdr,gioco di ruolo
 ```
 
-**What's New** (solo dal primo aggiornamento)
+**What's New**
 ```
-NUOVO NOME, PIÙ COSE DA FARE
-• Lanternfolk ora si chiama Lanternfolk
-• Pass della festa: otto gradini di premi a ogni festa, gratis per tutti
-• La Forgia trasforma tre oggetti in uno migliore
-• Bestia della settimana: tutta la gilda la caccia insieme
-• Spedizioni notturne con un bottino più grande
-• Gli eroi hanno stelle e tratti, e l'equipaggiamento si vede
-• Regali e classifica con gli amici
-• La Festa di Primavera a marzo e un'eroina rara nel negozio
+La prima versione di Lanternfolk.
 ```
 
 **Support URL**

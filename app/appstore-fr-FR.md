@@ -1,6 +1,5 @@
-# Lanternfolk – la page App Store en français (fr-FR)
-
-Traduit depuis `app/appstore-en.md`. Lu par `node asc/asc-app.mjs` (les blocs de code sous chaque titre en gras).
+# Lanternfolk – App Store page (fr-FR)
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +8,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Quêtes fantasy en pixel art
+RPG pixel au tour par tour
 ```
 
 **Promotional Text** (max 170)
 ```
-Tu tiens les registres d’une petite guilde d’aventuriers. Choisis des quêtes, envoie des groupes de trois héros et découvre leur histoire à leur retour.
+Le soleil ne se lève plus sur Duskmere. Guide une caravane de petits animaux courageux, gagne des combats au tour par tour et rallume les villages un par un.
 ```
 
 **Description** (max 4,000)
 ```
-Bienvenue à Lanternfolk, une petite ville frontalière dotée d’une guilde d’aventuriers très animée – et c’est toi qui en tiens désormais les registres. Fermiers, prêtres et marins affichent leurs soucis au TABLEAU DES QUÊTES. À toi de choisir qui part.
+Le soleil ne se lève plus sur Duskmere, et les créatures de la nuit se sont glissées dans les villages. Seul le Peuple des lanternes porte encore la lumière. Guide sa caravane sur les routes de la nuit et rallume chaque lanterne de village.
 
-CHOISIS UNE QUÊTE, FORME UN GROUPE
-Chaque quête indique son risque, sa durée et les classes nécessaires. Forme un groupe de trois héros, vérifie leurs chances de réussite et touche ENVOYER.
+DES COMBATS AU TOUR PAR TOUR EN TROIS TOUCHES
+Touche un compagnon, une capacité et une cible. Quand tout le monde a joué, les créatures de la nuit ripostent. Des combats courts, faciles à prendre en main, avec une vraie tactique : la Glu de Mossa plus le Roulé piquant de Sir Bristle font des dégâts doubles, le Rayon lanterne est très efficace contre les ombres, et un loup effrayé passe son tour. Tu préfères regarder ? Active Auto et la vitesse 2×.
 
-DES AVENTURES EN TEMPS RÉEL
-Les groupes voyagent en temps réel, de deux minutes à six heures. Suis leurs petites silhouettes sur la CARTE pendant que tu fais autre chose. À leur retour, ils rapportent de l’or, de l’équipement, de la réputation et une petite histoire drôle pour le journal de la guilde.
+DES COMPAGNONS PLEINS DE CARACTÈRE
+• Sir Bristle – un chevalier hérisson au bouclier d'épines
+• Mossa – une sorcière grenouille qui prépare glu et potions de soin
+• Strawick – un épouvantail avec une lanterne pleine de lumière
+• Nutkin, Rufus et Bruno – un écureuil archer, un renard barde et un blaireau forgeron qui te rejoignent en chemin
+• Luna la Chouette lunaire, Tuva l'Ourson polaire, Vinja le Lièvre des neiges et Flicker, le rare Mage luciole
+Chaque compagnon a trois capacités, des emplacements pour une arme et un talisman, et un arbre de talents en cinq étapes qui se débloque au fil des niveaux.
 
-DES HÉROS QUI ONT DU CARACTÈRE
-• Chevalier – courageux, avec un casque un peu trop grand
-• Sorcière – endormie, dans sa cape en patchwork
-• Voleur – grand cœur, sous une large capuche
-• Archère – une plume au chapeau
-• Prêtre marin – venu de la Côte Salée
-• Forgebraise – venu de Cendremont
-• Scalde runique – venu de Givremont, chante pour les loups
-Équipe chaque héros d’une arme, d’une armure et d’une amulette, fais-le progresser et recrute-en de nouveaux.
+UNE CARTE DE VILLAGES PLONGÉS DANS LE NOIR
+Chaque route compte trois à cinq combats, et ta vie est conservée de l'un à l'autre. Gagne le dernier combat et la lanterne du village s'allume : les villageois ouvrent leur boutique, et certains villages t'envoient un nouveau compagnon. Dix villages dans deux régions – Bois-Sombre et le Val-Givré enneigé – gardés par le Cerf d'ombre et le Gardien de l'hiver.
 
-UNE CARTE QUI S’AGRANDIT
-La RÉPUTATION de la guilde ouvre de nouvelles régions : le Val des Ronces, Brumebois, la Côte Salée et Cendremont, chacune avec ses quêtes et son héros à rencontrer. Au-delà du col du nord s’étend un tout nouveau monde enneigé : Givremont, avec ses yétis, ses dragons de givre et Lyktholm, le village des lanternes. Les trophées des quêtes réussies remplissent les étagères de la salle de la guilde.
+LA LANTERNE DU CAMP
+De retour au camp, la grande lanterne récolte de l'huile de lanterne même quand tu n'es pas là. Dépense-la pour faire monter tes compagnons de niveau et débloquer leurs arbres de talents.
 
 DU NOUVEAU CHAQUE JOUR
-De nouvelles quêtes chaque jour, trois tâches du jour, une quête de la semaine racontée en plusieurs parties et un cadeau du jour avec une série à tenir. Collectionne d’étranges curiosités pour la vitrine, accroche des bannières, garde un animal près du feu, décroche 16 exploits et grimpe dans les classements Game Center.
+• Un cadeau du jour avec sept cartes – si tu rates un jour, ta série tient quand même
+• Une route du jour avec des créatures de la nuit au hasard et un bonus
+• Le Géant de la nuit, un boss hebdomadaire que tout le monde peut défier
+• 14 succès et des classements dans Game Center
+• Amis : échangez un code à six chiffres, voyez les villages allumés de l'autre et envoyez-vous un cadeau chaque jour
 
-AIDE TES AMIS
-Échangez un code de guilde à six chiffres, prête un héros à la guilde d’un ami et reçois une part du butin. Pas de compte, pas de chat.
+Un pixel art chaleureux fait main, une bande-son douce et des notifications discrètes quand la lanterne du camp est pleine.
 
-Un pixel art chaleureux, des sons tout doux et une notification quand un groupe est de retour.
-
-Gratuit, sans publicité, sans tirage de héros au hasard et sans pistage. Tout se débloque en jouant ; les achats font seulement gagner du temps et ajoutent des places de groupe. Achats facultatifs : Chevaux rapides, Guilde de départ, Troisième table, Carte de Cendremont, Expédition Givremont, Pack Lanterne et Clé d’or de la guilde.
+Gratuit, sans publicité et sans loot boxes. Chaque région peut être terminée gratuitement. Les achats facultatifs sont des packs fixes : Pot d'huile de lanterne, Caravane de départ, Réserve du lanternier, Pack Val-Givré et La Grande Caravane.
 
 Disponible en 15 langues.
 ```
 
-**Keywords** (max 100, virgules sans espaces)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,guilde,aventure,chevalier,sorcière,voleur,archer,fantasy,pixel,taverne,mission,gestion
+lanterne,mignon,aventure,tactique,stratégie,héros,animaux,quête,équipe,rétro,hors ligne,donjon,jdr
 ```
 
-**What's New** (seulement à partir de la première mise à jour)
+**What's New**
 ```
-NOUVEAU NOM, PLUS À FAIRE
-• Lanternfolk s'appelle désormais Lanternfolk
-• Pass de fête : huit paliers de récompenses à chaque fête, gratuit pour tous
-• La Forge transforme trois objets en un meilleur
-• Bête de la semaine : toute la guilde la chasse ensemble
-• Expéditions de nuit avec plus de butin
-• Les héros ont des étoiles et des traits, et leur équipement se voit
-• Cadeaux et classement entre amis
-• La Fête du Printemps en mars et une héroïne rare dans la boutique
+La première version de Lanternfolk.
 ```
 
 **Support URL**

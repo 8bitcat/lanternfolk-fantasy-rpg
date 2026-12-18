@@ -1,6 +1,5 @@
-# Lanternfolk – App Store page in Dutch (nl-NL)
-
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/nl.js`.
+# Lanternfolk – App Store page (nl-NL)
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +8,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Gezellige pixel-fantasyquests
+Pixel fantasy-RPG in beurten
 ```
 
 **Promotional Text** (max 170)
 ```
-Jij bent de nieuwe klerk van een klein avonturiersgilde. Kies opdrachten van het bord, stuur groepen van drie helden op pad en lees wat er gebeurde als ze thuiskomen.
+In Duskmere komt de zon niet meer op. Leid een karavaan dappere diertjes met lantaarns, win gevechten in beurten en verlicht de donkere dorpen een voor een.
 ```
 
 **Description** (max 4,000)
 ```
-Welkom in Lanternfolk, een klein grensstadje met een druk avonturiersgilde – en jij bent de nieuwe klerk. Boeren, priesters en zeelui hangen hun problemen op het OPDRACHTENBORD. Jij bepaalt wie er gaat.
+In Duskmere komt de zon niet meer op, en de nachtwezens zijn de dorpen binnengeslopen. Alleen het Lantaarnvolk draagt nog licht. Leid hun karavaan over de nachtwegen en steek elke dorpslantaarn weer aan.
 
-KIES EEN OPDRACHT, STEL EEN GROEP SAMEN
-Elke opdracht laat het risico zien, hoe lang hij duurt en welke klassen nodig zijn. Stel een groep van drie helden samen, bekijk hun kans op succes en tik op UITSTUREN.
+GEVECHTEN IN BEURTEN MET DRIE TIKKEN
+Tik op een metgezel, een vaardigheid en een doelwit. Als iedereen aan de beurt is geweest, slaan de nachtwezens terug. Korte gevechten, makkelijk te leren, met echte tactiek: Mossa's Slijm plus Sir Bristles Stekelrol doet dubbele schade, de Lantaarnstraal is extra sterk tegen schaduwen en een bange wolf slaat zijn beurt over. Liever kijken? Zet Auto en 2× snelheid aan.
 
-AVONTUREN IN ECHTE TIJD
-Groepen reizen in echte tijd, van twee minuten tot zes uur. Volg ze als kleine figuurtjes op de kaart terwijl jij iets anders doet. Als ze thuiskomen, brengen ze goud, uitrusting, reputatie en een kort, grappig verhaal voor het gildelogboek mee.
+METGEZELLEN MET KARAKTER
+• Sir Bristle – een egelridder met een doornschild
+• Mossa – een kikkerheks die slijm en genezende drankjes brouwt
+• Strawick – een vogelverschrikker met een lantaarn vol licht
+• Nutkin, Rufus en Bruno – een eekhoornboogschutter, een vossenbard en een dassensmid die onderweg meegaan
+• Luna de Maanuil, Tuva het IJsbeerwelpje, Vinja de Sneeuwhaas en Flicker, de zeldzame Vuurvliegmagiër
+Elke metgezel heeft drie vaardigheden, plekken voor een wapen en een amulet, en een vaardighedenboom in vijf stappen die opengaat naarmate hij een level stijgt.
 
-HELDEN MET KARAKTER
-• Ridder – dapper, met een helm die net te groot is
-• Heks – slaperig, in een lappendekenmantel
-• Dief – goed van hart, onder een diepe kap
-• Boogschutter – met een veer op de hoed
-• Getijpriester – van de Zoutkust
-• Gloedsmid – uit de Asbergen
-• Runenzanger – uit Vorstland, zingt voor de wolven
-Geef elke held een wapen, een pantser en een bedel, laat ze een niveau stijgen en werf nieuwe helden.
+EEN KAART VOL DONKERE DORPEN
+Elke weg heeft drie tot vijf gevechten, en je levenspunten blijven tussen de gevechten behouden. Win het laatste gevecht en de dorpslantaarn brandt: de dorpelingen openen hun winkel en sommige dorpen sturen je een nieuwe metgezel. Tien dorpen in twee gebieden – Somberwoud en het besneeuwde Vorstdal – bewaakt door het Schaduwhert en de Winterwachter.
 
-EEN KAART DIE GROEIT
-De REPUTATIE van het gilde opent nieuwe gebieden: Braamdal, Nevelwoud, Zoutkust en de Asbergen, elk met eigen opdrachten en een eigen held om te ontmoeten. Achter de noordelijke pas ligt een gloednieuwe sneeuwwereld: Vorstland, met yeti’s, vorstdraken en het lantaarndorp Lyktholm. Trofeeën van voltooide opdrachten vullen de planken in de gildezaal.
+DE KAMPLANTAARN
+Terug in het kamp verzamelt de grote lantaarn lantaarnolie, ook als je er niet bent. Besteed die om je metgezellen een level hoger te brengen en hun vaardighedenbomen vrij te spelen.
 
 ELKE DAG IETS NIEUWS
-Elke dag nieuwe opdrachten, drie dagtaken, een weekopdracht in meerdere delen en een dagcadeau met een reeks. Verzamel vreemde rariteiten voor de rariteitenplank, hang vaandels op en houd een huisdier bij het vuur, verdien 16 prestaties en klim in de ranglijsten van Game Center.
+• Een dagelijks cadeau met zeven kaarten – mis je een dag, dan blijft je reeks toch staan
+• Een dagelijkse weg met willekeurige nachtwezens en een bonus
+• De Nachtreus, een wekelijkse baas die iedereen kan uitdagen
+• 14 prestaties en ranglijsten in Game Center
+• Vrienden: wissel een zescijferige code uit, bekijk elkaars verlichte dorpen en stuur elkaar elke dag een cadeau
 
-HELP EEN VRIEND
-Wissel een vriendcode van zes cijfers uit, leen een held uit aan het gilde van een vriend en krijg een deel van de buit. Geen accounts, geen chat.
+Warme, handgemaakte pixelart, een gezellige soundtrack en zachte meldingen als de kamplantaarn vol is.
 
-Warme pixelart, zachte geluiden en een melding als een groep weer thuis is.
-
-Gratis te spelen, zonder advertenties, zonder willekeurige heldentrekkingen en zonder tracking. Alles is vrij te spelen; aankopen besparen alleen tijd en geven extra groepsplekken. Optionele aankopen: Snelle Paarden, Startgilde, Derde Tafel, Asbergenkaart, Vorstexpeditie, Lantaarnpakket en de Gouden Gildesleutel.
+Gratis te spelen, zonder advertenties en zonder lootboxen. Elk gebied kan gratis worden uitgespeeld. Optionele aankopen zijn vaste pakketten: Pot lantaarnolie, Startkaravaan, Opslag van de lantaarnsmid, Vorstdal-pakket en De Grote Karavaan.
 
 Beschikbaar in 15 talen.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,ridder,heks,dief,boogschutter,fantasy,pixel,taverne,gilde,opdracht,missie,groep,werven
+lantaarn,gezellig,avontuur,tactiek,strategie,helden,dieren,quest,team,retro,offline,rollenspel,turn
 ```
 
 **What's New**
 ```
-NIEUWE NAAM, MEER TE DOEN
-• Lanternfolk heet nu Lanternfolk
-• Feestpas: acht treden met beloningen per feest, gratis voor iedereen
-• De Smidse maakt van drie voorwerpen één beter
-• Beest van de week: het hele gilde jaagt er samen op
-• Nachtelijke expedities met meer buit
-• Helden hebben sterren en eigenschappen, en hun uitrusting is te zien
-• Cadeaus en een ranglijst met vrienden
-• Het Lentefeest in maart en een zeldzame held in de winkel
+De eerste versie van Lanternfolk.
 ```
 
 **Support URL**

@@ -1,6 +1,5 @@
-# Lanternfolk – la página de la App Store en español (es-ES)
-
-Traducida de `app/appstore-en.md`. La lee `node asc/asc-app.mjs` (los bloques de código bajo cada título en negrita).
+# Lanternfolk – App Store page (es-ES)
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +8,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Misiones de fantasía pixel
+RPG pixel art por turnos
 ```
 
 **Promotional Text** (max 170)
 ```
-Llevas los libros de un pequeño gremio de aventureros. Elige misiones del tablón, envía grupos de tres héroes y descubre qué pasó cuando vuelvan a casa.
+El sol ya no sale en Duskmere. Guía una caravana de valientes animalitos con faroles, gana combates por turnos e ilumina las aldeas oscuras una a una.
 ```
 
 **Description** (max 4,000)
 ```
-Bienvenido a Lanternfolk, un pequeño pueblo fronterizo con un gremio de aventureros muy concurrido, y desde hoy tú llevas sus libros. Granjeros, curas y marineros cuelgan sus problemas en el TABLÓN DE MISIONES. Tú decides quién va.
+El sol ya no sale en Duskmere, y las criaturas nocturnas se han colado en las aldeas. Solo el Pueblo de los Faroles sigue llevando luz. Guía su caravana por los caminos de la noche y vuelve a encender el farol de cada aldea.
 
-ELIGE UNA MISIÓN, FORMA UN GRUPO
-Cada misión muestra su riesgo, cuánto dura y qué clases necesita. Forma un grupo de tres héroes, comprueba sus posibilidades de éxito y toca ENVIAR.
+COMBATES POR TURNOS EN TRES TOQUES
+Toca un compañero, una habilidad y un objetivo. Cuando todos han actuado, las criaturas nocturnas contraatacan. Combates cortos, fáciles de aprender y con táctica de verdad: la Baba de Mossa más la Bola de Púas de Sir Bristle hacen el doble de daño, el Rayo de Farol es muy fuerte contra las sombras y un lobo asustado pierde su turno. ¿Prefieres mirar? Activa Auto y la velocidad 2×.
 
-AVENTURAS EN TIEMPO REAL
-Los grupos viajan con temporizadores reales, de dos minutos a seis horas. Míralos como figuritas en el MAPA mientras haces otras cosas. Al volver traen oro, equipo, fama y una historia corta y divertida para el diario del gremio.
+COMPAÑEROS CON CARÁCTER
+• Sir Bristle – un caballero erizo con escudo de espinas
+• Mossa – una bruja rana que prepara baba y pociones curativas
+• Strawick – un espantapájaros con un farol lleno de luz
+• Nutkin, Rufus y Bruno – una ardilla arquera, un zorro bardo y un tejón herrero que se unen por el camino
+• Luna el Búho Lunar, Tuva la Osezna Polar, Vinja la Liebre de Nieve y Flicker, el raro Mago Luciérnaga
+Cada compañero tiene tres habilidades, ranuras de equipo para un arma y un amuleto, y un árbol de talentos de cinco pasos que se desbloquea al subir de nivel.
 
-HÉROES CON CARÁCTER
-• Caballero – valiente, con un casco un poco grande
-• Bruja – dormilona, con una capa de retales
-• Ladrón – de buen corazón, bajo una gran capucha
-• Arquera – con una pluma en el sombrero
-• Cura marino – de Costa Salada
-• Forjabrasas – de Monteceniza
-• Bardo rúnico – de Montehielo, canta a los lobos
-Equipa a cada héroe con un arma, una armadura y un amuleto, súbelos de nivel y recluta otros nuevos.
+UN MAPA DE ALDEAS A OSCURAS
+Cada camino tiene de tres a cinco combates, y tu salud se mantiene entre ellos. Gana el último combate y el farol de la aldea se enciende: los aldeanos abren su tienda y algunas aldeas te envían un nuevo compañero. Diez aldeas en dos regiones – el Bosque Umbrío y el nevado Valle Helado – custodiadas por el Ciervo Sombrío y el Guardián del Invierno.
 
-UN MAPA QUE CRECE
-La FAMA del gremio abre nuevas regiones: Valle Zarzal, Bosquebruma, Costa Salada y Monteceniza, cada una con sus propias misiones y su propio héroe por conocer. Más allá del paso del norte espera un mundo nevado totalmente nuevo: Montehielo, con yetis, dragones de escarcha y Lyktholm, el pueblo de los farolillos. Los trofeos de las misiones cumplidas llenan las estanterías de la sala del gremio.
+EL FAROL DEL CAMPAMENTO
+De vuelta en el campamento, el gran farol reúne aceite de farol incluso cuando no estás. Gástalo para subir de nivel a tus compañeros y desbloquear sus árboles de talentos.
 
 ALGO NUEVO CADA DÍA
-Misiones nuevas cada día, tres tareas diarias, una misión semanal contada en varias partes y un regalo diario con racha. Colecciona curiosidades raras para la vitrina, cuelga estandartes y ten una mascota junto al fuego, consigue 16 logros y escala en las clasificaciones de Game Center.
+• Un regalo diario con siete cartas – si faltas un día, tu racha sigue
+• Un camino diario con criaturas nocturnas al azar y una bonificación
+• El Gigante Nocturno, un jefe semanal que todos pueden desafiar
+• 14 logros y clasificaciones en Game Center
+• Amigos: intercambiad un código de seis cifras, mirad las aldeas iluminadas del otro y enviaos un regalo cada día
 
-AYUDA A TUS AMIGOS
-Intercambiad un código de gremio de seis cifras, presta un héroe al gremio de un amigo y recibe parte del botín. Sin cuentas ni chat.
+Pixel art cálido hecho a mano, una banda sonora acogedora y avisos discretos cuando el farol del campamento está lleno.
 
-Pixel art cálido, sonidos suaves y un aviso cuando un grupo vuelve a casa.
-
-Gratis, sin anuncios, sin sorteos de héroes al azar y sin rastreo. Todo se puede desbloquear jugando; las compras solo ahorran tiempo y añaden huecos de grupo. Compras opcionales: Caballos Veloces, Gremio Inicial, Tercera Mesa, Mapa de Monteceniza, Expedición a Montehielo, Pack Farolillo y Llave de Oro del Gremio.
+Gratis, sin anuncios y sin cajas de botín. Todas las regiones se pueden completar gratis. Las compras opcionales son packs fijos: Tarro de aceite de farol, Caravana inicial, Almacén del Farolero, Pack Valle Helado y La Gran Caravana.
 
 Disponible en 15 idiomas.
 ```
 
-**Keywords** (max 100, comas sin espacios)
+**Keywords** (max 100, commas without spaces)
 ```
-idle,rpg,gremio,aventura,caballero,bruja,ladrón,arquera,fantasía,pixel,gestión,reclutar
+farol,linterna,aventura,táctica,estrategia,héroes,animales,misión,equipo,retro,sin conexión,rol
 ```
 
-**What's New** (solo a partir de la primera actualización)
+**What's New**
 ```
-NUEVO NOMBRE, MÁS QUE HACER
-• Lanternfolk ahora se llama Lanternfolk
-• Pase de fiesta: ocho niveles de premios en cada fiesta, gratis para todos
-• La Forja convierte tres objetos en uno mejor
-• Bestia de la semana: todo el gremio la caza junto
-• Expediciones nocturnas con más botín
-• Los héroes tienen estrellas y rasgos, y se ve su equipo
-• Regalos y clasificación con amigos
-• La Fiesta de Primavera en marzo y una heroína rara en la tienda
+La primera versión de Lanternfolk.
 ```
 
 **Support URL**

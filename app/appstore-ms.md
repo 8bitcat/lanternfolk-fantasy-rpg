@@ -1,6 +1,6 @@
-# Lanternfolk – App Store page in Malay (ms)
+# Lanternfolk – App Store page (ms)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/ms.js`.
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +9,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Misi fantasi piksel santai
+RPG Fantasi Piksel Bergilir
 ```
 
 **Promotional Text** (max 170)
 ```
-Kamu kerani baharu sebuah persatuan pengembara kecil. Pilih misi dari papan, hantar pasukan tiga wira dan baca kisah mereka apabila mereka pulang.
+Matahari tidak lagi terbit di Duskmere. Pimpin karavan haiwan kecil yang berani dengan tanglung, menangi pertempuran bergilir dan terangi kampung gelap satu demi satu.
 ```
 
 **Description** (max 4,000)
 ```
-Selamat datang ke Lanternfolk, pekan kecil di sempadan dengan persatuan pengembara yang sibuk – dan kamu ialah kerani baharunya. Petani, paderi dan kelasi menampal masalah mereka di PAPAN MISI. Kamulah yang memilih siapa yang pergi.
+Matahari tidak lagi terbit di Duskmere, dan makhluk malam telah menyelinap ke dalam kampung. Hanya Lanternfolk yang masih membawa cahaya. Pimpin karavan mereka di sepanjang jalan malam dan nyalakan semula tanglung setiap kampung.
 
-PILIH MISI, BINA PASUKAN
-Setiap misi menunjukkan risiko, berapa lama masa yang diambil dan kelas yang diperlukan. Bentuk pasukan tiga wira, semak peluang untuk berjaya dan ketik HANTAR.
+PERTEMPURAN BERGILIR DALAM TIGA KETIKAN
+Ketik seorang rakan, satu kebolehan dan sasaran. Apabila semua sudah bertindak, makhluk malam membalas serangan. Pertempuran pendek, mudah dipelajari, dengan taktik sebenar: Lendir Mossa bersama Golek Duri Sir Bristle memberi kerosakan berganda, Sinar Tanglung sangat kuat terhadap bayang-bayang, dan serigala yang takut akan terlepas gilirannya. Lebih suka menonton? Hidupkan Auto dan kelajuan 2×.
 
-PENGEMBARAAN MASA NYATA
-Pasukan bergerak dengan pemasa sebenar, dari dua minit hingga enam jam. Tonton mereka sebagai figura kecil di peta sementara kamu buat perkara lain. Apabila pulang, mereka membawa emas, kelengkapan, reputasi dan cerita pendek yang lucu untuk buku log persatuan.
+RAKAN YANG BERPERWATAKAN
+• Sir Bristle – kesatria landak dengan perisai duri
+• Mossa – ahli sihir katak yang membancuh lendir dan penawar
+• Strawick – orang-orang dengan tanglung penuh cahaya
+• Nutkin, Rufus dan Bruno – tupai pemanah, musang penyanyi dan tukang besi teledu yang menyertai di sepanjang perjalanan
+• Luna si Burung Hantu Bulan, Tuva si Anak Beruang Kutub, Vinja si Arnab Salji dan Flicker si Ahli Sihir Kelip-Kelip yang jarang ditemui
+Setiap rakan ada tiga kebolehan, slot kelengkapan untuk senjata dan azimat, serta pokok kemahiran lima peringkat yang terbuka apabila naik tahap.
 
-WIRA BERWATAK
-• Kesatria – berani, topi besinya terlebih besar
-• Ahli Sihir – mengantuk, berjubah bertampal
-• Pencuri – baik hati, di bawah hud yang dalam
-• Pemanah – dengan bulu pada topinya
-• Paderi Ombak – dari Pantai Garam
-• Tukang Bara – dari Puncak Abu
-• Penyair Rune – dari Bukit Beku, menyanyi untuk serigala
-Pakaikan setiap wira senjata, zirah dan azimat, naikkan tahap mereka dan rekrut wira baharu.
+PETA KAMPUNG YANG GELAP
+Setiap jalan ada tiga hingga lima pertempuran, dan nyawa anda dibawa dari satu pertempuran ke pertempuran seterusnya. Menangi pertempuran terakhir dan tanglung kampung menyala: penduduk membuka kedai mereka, dan sesetengah kampung menghantar rakan baharu. Sepuluh kampung di dua wilayah – Hutan Suram dan Lembah Fros yang bersalji – dikawal oleh Rusa Bayang dan Penjaga Musim Sejuk.
 
-PETA YANG SEMAKIN LUAS
-REPUTASI persatuan membuka kawasan baharu: Lembah Duri, Hutan Kabus, Pantai Garam dan Puncak Abu, masing-masing dengan misinya sendiri dan wiranya sendiri untuk ditemui. Di sebalik genting utara terbentang dunia salji yang serba baharu: Bukit Beku, dengan yeti, naga ais dan kampung tanglung Lyktholm. Trofi daripada misi yang selesai memenuhi rak di dewan persatuan.
+TANGLUNG PERKHEMAHAN
+Di perkhemahan, tanglung besar mengumpul minyak tanglung walaupun anda tiada. Gunakannya untuk menaikkan tahap rakan anda dan membuka pokok kemahiran mereka.
 
 SESUATU YANG BAHARU SETIAP HARI
-Misi baharu setiap hari, tiga tugas harian, misi mingguan yang diceritakan dalam beberapa bahagian, dan hadiah harian dengan bonus berturut-turut. Kumpul barang pelik untuk Rak Barang Pelik, gantung panji, bela haiwan peliharaan di tepi unggun api, raih 16 pencapaian dan daki papan pendahulu di Game Center.
+• Hadiah harian dengan tujuh kad – terlepas sehari pun, rentetan anda kekal
+• Jalan harian dengan makhluk malam rawak dan bonus
+• Gergasi Malam, bos mingguan yang boleh dicabar semua orang
+• 14 pencapaian dan papan pendahulu dalam Game Center
+• Rakan: tukar kod enam digit, lihat kampung yang telah diterangi satu sama lain dan hantar hadiah setiap hari
 
-BANTU KAWAN
-Bertukar kod kawan enam digit, pinjamkan wira kepada persatuan kawan dan dapatkan sebahagian rampasan. Tiada akaun, tiada sembang.
+Seni piksel buatan tangan yang hangat, muzik yang mendamaikan dan pemberitahuan lembut apabila tanglung perkhemahan penuh.
 
-Seni piksel yang mesra, bunyi yang lembut dan notifikasi apabila pasukan sudah pulang.
-
-Percuma untuk dimainkan, tanpa iklan, tanpa cabutan wira rawak dan tanpa penjejakan. Semuanya boleh dibuka dengan bermain; pembelian hanya menjimatkan masa dan menambah slot pasukan. Pembelian pilihan: Kuda Pantas, Persatuan Awal, Meja Ketiga, Peta Puncak Abu, Ekspedisi Bukit Beku, Pek Tanglung dan Kunci Emas Persatuan.
+Percuma untuk dimainkan tanpa iklan dan tanpa kotak rampasan. Setiap wilayah boleh ditamatkan secara percuma. Pembelian pilihan ialah pek tetap: Balang Minyak Tanglung, Karavan Permulaan, Stor Tukang Tanglung, Pek Lembah Fros dan Karavan Agung.
 
 Tersedia dalam 15 bahasa.
 ```
 
-**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
+**Keywords** (max 100)
 ```
-idle,rpg,pengembaraan,kesatria,sihir,pencuri,pemanah,fantasi,piksel,persatuan,pasukan,strategi
+tanglung,santai,pengembaraan,taktik,strategi,wira,haiwan,pasukan,retro,offline,permainan,karavan
 ```
 
-**What's New** (only used from the first update on)
+**What's New**
 ```
-NAMA BAHARU, LEBIH BANYAK AKTIVITI
-• Lanternfolk kini bernama Lanternfolk
-• Pas Pesta: lapan tingkat ganjaran setiap pesta, percuma untuk semua
-• Bengkel Tempa menjadikan tiga barang satu yang lebih baik
-• Raksasa minggu ini: seluruh persatuan memburunya bersama
-• Ekspedisi semalaman dengan rampasan lebih besar
-• Wira ada bintang dan sifat, dan kelengkapan mereka kelihatan
-• Hadiah dan papan pendahulu bersama rakan
-• Pesta Musim Bunga pada Mac dan Wira Jarang di kedai
+Versi pertama Lanternfolk.
 ```
 
 **Support URL**

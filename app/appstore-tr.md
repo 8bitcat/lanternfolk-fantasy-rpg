@@ -1,6 +1,6 @@
-# Lanternfolk – App Store page in Turkish (tr)
+# Lanternfolk – App Store page (tr)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/tr.js`.
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +9,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Sıcak piksel fantezi görevleri
+Sıra Tabanlı Piksel RPG Oyunu
 ```
 
 **Promotional Text** (max 170)
 ```
-Küçük bir maceracılar loncasının yeni kâtibisin. Panodan görev seç, üç kahramanlık ekipler gönder ve eve döndüklerinde neler olduğunu oku.
+Duskmere'de güneş artık doğmuyor. Fenerli cesur küçük hayvanlardan oluşan bir kervana liderlik et, sıra tabanlı savaşları kazan ve karanlık köyleri tek tek aydınlat.
 ```
 
 **Description** (max 4,000)
 ```
-Lanternfolk’e hoş geldin! Sınırda küçük bir kasaba, kasabada hareketli bir maceracılar loncası var – ve sen onun yeni kâtibisin. Çiftçiler, rahipler ve denizciler dertlerini panoya asıyor. GÖREV PANOSU dolu; kimin gideceğine sen karar veriyorsun.
+Duskmere'de güneş artık doğmuyor ve gece yaratıkları köylere sızdı. Işığı hâlâ taşıyan tek halk Lanternfolk. Onların kervanını gece yollarında yönet ve her köyün fenerini yeniden yak.
 
-GÖREV SEÇ, EKİP KUR
-Her görev riskini, ne kadar süreceğini ve hangi sınıflara ihtiyaç duyduğunu gösterir. Üç kahramanlık bir ekip kur, başarı şansına bak ve GÖNDER’e dokun.
+ÜÇ DOKUNUŞTA SIRA TABANLI SAVAŞLAR
+Bir yol arkadaşına, bir yeteneğe ve bir hedefe dokun. Herkes hamlesini yapınca gece yaratıkları karşılık verir. Kısa, öğrenmesi kolay ama gerçek taktik dolu savaşlar: Mossa'nın Balçık'ı ile Sir Bristle'ın Diken Yuvarlanması birleşince iki kat hasar verir, Fener Işını gölgelere karşı çok güçlüdür ve korkmuş bir kurt sırasını kaçırır. İzlemeyi mi tercih edersin? Otomatik'i ve 2× hızı aç.
 
-GERÇEK ZAMANLI MACERALAR
-Ekipler gerçek sayaçlarla yolculuk eder; iki dakikadan altı saate kadar. Sen başka işlerle uğraşırken onları haritada minik figürler olarak izle. Eve döndüklerinde altın, teçhizat, ün ve lonca günlüğü için kısa, komik bir hikâye getirirler.
+KARAKTERİ OLAN YOL ARKADAŞLARI
+• Sir Bristle – dikenli kalkanlı bir kirpi şövalye
+• Mossa – balçık ve şifa iksiri kaynatan bir kurbağa cadı
+• Strawick – ışıkla dolu feneri olan bir korkuluk
+• Nutkin, Rufus ve Bruno – yolda katılan bir sincap okçu, bir tilki ozan ve bir porsuk demirci
+• Ay Baykuşu Luna, Kutup Ayısı Yavrusu Tuva, Kar Tavşanı Vinja ve nadir Ateşböceği Büyücüsü Flicker
+Her yol arkadaşının üç yeteneği, bir silah ve bir tılsım için ekipman yuvası ve seviye atladıkça açılan beş basamaklı bir yetenek ağacı vardır.
 
-KARAKTERLİ KAHRAMANLAR
-• Şövalye – cesur, biraz büyük bir miğferle
-• Cadı – uykucu, yamalı pelerinli
-• Hırsız – iyi kalpli, derin bir kapüşonun altında
-• Okçu – şapkasında bir tüyle
-• Gelgit Rahibi – Tuzlu Kıyı’dan
-• Köz Demircisi – Kül Dağları’ndan
-• Rün Ozanı – Buz Dağları’ndan, kurtlara şarkı söyler
-Her kahramana bir silah, bir zırh ve bir tılsım kuşandır, seviyelerini yükselt ve yenilerini işe al.
+KARANLIK KÖYLER HARİTASI
+Her yolda üç ila beş savaş vardır ve canın savaştan savaşa taşınır. Son savaşı kazandığında köyün feneri yanar: köylüler dükkânlarını açar ve bazı köyler yeni bir yol arkadaşı gönderir. İki bölgede on köy – Kasvetli Orman ve karlı Ayaz Vadisi – Gölge Geyik ve Kış Bekçisi tarafından korunuyor.
 
-BÜYÜYEN HARİTA
-Loncanın ÜNÜ yeni bölgeler açar: Böğürtlen Vadisi, Sisli Orman, Tuzlu Kıyı ve Kül Dağları. Her birinin kendi görevleri ve tanışılacak kendi kahramanı var. Kuzey geçidinin ötesinde yepyeni, karlı bir dünya bekliyor: yetileri, buz ejderleri ve fener köyü Lyktholm’uyla Buz Dağları. Tamamlanan görevlerin kupaları lonca salonundaki rafları doldurur.
+KAMP FENERİ
+Kampa döndüğünde büyük fener, sen yokken bile fener yağı toplar. Onu yol arkadaşlarının seviyesini yükseltmek ve yetenek ağaçlarını açmak için harca.
 
 HER GÜN YENİ BİR ŞEY
-Her gün taze görevler, günün üç işi, birkaç bölümde anlatılan haftalık bir görev ve seriyle büyüyen günlük bir hediye. Biblo Rafı için tuhaf biblolar topla, sancak as, ocağın başında bir evcil hayvan besle, 16 başarım kazan ve Game Center’daki liderlik tablolarında yüksel.
+• Yedi kartlı günlük hediye – bir günü kaçırsan da serin bozulmaz
+• Rastgele gece yaratıkları ve bonuslu günlük yol
+• Herkesin meydan okuyabileceği haftalık boss: Gece Devi
+• Game Center'da 14 başarım ve liderlik tabloları
+• Arkadaşlar: altı haneli kodları paylaşın, birbirinizin aydınlattığı köyleri görün ve her gün hediye gönderin
 
-DOSTUNA YARDIM ET
-Altı haneli kodlarınızı paylaşın, dostunun loncasına bir kahraman ödünç ver ve ganimetten pay al. Hesap yok, sohbet yok.
+Sıcak, el yapımı piksel sanatı, huzurlu bir müzik ve kamp feneri dolduğunda nazik bildirimler.
 
-Sıcak piksel sanatı, yumuşak sesler ve ekip eve döndüğünde bir bildirim.
-
-Ücretsiz oyna: reklam yok, rastgele kahraman çekilişi yok, takip yok. Her şeyin kilidi oynayarak açılabilir; satın alımlar yalnızca zaman kazandırır ve ekip yeri ekler. İsteğe bağlı satın alımlar: Hızlı Atlar, Başlangıç Loncası, Üçüncü Masa, Kül Dağları Haritası, Buz Dağları Seferi, Fener Paketi ve Lonca Altın Anahtarı.
+Ücretsiz oyna; reklam yok, ganimet kutusu yok. Her bölge ücretsiz bitirilebilir. İsteğe bağlı satın alımlar sabit paketlerdir: Kavanoz Fener Yağı, Başlangıç Kervanı, Fenerci Deposu, Ayaz Vadisi Paketi ve Büyük Kervan.
 
 15 dilde mevcut.
 ```
 
-**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
+**Keywords** (max 100)
 ```
-idle,rpg,şövalye,cadı,hırsız,okçu,fantastik,piksel,lonca,görev,ekip,strateji,yönetim,han,ortaçağ
+fener,sevimli,macera,taktik,strateji,kahraman,hayvan,görev,retro,çevrimdışı,zindan,kervan
 ```
 
-**What's New** (only used from the first update on)
+**What's New**
 ```
-YENİ AD, DAHA FAZLA İÇERİK
-• Lanternfolk'in yeni adı Lanternfolk
-• Şenlik Kartı: her şenlikte sekiz basamak ödül, herkese ücretsiz
-• Demirhane üç eşyayı daha iyi bir eşyaya dönüştürür
-• Haftanın canavarı: tüm lonca onu birlikte avlar
-• Daha büyük ganimetli gece seferleri
-• Kahramanların yıldızları ve özellikleri var, teçhizatları görünür
-• Arkadaşlarla hediyeler ve sıralama
-• Mart'ta Bahar Şenliği ve dükkânda Nadir Kahraman
+Lanternfolk'un ilk sürümü.
 ```
 
 **Support URL**

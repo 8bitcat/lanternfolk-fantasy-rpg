@@ -51,159 +51,31 @@ const SPRAK = ['en-US', 'sv', 'de-DE', 'fr-FR', 'es-ES', 'it', 'pt-BR', 'nl-NL',
 
 // Texterna på de 13 övriga språken nedan är reserv: spelets js/i18n går före (se under TOPPLISTOR).
 // ---------- prestationerna: [titel, beskrivning] (samma text före och efter) ----------
-export const PRESTATIONER = [
-  { id: 'lanternfolk.ach.first_quest', ref: 'Första kistan', poang: 10, text: {
-    'en-US': ['First Chest', 'Bring your first party home.'], sv: ['Första kistan', 'Ta hem din första grupp.'],
-    'de-DE': ['Die erste Truhe', 'Bring deine erste Gruppe nach Hause.'], 'fr-FR': ['Le premier coffre', 'Ramène ton premier groupe à la maison.'],
-    'es-ES': ['El primer cofre', 'Trae a casa a tu primer grupo.'], it: ['Il primo forziere', 'Riporta a casa il tuo primo gruppo.'],
-    'pt-BR': ['O primeiro baú', 'Traga seu primeiro grupo de volta para casa.'], 'nl-NL': ['De eerste kist', 'Breng je eerste groep thuis.'],
-    da: ['Den første kiste', 'Få din første gruppe hjem.'], no: ['Den første kista', 'Få den første gruppen din hjem.'],
-    fi: ['Ensimmäinen arkku', 'Tuo ensimmäinen ryhmäsi kotiin.'], pl: ['Pierwsza skrzynia', 'Sprowadź do domu swoją pierwszą drużynę.'],
-    tr: ['İlk Sandık', 'İlk grubunu eve getir.'], id: ['Peti Pertama', 'Bawa pulang rombongan pertamamu.'], ms: ['Peti Pertama', 'Bawa pulang kumpulan pertama anda.'] } },
-  { id: 'lanternfolk.ach.quests_25', ref: '25 uppdrag', poang: 30, text: {
-    'en-US': ['Busy Board', 'Finish 25 quests.'], sv: ['Full tavla', 'Klara 25 uppdrag.'],
-    'de-DE': ['Volles Brett', 'Erledige 25 Aufträge.'], 'fr-FR': ['Tableau bien rempli', 'Termine 25 quêtes.'],
-    'es-ES': ['Tablón lleno', 'Completa 25 misiones.'], it: ['Bacheca piena', 'Completa 25 missioni.'],
-    'pt-BR': ['Mural cheio', 'Conclua 25 missões.'], 'nl-NL': ['Vol bord', 'Voltooi 25 opdrachten.'],
-    da: ['Fuld tavle', 'Fuldfør 25 opgaver.'], no: ['Full tavle', 'Fullfør 25 oppdrag.'],
-    fi: ['Täysi taulu', 'Suorita 25 tehtävää.'], pl: ['Pełna tablica', 'Ukończ 25 zadań.'],
-    tr: ['Dolu Pano', '25 görev tamamla.'], id: ['Papan Penuh', 'Selesaikan 25 misi.'], ms: ['Papan Penuh', 'Selesaikan 25 misi.'] } },
-  { id: 'lanternfolk.ach.quests_100', ref: '100 uppdrag', poang: 80, text: {
-    'en-US': ['Guild of Legend', 'Finish 100 quests.'], sv: ['Ett legendariskt gille', 'Klara 100 uppdrag.'],
-    'de-DE': ['Legendäre Gilde', 'Erledige 100 Aufträge.'], 'fr-FR': ['Guilde de légende', 'Termine 100 quêtes.'],
-    'es-ES': ['Gremio de leyenda', 'Completa 100 misiones.'], it: ['Gilda leggendaria', 'Completa 100 missioni.'],
-    'pt-BR': ['Guilda lendária', 'Conclua 100 missões.'], 'nl-NL': ['Legendarisch gilde', 'Voltooi 100 opdrachten.'],
-    da: ['Et legendarisk laug', 'Fuldfør 100 opgaver.'], no: ['Et legendarisk laug', 'Fullfør 100 oppdrag.'],
-    fi: ['Legendaarinen kilta', 'Suorita 100 tehtävää.'], pl: ['Legendarna gildia', 'Ukończ 100 zadań.'],
-    tr: ['Efsanevi Lonca', '100 görev tamamla.'], id: ['Serikat Legendaris', 'Selesaikan 100 misi.'], ms: ['Persatuan Lagenda', 'Selesaikan 100 misi.'] } },
-  { id: 'lanternfolk.ach.great_10', ref: '10 storartade lyckanden', poang: 40, text: {
-    'en-US': ['Storybook Heroes', 'Win 10 great successes.'], sv: ['Sagohjältar', 'Få 10 storartade lyckanden.'],
-    'de-DE': ['Helden wie im Märchen', 'Erziele 10 große Erfolge.'], 'fr-FR': ['Héros de conte', 'Remporte 10 grands succès.'],
-    'es-ES': ['Héroes de cuento', 'Logra 10 grandes éxitos.'], it: ['Eroi da favola', 'Ottieni 10 grandi successi.'],
-    'pt-BR': ['Heróis de conto de fadas', 'Conquiste 10 grandes sucessos.'], 'nl-NL': ['Sprookjeshelden', 'Behaal 10 grote successen.'],
-    da: ['Eventyrhelte', 'Opnå 10 store succeser.'], no: ['Eventyrhelter', 'Oppnå 10 store suksesser.'],
-    fi: ['Satujen sankarit', 'Saavuta 10 suurta menestystä.'], pl: ['Bohaterowie z bajki', 'Odnieś 10 wielkich sukcesów.'],
-    tr: ['Masal Kahramanları', '10 büyük başarı kazan.'], id: ['Pahlawan Dongeng', 'Raih 10 sukses besar.'], ms: ['Wira Dongeng', 'Raih 10 kejayaan besar.'] } },
-  { id: 'lanternfolk.ach.mistwood', ref: 'Dimskogen', poang: 20, text: {
-    'en-US': ['Into the Mist', 'Open Mistwood.'], sv: ['In i dimman', 'Öppna Dimskogen.'],
-    'de-DE': ['In den Nebel', 'Öffne den Nebelwald.'], 'fr-FR': ['Dans la brume', 'Ouvre Brumebois.'],
-    'es-ES': ['Hacia la bruma', 'Abre Bosquebruma.'], it: ['Nella bruma', 'Apri Boscobruma.'],
-    'pt-BR': ['Rumo à névoa', 'Abra o Bosque da Névoa.'], 'nl-NL': ['De nevel in', 'Open het Nevelwoud.'],
-    da: ['Ind i tågen', 'Åbn Tågeskoven.'], no: ['Inn i tåken', 'Åpne Tåkeskogen.'],
-    fi: ['Usvaan', 'Avaa Usvametsä.'], pl: ['We mgłę', 'Odblokuj Mglisty Las.'],
-    tr: ['Sise Doğru', 'Sisli Orman\'ı aç.'], id: ['Menembus Kabut', 'Buka Hutan Kabut.'], ms: ['Menembusi Kabus', 'Buka Hutan Kabus.'] } },
-  { id: 'lanternfolk.ach.saltcoast', ref: 'Saltkusten', poang: 30, text: {
-    'en-US': ['Salt and Spray', 'Open Saltcoast.'], sv: ['Salt och skum', 'Öppna Saltkusten.'],
-    'de-DE': ['Salz und Gischt', 'Öffne die Salzküste.'], 'fr-FR': ['Sel et embruns', 'Ouvre la Côte Salée.'],
-    'es-ES': ['Sal y espuma', 'Abre la Costa Salada.'], it: ['Sale e spruzzi', 'Apri la Costa Salata.'],
-    'pt-BR': ['Sal e espuma', 'Abra a Costa do Sal.'], 'nl-NL': ['Zout en schuim', 'Open de Zoutkust.'],
-    da: ['Salt og skum', 'Åbn Saltkysten.'], no: ['Salt og skum', 'Åpne Saltkysten.'],
-    fi: ['Suolaa ja vaahtoa', 'Avaa Suolaranta.'], pl: ['Sól i piana', 'Odblokuj Solny Brzeg.'],
-    tr: ['Tuz ve Köpük', 'Tuzlu Kıyı\'yı aç.'], id: ['Garam dan Buih', 'Buka Pantai Garam.'], ms: ['Garam dan Buih', 'Buka Pantai Garam.'] } },
-  { id: 'lanternfolk.ach.ashpeaks', ref: 'Askbergen', poang: 50, text: {
-    'en-US': ['Ember Road', 'Open Ashpeaks.'], sv: ['Glödvägen', 'Öppna Askbergen.'],
-    'de-DE': ['Der Glutpfad', 'Öffne die Aschegipfel.'], 'fr-FR': ['La route des braises', 'Ouvre Cendremont.'],
-    'es-ES': ['Camino de brasas', 'Abre Monteceniza.'], it: ['La via delle braci', 'Apri Montecenere.'],
-    'pt-BR': ['Caminho das brasas', 'Abra os Picos de Cinza.'], 'nl-NL': ['De gloeiende weg', 'Open de Asbergen.'],
-    da: ['Glødevejen', 'Åbn Askebjergene.'], no: ['Glødeveien', 'Åpne Askefjellene.'],
-    fi: ['Hiillostie', 'Avaa Tuhkahuiput.'], pl: ['Droga żaru', 'Odblokuj Popielne Góry.'],
-    tr: ['Kor Yolu', 'Kül Dağları\'nı aç.'], id: ['Jalan Bara', 'Buka Puncak Abu.'], ms: ['Jalan Bara', 'Buka Puncak Abu.'] } },
-  { id: 'lanternfolk.ach.frostfell', ref: 'Frostfjällen', poang: 60, text: {
-    'en-US': ['Beyond the Frost', 'Open Frostfell, the new world.'], sv: ['Bortom frosten', 'Öppna Frostfjällen, den nya världen.'],
-    'de-DE': ['Jenseits des Frosts', 'Öffne die Frostberge, die neue Welt.'], 'fr-FR': ['Au-delà du givre', 'Ouvre les Monts Givrés, le nouveau monde.'],
-    'es-ES': ['Más allá de la escarcha', 'Abre los Montes Helados, el nuevo mundo.'], it: ['Oltre la brina', 'Apri Montebrina, il nuovo mondo.'],
-    'pt-BR': ['Além da geada', 'Abra os Montes Gelados, o novo mundo.'], 'nl-NL': ['Voorbij de vorst', 'Open de Vorstbergen, de nieuwe wereld.'],
-    da: ['Bag frosten', 'Åbn Frostfjeldene, den nye verden.'], no: ['Bortenfor frosten', 'Åpne Frostfjellene, den nye verdenen.'],
-    fi: ['Hallan tuolla puolen', 'Avaa Hallatunturit, uusi maailma.'], pl: ['Za mrozem', 'Odblokuj Mroźne Szczyty, nowy świat.'],
-    tr: ['Ayazın Ötesinde', 'Yeni dünya Ayaz Dağları\'nı aç.'], id: ['Di Balik Embun Beku', 'Buka Pegunungan Beku, dunia baru.'], ms: ['Di Sebalik Fros', 'Buka Banjaran Beku, dunia baharu.'] } },
-  { id: 'lanternfolk.ach.frost_10', ref: '10 uppdrag i Frostfjällen', poang: 80, text: {
-    'en-US': ['Snow on the Boots', 'Finish 10 quests in Frostfell.'], sv: ['Snö på stövlarna', 'Klara 10 uppdrag i Frostfjällen.'],
-    'de-DE': ['Schnee an den Stiefeln', 'Erledige 10 Aufträge in den Frostbergen.'], 'fr-FR': ['De la neige sur les bottes', 'Termine 10 quêtes dans les Monts Givrés.'],
-    'es-ES': ['Nieve en las botas', 'Completa 10 misiones en los Montes Helados.'], it: ['Neve sugli stivali', 'Completa 10 missioni a Montebrina.'],
-    'pt-BR': ['Neve nas botas', 'Conclua 10 missões nos Montes Gelados.'], 'nl-NL': ['Sneeuw op de laarzen', 'Voltooi 10 opdrachten in de Vorstbergen.'],
-    da: ['Sne på støvlerne', 'Fuldfør 10 opgaver i Frostfjeldene.'], no: ['Snø på støvlene', 'Fullfør 10 oppdrag i Frostfjellene.'],
-    fi: ['Lunta saappaissa', 'Suorita 10 tehtävää Hallatuntureilla.'], pl: ['Śnieg na butach', 'Ukończ 10 zadań w Mroźnych Szczytach.'],
-    tr: ['Botlarda Kar', 'Ayaz Dağları\'nda 10 görev tamamla.'], id: ['Salju di Sepatu Bot', 'Selesaikan 10 misi di Pegunungan Beku.'], ms: ['Salji di Kasut But', 'Selesaikan 10 misi di Banjaran Beku.'] } },
-  { id: 'lanternfolk.ach.curios_all', ref: 'Hela kuriosahyllan', poang: 100, text: {
-    'en-US': ['Curio Collector', 'Fill the whole Curio Shelf.'], sv: ['Kuriosasamlaren', 'Fyll hela kuriosahyllan.'],
-    'de-DE': ['Kuriositätensammler', 'Fülle das ganze Kuriositätenregal.'], 'fr-FR': ['Collectionneur de curiosités', 'Remplis toute l\'étagère des curiosités.'],
-    'es-ES': ['Coleccionista de curiosidades', 'Llena todo el estante de curiosidades.'], it: ['Collezionista di curiosità', 'Riempi tutto lo scaffale delle curiosità.'],
-    'pt-BR': ['Colecionador de curiosidades', 'Encha toda a estante de curiosidades.'], 'nl-NL': ['Rariteitenverzamelaar', 'Vul de hele rariteitenplank.'],
-    da: ['Kuriositetssamleren', 'Fyld hele kuriositetshylden.'], no: ['Kuriosasamleren', 'Fyll hele kuriosahyllen.'],
-    fi: ['Kummajaisten keräilijä', 'Täytä koko kummajaishylly.'], pl: ['Kolekcjoner osobliwości', 'Zapełnij całą półkę osobliwości.'],
-    tr: ['Nadire Koleksiyoncusu', 'Nadireler rafını tamamen doldur.'], id: ['Kolektor Barang Antik', 'Penuhi seluruh rak barang antik.'], ms: ['Pengumpul Barang Antik', 'Penuhkan seluruh rak barang antik.'] } },
-  { id: 'lanternfolk.ach.week_quest', ref: 'Veckouppdrag', poang: 40, text: {
-    'en-US': ['Three-Part Tale', 'Finish a week quest.'], sv: ['En saga i tre delar', 'Klara ett veckouppdrag.'],
-    'de-DE': ['Eine Saga in drei Teilen', 'Schaffe einen Wochenauftrag.'], 'fr-FR': ['Un conte en trois parties', 'Termine une quête de la semaine.'],
-    'es-ES': ['Un cuento en tres partes', 'Completa una misión semanal.'], it: ['Una fiaba in tre parti', 'Completa una missione della settimana.'],
-    'pt-BR': ['Um conto em três partes', 'Conclua uma missão da semana.'], 'nl-NL': ['Een verhaal in drie delen', 'Voltooi een weekopdracht.'],
-    da: ['En saga i tre dele', 'Fuldfør en ugeopgave.'], no: ['En saga i tre deler', 'Fullfør et ukeoppdrag.'],
-    fi: ['Kolmiosainen tarina', 'Suorita viikon tehtävä.'], pl: ['Opowieść w trzech częściach', 'Ukończ zadanie tygodnia.'],
-    tr: ['Üç Bölümlük Masal', 'Bir haftalık görev tamamla.'], id: ['Kisah Tiga Babak', 'Selesaikan satu misi mingguan.'], ms: ['Kisah Tiga Bahagian', 'Selesaikan satu misi mingguan.'] } },
-  { id: 'lanternfolk.ach.hero_lv10', ref: 'Hjälte nivå 10', poang: 50, text: {
-    'en-US': ['Seasoned', 'Raise a hero to level 10.'], sv: ['Erfaren', 'Höj en hjälte till nivå 10.'],
-    'de-DE': ['Erfahren', 'Bring einen Helden auf Stufe 10.'], 'fr-FR': ['Aguerri', 'Fais monter un héros au niveau 10.'],
-    'es-ES': ['Curtido', 'Sube a un héroe al nivel 10.'], it: ['Esperto', 'Porta un eroe al livello 10.'],
-    'pt-BR': ['Experiente', 'Leve um herói ao nível 10.'], 'nl-NL': ['Doorgewinterd', 'Breng een held naar niveau 10.'],
-    da: ['Erfaren', 'Bring en helt op på niveau 10.'], no: ['Erfaren', 'Få en helt opp på nivå 10.'],
-    fi: ['Kokenut', 'Nosta sankari tasolle 10.'], pl: ['Zaprawiony w boju', 'Awansuj bohatera na poziom 10.'],
-    tr: ['Tecrübeli', 'Bir kahramanı 10. seviyeye çıkar.'], id: ['Berpengalaman', 'Naikkan seorang pahlawan ke level 10.'], ms: ['Berpengalaman', 'Naikkan seorang wira ke tahap 10.'] } },
-  { id: 'lanternfolk.ach.full_guild', ref: '10 hjältar', poang: 40, text: {
-    'en-US': ['Full House', 'Have 10 heroes in the guild.'], sv: ['Fullt hus', 'Ha 10 hjältar i gillet.'],
-    'de-DE': ['Volles Haus', 'Habe 10 Helden in der Gilde.'], 'fr-FR': ['Maison pleine', 'Aie 10 héros dans la guilde.'],
-    'es-ES': ['Casa llena', 'Ten 10 héroes en el gremio.'], it: ['Casa piena', 'Abbi 10 eroi nella gilda.'],
-    'pt-BR': ['Casa cheia', 'Tenha 10 heróis na guilda.'], 'nl-NL': ['Vol huis', 'Heb 10 helden in het gilde.'],
-    da: ['Fuldt hus', 'Hav 10 helte i lauget.'], no: ['Fullt hus', 'Ha 10 helter i lauget.'],
-    fi: ['Täysi talo', 'Kokoa kiltaan 10 sankaria.'], pl: ['Pełny dom', 'Miej 10 bohaterów w gildii.'],
-    tr: ['Dolu Ev', 'Loncada 10 kahraman olsun.'], id: ['Rumah Penuh', 'Miliki 10 pahlawan di serikat.'], ms: ['Rumah Penuh', 'Miliki 10 wira dalam persatuan.'] } },
-  { id: 'lanternfolk.ach.streak_7', ref: 'Sju dagar i rad', poang: 50, text: {
-    'en-US': ['Every Day a Quest', 'Send out a party 7 days in a row.'], sv: ['Ett uppdrag varje dag', 'Skicka ut en grupp 7 dagar i rad.'],
-    'de-DE': ['Jeden Tag ein Auftrag', 'Schicke 7 Tage in Folge eine Gruppe los.'], 'fr-FR': ['Une quête chaque jour', 'Envoie un groupe en mission 7 jours de suite.'],
-    'es-ES': ['Una misión cada día', 'Envía un grupo 7 días seguidos.'], it: ['Una missione al giorno', 'Manda fuori un gruppo per 7 giorni di fila.'],
-    'pt-BR': ['Uma missão por dia', 'Envie um grupo 7 dias seguidos.'], 'nl-NL': ['Elke dag een opdracht', 'Stuur 7 dagen op rij een groep op pad.'],
-    da: ['En opgave hver dag', 'Send en gruppe ud 7 dage i træk.'], no: ['Et oppdrag hver dag', 'Send ut en gruppe 7 dager på rad.'],
-    fi: ['Joka päivä tehtävä', 'Lähetä ryhmä matkaan 7 päivänä peräkkäin.'], pl: ['Codziennie zadanie', 'Wysyłaj drużynę przez 7 dni z rzędu.'],
-    tr: ['Her Gün Bir Görev', '7 gün üst üste bir grup gönder.'], id: ['Setiap Hari Satu Misi', 'Kirim rombongan 7 hari berturut-turut.'], ms: ['Setiap Hari Satu Misi', 'Hantar kumpulan 7 hari berturut-turut.'] } },
-  { id: 'lanternfolk.ach.festival', ref: 'Frostlyktefesten', poang: 60, text: {
-    'en-US': ['Lantern Bearer', 'Finish 5 festival notes during the Frost Lantern Festival.'], sv: ['Lyktbärare', 'Klara 5 festlappar under Frostlyktefesten.'],
-    'de-DE': ['Laternenträger', 'Erledige 5 Festzettel beim Frostlaternenfest.'], 'fr-FR': ['Porteur de lanterne', 'Termine 5 affiches de fête pendant la Fête des lanternes de givre.'],
-    'es-ES': ['Portador de faroles', 'Completa 5 avisos de fiesta durante el Festival de los Faroles de Escarcha.'], it: ['Portatore di lanterne', 'Completa 5 avvisi della festa durante la Festa delle Lanterne di Brina.'],
-    'pt-BR': ['Portador de lanternas', 'Conclua 5 bilhetes do festival durante o Festival das Lanternas de Gelo.'], 'nl-NL': ['Lantaarndrager', 'Voltooi 5 feestbriefjes tijdens het Vorstlantaarnfeest.'],
-    da: ['Lygtebærer', 'Fuldfør 5 festsedler under Frostlygtefesten.'], no: ['Lyktebærer', 'Fullfør 5 festlapper under Frostlyktefesten.'],
-    fi: ['Lyhdynkantaja', 'Suorita 5 juhlalappua Hallalyhtyjuhlan aikana.'], pl: ['Niosący latarnię', 'Ukończ 5 świątecznych kartek podczas Festiwalu Mroźnych Latarni.'],
-    tr: ['Fener Taşıyıcı', 'Ayaz Fenerleri Şenliği\'nde 5 şenlik notu tamamla.'], id: ['Pembawa Lentera', 'Selesaikan 5 catatan festival selama Festival Lentera Beku.'], ms: ['Pembawa Tanglung', 'Selesaikan 5 nota pesta semasa Pesta Tanglung Beku.'] } },
-  { id: 'lanternfolk.ach.daily_all', ref: 'Alla dagens uppgifter', poang: 30, text: {
-    'en-US': ['Errand Runner', 'Finish all three daily tasks in one day.'], sv: ['Ärendespringare', 'Klara alla tre dagens uppgifter samma dag.'],
-    'de-DE': ['Laufbursche', 'Erledige alle drei Tagesaufgaben an einem Tag.'], 'fr-FR': ['Coursier', 'Termine les trois tâches du jour en une journée.'],
-    'es-ES': ['Recadero', 'Completa las tres tareas diarias en un día.'], it: ['Fattorino', 'Completa tutti e tre i compiti del giorno in un giorno.'],
-    'pt-BR': ['Mensageiro', 'Conclua as três tarefas do dia no mesmo dia.'], 'nl-NL': ['Loopjongen', 'Voltooi alle drie dagtaken op één dag.'],
-    da: ['Ærindedreng', 'Fuldfør alle tre dagens opgaver på én dag.'], no: ['Visergutt', 'Fullfør alle tre dagens oppgaver på én dag.'],
-    fi: ['Juoksupoika', 'Suorita kaikki kolme päivän tehtävää samana päivänä.'], pl: ['Goniec', 'Ukończ wszystkie trzy zadania dnia jednego dnia.'],
-    tr: ['Ayak İşçisi', 'Günlük üç görevin hepsini aynı gün tamamla.'], id: ['Pesuruh', 'Selesaikan ketiga tugas harian dalam satu hari.'], ms: ['Budak Suruhan', 'Selesaikan ketiga-tiga tugasan harian dalam sehari.'] } },
-];
+// Lanternfolk 1.0: listan kommer ur spelets egen (js/data.js ACHS), så att id, poäng och texter alltid är samma.
+// Övriga språk tas ur js/i18n (nyckel = engelska texten), se under TOPPLISTOR.
+import { ACHS } from '../js/data.js';
+export const PRESTATIONER = ACHS.map((a) => ({ id: 'lanternfolk.ach.' + a.id, ref: a.n[1], poang: a.p, text: { 'en-US': [a.n[0], a.d[0]], sv: [a.n[1], a.d[1]] } }));
 
 // ---------- topplistorna: [namn, ändelse (många), ändelse (en)] – utan ändelse visas bara talet ----------
 export const TOPPLISTOR = [
-  { id: 'lanternfolk.lb.reputation', ref: 'Gillets rykte', text: {
-    'en-US': ['Guild Reputation'], sv: ['Gillets rykte'], 'de-DE': ['Ruf der Gilde'], 'fr-FR': ['Réputation de la guilde'],
-    'es-ES': ['Fama del gremio'], it: ['Fama della gilda'], 'pt-BR': ['Reputação da guilda'], 'nl-NL': ['Reputatie van het gilde'],
-    da: ['Laugets ry'], no: ['Laugets rykte'], fi: ['Killan maine'], pl: ['Sława gildii'], tr: ['Lonca Ünü'], id: ['Reputasi Serikat'], ms: ['Reputasi Persatuan'] } },
-  { id: 'lanternfolk.lb.quests', ref: 'Klarade uppdrag', text: {
-    'en-US': ['Quests Finished', ' quests', ' quest'], sv: ['Klarade uppdrag', ' uppdrag', ' uppdrag'],
-    'de-DE': ['Erledigte Aufträge', ' Aufträge', ' Auftrag'], 'fr-FR': ['Quêtes terminées', ' quêtes', ' quête'],
-    'es-ES': ['Misiones completadas', ' misiones', ' misión'], it: ['Missioni completate', ' missioni', ' missione'],
-    'pt-BR': ['Missões concluídas', ' missões', ' missão'], 'nl-NL': ['Voltooide opdrachten', ' opdrachten', ' opdracht'],
-    da: ['Fuldførte opgaver', ' opgaver', ' opgave'], no: ['Fullførte oppdrag', ' oppdrag', ' oppdrag'],
-    fi: ['Suoritetut tehtävät', ' tehtävää', ' tehtävä'], pl: ['Ukończone zadania', ' zadań', ' zadanie'],
-    tr: ['Tamamlanan görevler', ' görev', ' görev'], id: ['Misi selesai', ' misi', ' misi'], ms: ['Misi selesai', ' misi', ' misi'] } },
-  { id: 'lanternfolk.lb.great', ref: 'Storartade lyckanden', text: {
-    'en-US': ['Great Successes', ' great successes', ' great success'], sv: ['Storartade lyckanden', ' lyckanden', ' lyckande'],
-    'de-DE': ['Große Erfolge', ' Erfolge', ' Erfolg'], 'fr-FR': ['Grands succès', ' succès', ' succès'],
-    'es-ES': ['Grandes éxitos', ' éxitos', ' éxito'], it: ['Grandi successi', ' successi', ' successo'],
-    'pt-BR': ['Grandes sucessos', ' sucessos', ' sucesso'], 'nl-NL': ['Grote successen', ' successen', ' succes'],
-    da: ['Store succeser', ' succeser', ' succes'], no: ['Store suksesser', ' suksesser', ' suksess'],
-    fi: ['Suuret menestykset', ' menestystä', ' menestys'], pl: ['Wielkie sukcesy', ' sukcesów', ' sukces'],
-    tr: ['Büyük başarılar', ' başarı', ' başarı'], id: ['Sukses besar', ' sukses', ' sukses'], ms: ['Kejayaan besar', ' kejayaan', ' kejayaan'] } },
+  { id: 'lanternfolk.lb.villages', ref: 'Tända byar', text: {
+    'en-US': ['Villages Lit', ' villages', ' village'], sv: ['Tända byar', ' byar', ' by'], 'de-DE': ['Erleuchtete Dörfer', ' Dörfer', ' Dorf'],
+    'fr-FR': ['Villages rallumés', ' villages', ' village'], 'es-ES': ['Aldeas encendidas', ' aldeas', ' aldea'], it: ['Villaggi accesi', ' villaggi', ' villaggio'],
+    'pt-BR': ['Vilas acesas', ' vilas', ' vila'], 'nl-NL': ['Verlichte dorpen', ' dorpen', ' dorp'], da: ['Tændte landsbyer', ' landsbyer', ' landsby'],
+    no: ['Tente landsbyer', ' landsbyer', ' landsby'], fi: ['Sytytetyt kylät', ' kylää', ' kylä'], pl: ['Rozświetlone wioski', ' wiosek', ' wioska'],
+    tr: ['Aydınlatılan köyler', ' köy', ' köy'], id: ['Desa menyala', ' desa', ' desa'], ms: ['Kampung bercahaya', ' kampung', ' kampung'] } },
+  { id: 'lanternfolk.lb.bestrow', ref: 'Längsta segersvit', text: {
+    'en-US': ['Longest Win Streak', ' wins', ' win'], sv: ['Längsta segersvit', ' segrar', ' seger'], 'de-DE': ['Längste Siegesserie', ' Siege', ' Sieg'],
+    'fr-FR': ['Plus longue série', ' victoires', ' victoire'], 'es-ES': ['Mejor racha', ' victorias', ' victoria'], it: ['Serie più lunga', ' vittorie', ' vittoria'],
+    'pt-BR': ['Maior sequência', ' vitórias', ' vitória'], 'nl-NL': ['Langste winstreeks', ' zeges', ' zege'], da: ['Længste sejrsstime', ' sejre', ' sejr'],
+    no: ['Lengste seiersrekke', ' seire', ' seier'], fi: ['Pisin voittoputki', ' voittoa', ' voitto'], pl: ['Najdłuższa seria', ' zwycięstw', ' zwycięstwo'],
+    tr: ['En uzun galibiyet serisi', ' galibiyet', ' galibiyet'], id: ['Rentetan menang terpanjang', ' kemenangan', ' kemenangan'], ms: ['Rentetan menang terpanjang', ' kemenangan', ' kemenangan'] } },
+  { id: 'lanternfolk.lb.wins', ref: 'Vunna strider', text: {
+    'en-US': ['Battles Won', ' battles', ' battle'], sv: ['Vunna strider', ' strider', ' strid'], 'de-DE': ['Gewonnene Kämpfe', ' Kämpfe', ' Kampf'],
+    'fr-FR': ['Combats gagnés', ' combats', ' combat'], 'es-ES': ['Batallas ganadas', ' batallas', ' batalla'], it: ['Battaglie vinte', ' battaglie', ' battaglia'],
+    'pt-BR': ['Batalhas vencidas', ' batalhas', ' batalha'], 'nl-NL': ['Gewonnen gevechten', ' gevechten', ' gevecht'], da: ['Vundne kampe', ' kampe', ' kamp'],
+    no: ['Vunne kamper', ' kamper', ' kamp'], fi: ['Voitetut taistelut', ' taistelua', ' taistelu'], pl: ['Wygrane bitwy', ' bitew', ' bitwa'],
+    tr: ['Kazanılan savaşlar', ' savaş', ' savaş'], id: ['Pertarungan dimenangkan', ' pertarungan', ' pertarungan'], ms: ['Pertarungan dimenangi', ' pertarungan', ' pertarungan'] } },
 ];
 
 // Spelets egna översättningar (js/i18n/<id>.js, nyckel = engelska texten) går före texterna ovan, så att butiken och
@@ -215,7 +87,7 @@ export const TOPPLISTOR = [
     if (!fs.existsSync(f)) continue;
     const T = (await import('data:text/javascript;base64,' + fs.readFileSync(f).toString('base64'))).default || {};
     for (const p of [...PRESTATIONER, ...TOPPLISTOR]) {
-      const en = p.text['en-US'], t = [...p.text[loc]];
+      const en = p.text['en-US'], t = [...(p.text[loc] || en)];
       if (T[en[0]]) t[0] = T[en[0]];
       if (p.poang && T[en[1]]) t[1] = T[en[1]];
       p.text[loc] = t;

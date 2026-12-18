@@ -1,9 +1,8 @@
 # Lanternfolk – the English App Store page (en-US, primary language)
 
 Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). The Swedish page is `app/appstore.md`.
-Written 2026-12-15 from the concept (ASC agent). The game session corrects **Description** and **Notes** when the real
-button names and screens are final, then runs `node asc/asc-app.mjs version` and `granskning`. The 13 other languages
-(`app/appstore-<locale>.md`) are translated from this file by the game session.
+Rewritten 2026-12-18 from the finished 1.0 (button names and screens as in the game). The 13 other languages
+(`app/appstore-<locale>.md`) are translated from this file.
 
 **Name** (max 30)
 ```
@@ -12,66 +11,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Cozy pixel fantasy quests
+Turn-Based Pixel Fantasy RPG
 ```
 
 **Promotional Text** (max 170)
 ```
-You are the new clerk of a small adventurers' guild. Pick quests from the board, send out parties of three heroes and read what happened when they come home.
+The sun has stopped rising in Duskmere. Lead a caravan of brave little animals with lanterns, win turn-based battles and light the dark villages one by one.
 ```
 
 **Description** (max 4,000)
 ```
-Welcome to Lanternfolk, a small border town with a busy adventurers' guild – and you are its new clerk. Farmers, priests and sailors pin their troubles to the QUEST BOARD. It is up to you to choose who goes.
+The sun no longer rises in Duskmere, and the night creatures have crept into the villages. Only the Lanternfolk still carry light. Lead their caravan along the night roads and light every village lantern again.
 
-PICK A QUEST, BUILD A PARTY
-Every quest shows its risk, how long it takes and which classes it needs. Put together a party of three heroes, check their chance of success and tap SEND OUT.
+TURN-BASED BATTLES IN THREE TAPS
+Tap a companion, an ability and a target. When everyone has acted, the night creatures strike back. Short battles, easy to learn, with real tactics: Mossa's Slime plus Sir Bristle's Spike Roll does double damage, the Lantern Beam is extra strong against shadows, and a scared wolf skips its turn. Prefer to watch? Turn on Auto and 2× speed.
 
-REAL-TIME ADVENTURES
-Parties travel on real timers, from two minutes to six hours. Watch them as tiny figures on the map while you do other things. When they come home they bring gold, gear, reputation and a short, funny story for the guild log.
+COMPANIONS WITH CHARACTER
+• Sir Bristle – a hedgehog knight with a thorn shield
+• Mossa – a frog witch who brews slime and healing
+• Strawick – a scarecrow with a lantern full of light
+• Nutkin, Rufus and Bruno – a squirrel archer, a fox bard and a badger smith who join along the way
+• Luna the Moon Owl, Tuva the Polar Bear Cub, Vinja the Snow Hare and Flicker the rare Firefly Mage
+Every companion has three abilities, gear slots for a weapon and a charm, and a five-step skill tree that unlocks as they level up.
 
-HEROES WITH CHARACTER
-• Knight – brave, in a helmet slightly too big
-• Witch – sleepy, in a patchwork cloak
-• Thief – kind-hearted, under a deep hood
-• Archer – with a feather in her cap
-• Tide Priest – from the Saltcoast
-• Ember Smith – from the Ashpeaks
-• Rune Skald – from Frostfell, sings to wolves
-Equip each hero with a weapon, armour and an amulet, level them up and recruit new ones.
+A MAP OF DARK VILLAGES
+Each road has three to five battles, and your health carries over between them. Win the last battle and the village lantern is lit: the villagers open their shop, and some villages send a new companion. Ten villages in two regions – Gloomwood and the snowy Frostvale – guarded by the Shadow Stag and the Winter Warden.
 
-A GROWING MAP
-The guild's REPUTATION opens new regions: Bramble Vale, Mistwood, Saltcoast and the Ashpeaks, each with its own quests and its own hero to meet. Beyond the northern pass lies a whole new snowy world: Frostfell, with yetis, frost wyrms and the lantern village of Lyktholm. Trophies from finished quests fill the shelves in the guild hall.
+THE CAMP LANTERN
+Back at camp, the big lantern gathers lantern oil even while you are away. Spend it to raise your companions' levels and unlock their skill trees.
 
 SOMETHING NEW EVERY DAY
-Fresh quests every day, three daily tasks, a weekly quest told in several parts and a daily gift with a streak. Collect odd curios for the Curio Shelf, hang banners and keep a pet by the fire, and earn 16 achievements and climb the leaderboards in Game Center.
+• A daily gift with seven cards – miss a day and your streak still holds
+• A daily road with random night creatures and a bonus
+• The Night Giant, a weekly boss everyone can challenge
+• 14 achievements and leaderboards in Game Center
+• Friends: swap a six-digit code, see each other's lit villages and send a gift every day
 
-HELP A FRIEND
-Swap a six-digit friend code, lend a hero to a friend's guild and get a share of the loot. No accounts, no chat.
+Warm, hand-made pixel art, a cozy soundtrack and gentle notifications when the camp lantern is full.
 
-Warm pixel art, gentle sounds and a notification when a party is back home.
-
-Free to play, with no ads, no random hero draws and no tracking. Everything can be unlocked by playing; purchases only save time and add party slots. Optional purchases: Swift Horses, Starter Guild, Third Table, Ashpeaks Map, Frostfell Expedition, Lantern Pack and the Guild Golden Key.
+Free to play with no ads and no loot boxes. Every region can be cleared for free. Optional purchases are fixed packs: Jar of Lantern Oil, Starter Caravan, Lanternsmith's Store, Frostvale Pack and The Grand Caravan.
 
 Available in 15 languages.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-lanternfolk,cozy,quest,adventure,party,knight,witch,thief,archer,fantasy,tavern,mission,recruit,loot
+lantern,cozy,adventure,party,tactics,strategy,hero,animal,quest,squad,retro,offline,heroes,dungeon
 ```
 
 **What's New** (only used from the first update on)
 ```
-NEW NAME, MORE TO DO
-• Lanternfolk is now Lanternfolk
-• Festival Pass: eight steps of rewards each festival, free for all
-• The Forge turns three items into one better
-• Beast of the Week: the whole guild hunts it together
-• Overnight expeditions with bigger loot
-• Heroes have stars and traits, and their gear shows
-• Gifts and a leaderboard with friends
-• The Spring Festival in March and a Rare Hero in the shop
+The first version of Lanternfolk.
 ```
 
 **Support URL**
@@ -91,19 +81,19 @@ https://8bitcat.github.io/lanternfolk-fantasy-rpg/
 
 **Notes**
 ```
-1) No account or login. On first launch the game opens in the guild hall. A short guide points at the real buttons and can be skipped; it can be opened again at any time under More (the gear icon at the top right) → "How to play".
+1) No account or login. The game opens on the night MAP. A short guide points at the real buttons and moves on only when the player taps them: Go! → Mossa → Slime → the wolf → Sir Bristle → Spike Roll → the wolf, and after the first village the Camp tab → the lantern → an upgrade → the Map tab. It can be skipped ("Skip guide") and opened again under More (the gear icon at the top right) → "How to play" → "Show the guide again".
 
-2) How to play (portrait, one hand): tap a quest on the QUEST BOARD, look at its risk, duration and the classes it needs, choose three heroes, check the chance of success and tap SEND OUT. The party travels on a real timer and is shown as small figures on the MAP. When it comes home it brings gold, gear, reputation and a short story in the guild log. Gold buys equipment and recruits; reputation opens new regions (Mistwood at 20, Saltcoast at 80, Ashpeaks at 220). The fifth region, Frostfell (new in 1.1), opens at 400 and has its own map page: tap the sign at the top of the MAP. Timers can be long (up to 6 hours for the hardest quests), but the first quests take only 2–5 minutes, so the whole loop can be seen within a few minutes. The tab bar at the bottom has GUILD, HEROES, MAP, SHOP and FRIENDS. The first quest is always a success, and a horse button (Swift Horses) can bring a party home early.
+2) How to play (portrait, one hand): on the MAP, tap Go! to walk the road to the next dark village. A road has 3–5 turn-based battles: tap a companion, then an ability, then an enemy (or a friend for healing). When all companions have acted, the enemies act. Win the last battle and the village is lit; lit villages open a shop (tap the village). The Auto button lets the battle play itself, 2× speeds it up, and Flee (tap twice) returns to camp. The CAMP tab shows the camp lantern, which gathers lantern oil over time (tap it or Collect), and the companions with their upgrade buttons; tap a companion card for stats, gear, abilities and the skill tree. Frostvale (the second region) opens after the fifth village; tap its tab at the top of the MAP. The tab bar at the bottom has MAP, CAMP, SHOP and FRIENDS. Purpose and audience: a cozy turn-based RPG for a general audience, mild cartoon fantasy violence without blood. No chat, no user generated content, no gambling, no loot boxes, no ads.
 
-3) Watching a quest: the eye button on each party (GUILD tab) or a tap on the party on the MAP opens a side view where the heroes walk out, an exclamation mark shows when monsters appear, and the fight plays out by itself with cartoon pixel creatures (wolves, slimes, ghosts, crabs). Tapping a hero cheers them on; nothing else is needed. Purpose and audience: a cozy hero-management game for a general audience, mild cartoon fantasy violence without blood. No chat, no user generated content, no gambling, no loot boxes or random hero draws, no ads.
+3) Daily features: the gift icon at the top right opens the daily gift (7 cards). On the MAP, "Daily road" (after the first village) gives 3 battles once a day with a bonus, and "The Night Giant" (after the second village) is a weekly boss that can be tried once a day.
 
-4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Swift Horses (consumable): every party that is out comes home now. Starter Guild (non-consumable): the Archer, an extra party slot and 500 gold. Third Table (non-consumable): one more party out at the same time, forever. Ashpeaks Map (non-consumable): opens the Ashpeaks region and the Ember Smith now instead of at reputation 220. Guild Golden Key (non-consumable): all regions and classes and double gold. New in 1.1: Frostfell Expedition (non-consumable) opens Frostfell and the Rune Skald now instead of at reputation 400; Lantern Pack (non-consumable) gives the Starry Night banner, the Snow Owl pet and 300 gold (the banner button in the bar under the guild hall shows them). Everything can also be unlocked by playing. "Restore purchases" is at the bottom of the SHOP tab and under More.
+4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Jar of Lantern Oil (consumable): 1,500 lantern oil. Starter Caravan (non-consumable): Luna the Moon Owl (a healer), 2,000 oil and a fourth place in the party. Lanternsmith's Store (non-consumable): the camp lantern gathers double oil and holds twice as much, forever. Frostvale Pack (non-consumable): two companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set. The Grand Caravan (non-consumable): all of the above plus Flicker the Firefly Mage and 10,000 oil. Everything in the game can also be reached by playing. "Restore purchases" is at the bottom of the SHOP tab and under More.
 
-5) Friends (optional, FRIENDS tab): no accounts. Each install gets a random six-digit code; players cannot type names or messages. With a friend's code you can lend one hero to the friend's guild and both get a share of the loot. Data is stored on our own server lanternfolk.8bitcat.io and contains no personal information.
+5) Friends (optional, FRIENDS tab): no accounts. Each install gets a random six-digit code; players cannot type names or messages. With a friend's code you see the friend's lit villages and can send one gift (40 oil) a day. Data is stored on my own server lanternfolk.8bitcat.io and contains no personal information.
 
-6) Notifications: the game asks with its own explanation first, then Apple's prompt, after the first party has come home. Local notifications say when a party is back home, never at night. If allowed, the push token, language and time zone are sent to lanternfolk.8bitcat.io, which can say that a hero lent to a friend is back. Can be turned off in iOS Settings.
+6) Notifications: after the first won battle the game asks with its own explanation first, then Apple's prompt. Local notifications say when the camp lantern is full and when the daily road opens, never at night. If allowed, the push token, language and time zone are sent to lanternfolk.8bitcat.io, which can say that a friend sent a gift. Can be turned off under More or in iOS Settings.
 
 7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 
-8) New in 1.1: the bar under the guild hall has Daily tasks, the Curio Shelf, Guild looks (banners and pets) and Achievements. Achievements and three leaderboards are also reported to Game Center (button in the Achievements window and under More → Achievements); Game Center is optional and the game works without signing in. During the Frost Lantern Festival (Dec 20 – Jan 10) a lantern button and one festival note a day appear; outside those dates they are hidden.
+8) Game Center is optional: 14 achievements and three leaderboards (villages lit, longest win streak, battles won), reported only when the player is signed in. The button is under More → Game Center.
 ```

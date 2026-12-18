@@ -1,8 +1,8 @@
 # Lanternfolk – svenska App Store-sidan (sv)
 
 Läses av `node asc/asc-app.mjs` (kodblocken under varje fetstilt rubrik). Engelska sidan (huvudspråk) är
-`app/appstore-en.md`, där också granskningsnoterna står. Skriven 2026-12-15 ur konceptet (ASC-agenten). Spelsessionen
-rättar områdes-, klass- och fliknamnen om spelets svenska blir andra, och kör sedan `node asc/asc-app.mjs version`.
+`app/appstore-en.md`, där också granskningsnoterna står. Omskriven 2026-12-18 ur den färdiga 1.0 med spelets riktiga
+knapp- och skärmnamn.
 
 **Name** (max 30)
 ```
@@ -11,66 +11,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Mysiga pixeläventyr i fantasy
+Turordnat fantasy-RPG i pixel
 ```
 
 **Promotional Text** (max 170)
 ```
-Du är ny skrivare på ett litet äventyrargille. Välj uppdrag på tavlan, skicka ut grupper med tre hjältar och läs vad som hände när de kommer hem.
+Solen har slutat gå upp i Duskmere. Led en karavan av modiga små djur med lyktor, vinn turordnade strider och tänd de mörka byarna, en i taget.
 ```
 
-**Description** (max 4 000)
+**Description** (max 4,000)
 ```
-Välkommen till Lanternfolk, en liten gränsstad med ett livligt äventyrargille – och du är gillets nya skrivare. Bönder, präster och sjöfolk spikar upp sina bekymmer på UPPDRAGSTAVLAN. Det är du som väljer vem som går.
+Solen går inte upp längre i Duskmere, och nattvarelserna har smugit in i byarna. Bara lyktfolket bär fortfarande ljus. Led deras karavan längs nattens vägar och tänd varje bys lykta igen.
 
-VÄLJ UPPDRAG, SÄTT IHOP EN GRUPP
-Varje uppdrag visar risken, hur lång tid det tar och vilka klasser som behövs. Sätt ihop en grupp på tre hjältar, se chansen att lyckas och tryck SKICKA UT.
+TURORDNADE STRIDER I TRE TRYCK
+Tryck på en följeslagare, en förmåga och ett mål. När alla har gjort sitt slår nattvarelserna tillbaka. Korta strider som är lätta att lära, med riktig taktik: Mossas Slem plus Sir Taggs Taggrulle gör dubbel skada, Lyktstrålen är extra stark mot skuggor, och en skrämd varg hoppar över sin tur. Vill du hellre titta på? Slå på Auto och 2× fart.
 
-ÄVENTYR I RIKTIG TID
-Grupperna är ute på riktiga timers, från två minuter till sex timmar. Följ dem som små figurer på kartan medan du gör annat. När de kommer hem har de med sig guld, utrustning, rykte och en kort, rolig berättelse till gillets logg.
+FÖLJESLAGARE MED PERSONLIGHET
+• Sir Tagg – en igelkottsriddare med taggsköld
+• Mossa – en grodhäxa som kokar slem och läkande brygder
+• Halmar – en fågelskrämma med en lykta full av ljus
+• Nötte, Rufus och Bruno – en ekorrbågskytt, en rävbard och en grävlingssmed som ansluter längs vägen
+• Månugglan Luna, isbjörnsungen Tuva, snöharen Vinja och Flimmer, den sällsynta eldflugemagikern
+Varje följeslagare har tre förmågor, plats för ett vapen och en amulett, och ett färdighetsträd i fem steg som låses upp med nivån.
 
-HJÄLTAR MED PERSONLIGHET
-• Riddaren – modig, i en lite för stor hjälm
-• Häxan – sömnig, i en lapptäcksmantel
-• Tjuven – med gott hjärta och djup luva
-• Bågskytten – med en fjäder i mössan
-• Tidvattenprästen – från Saltkusten
-• Glödsmeden – från Askbergen
-• Runskalden – från Frostfjällen, sjunger för vargarna
-Utrusta varje hjälte med vapen, rustning och amulett, höj deras nivå och värva nya.
+EN KARTA MED MÖRKA BYAR
+Varje väg har tre till fem möten, och livet följer med mellan dem. Vinn sista mötet så tänds byns lykta: byborna öppnar sin affär, och några byar skickar en ny följeslagare. Tio byar i två regioner, Mörkskogen och snöiga Frostdalen, bevakade av Skuggälgen och Vinterväktaren.
 
-EN KARTA SOM VÄXER
-Gillets RYKTE öppnar nya områden: Björnbärsdalen, Dimskogen, Saltkusten och Askbergen, vart och ett med egna uppdrag och en egen hjälte att möta. Bortom norra passet väntar en helt ny snövärld: Frostfjällen, med jetier, frostdrakar och lyktbyn Lyktholm. Troféerna från klarade uppdrag fyller hyllorna i gillesalen.
+LÄGRETS LYKTA
+I lägret samlar den stora lyktan lyktolja även när du är borta. Använd oljan till att höja följeslagarnas nivå och låsa upp deras färdighetsträd.
 
 NÅGOT NYTT VARJE DAG
-Nya uppdrag varje dag, tre dagliga uppgifter, ett veckouppdrag som berättas i flera delar och dagens gåva med svit. Samla konstiga kuriosa till kuriosahyllan, häng upp fanor och ha ett husdjur vid brasan, och ta 16 prestationer och klättra på topplistorna i Game Center.
+• Dagens gåva med sju kort – missar du en dag håller sviten ändå
+• Dagens väg med slumpade nattvarelser och en bonus
+• Nattjätten, en boss varje vecka som alla kan utmana
+• 14 prestationer och topplistor i Game Center
+• Vänner: byt en sexsiffrig kod, se varandras tända byar och skicka en gåva varje dag
 
-HJÄLP EN VÄN
-Byt sexsiffrig kompiskod, låna ut en hjälte till en väns gille och få en del av bytet. Inga konton och ingen chatt.
+Varm, handgjord pixelgrafik, mysig musik och vänliga notiser när lägrets lykta är full.
 
-Varm pixelgrafik, lugna ljud och en notis när en grupp är hemma igen.
-
-Gratis att spela, utan annonser, utan slumpdragningar av hjältar och utan spårning. Allt går att låsa upp genom att spela; köpen sparar bara tid och ger fler gruppplatser. Köpen är frivilliga: Snabba hästar, Startgille, Tredje bordet, Askbergens karta, Frostfjällsexpeditionen, Lyktpaketet och Gillets guldnyckel.
+Gratis att spela, utan reklam och utan slumplådor. Alla regioner går att klara gratis. Köpen är fasta paket: Kruka lyktolja, Startkaravan, Lyktsmedens förråd, Regionspaket Frostdalen och Stora karavanen.
 
 Finns på 15 språk.
 ```
 
-**Keywords** (max 100, kommatecken utan mellanslag – ord i namn och undertitel indexeras ändå)
+**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-idle,rpg,äventyr,rollspel,riddare,häxa,tjuv,bågskytt,fantasy,pixel,gille,grupp,värva,krog,strategi
+lykta,mysig,äventyr,taktik,strategi,hjälte,djur,uppdrag,retro,offline,rollspel,grupp,strid,hjältar
 ```
 
-**What's New** (används först från första uppdateringen)
+**What's New** (only used from the first update on)
 ```
-NYTT NAMN, MER ATT GÖRA
-• Lanternfolk heter nu Lanternfolk
-• Festpasset: åtta steg med belöningar varje fest, gratis för alla
-• Smedjan gör tre föremål till ett bättre
-• Veckans odjur: hela gillet jagar det tillsammans
-• Expeditioner över natten med större byte
-• Hjältarna har stjärnor och egenskaper, och utrustningen syns
-• Gåvor och topplista med vänner
-• Vårfesten i mars och en sällsynt hjälte i butiken
+Den första versionen av Lanternfolk.
 ```
 
 **Support URL**

@@ -1,6 +1,6 @@
-# Lanternfolk – App Store page in Indonesian (id)
+# Lanternfolk – App Store page (id)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/id.js`.
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +9,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Misi fantasi piksel santai
+RPG Fantasi Piksel Bergiliran
 ```
 
 **Promotional Text** (max 170)
 ```
-Kamu juru tulis baru di sebuah serikat petualang kecil. Pilih misi dari papan, kirim regu berisi tiga pahlawan, lalu baca kisah mereka saat pulang.
+Matahari tak lagi terbit di Duskmere. Pimpin karavan hewan-hewan kecil pemberani berlentera, menangkan pertarungan bergiliran, dan terangi desa-desa gelap satu per satu.
 ```
 
 **Description** (max 4,000)
 ```
-Selamat datang di Lanternfolk, kota kecil di perbatasan dengan serikat petualang yang ramai – dan kamu adalah juru tulis barunya. Petani, pendeta, dan pelaut menempelkan masalah mereka di PAPAN MISI. Kamulah yang memilih siapa yang berangkat.
+Matahari tak lagi terbit di Duskmere, dan makhluk malam telah menyusup ke desa-desa. Hanya Lanternfolk yang masih membawa cahaya. Pimpin karavan mereka menyusuri jalan malam dan nyalakan kembali lentera setiap desa.
 
-PILIH MISI, SUSUN REGU
-Setiap misi menunjukkan risikonya, berapa lama waktunya, dan kelas yang dibutuhkan. Susun regu berisi tiga pahlawan, periksa peluang berhasil, lalu ketuk KIRIM.
+PERTARUNGAN BERGILIRAN DALAM TIGA KETUKAN
+Ketuk seorang teman, sebuah kemampuan, dan sasaran. Setelah semua bergerak, makhluk malam membalas. Pertarungan singkat, mudah dipelajari, dengan taktik sungguhan: Lendir Mossa ditambah Gulingan Duri Sir Bristle memberi kerusakan ganda, Sinar Lentera ekstra kuat melawan bayangan, dan serigala yang ketakutan melewatkan gilirannya. Lebih suka menonton? Nyalakan Auto dan kecepatan 2×.
 
-PETUALANGAN WAKTU NYATA
-Regu bepergian dengan pengatur waktu sungguhan, dari dua menit hingga enam jam. Lihat mereka sebagai sosok mungil di peta sementara kamu melakukan hal lain. Saat pulang, mereka membawa emas, perlengkapan, reputasi, dan cerita singkat yang lucu untuk catatan serikat.
+TEMAN-TEMAN BERKARAKTER
+• Sir Bristle – kesatria landak dengan perisai duri
+• Mossa – penyihir katak yang meracik lendir dan ramuan penyembuh
+• Strawick – orang-orangan sawah dengan lentera penuh cahaya
+• Nutkin, Rufus, dan Bruno – tupai pemanah, rubah penyair, dan luak pandai besi yang bergabung di perjalanan
+• Luna si Burung Hantu Bulan, Tuva si Anak Beruang Kutub, Vinja si Kelinci Salju, dan Flicker si Penyihir Kunang-Kunang yang langka
+Setiap teman punya tiga kemampuan, slot perlengkapan untuk senjata dan jimat, serta pohon keterampilan lima tingkat yang terbuka seiring naik level.
 
-PAHLAWAN BERKARAKTER
-• Ksatria – pemberani, helmnya agak kebesaran
-• Penyihir – mengantuk, berjubah tambal-sulam
-• Pencuri – baik hati, di balik tudung yang dalam
-• Pemanah – dengan bulu di topinya
-• Pendeta Ombak – dari Pantai Garam
-• Pandai Bara – dari Puncak Abu
-• Pujangga Rune – dari Bukit Beku, bernyanyi untuk serigala
-Beri setiap pahlawan senjata, zirah, dan jimat, naikkan level mereka, dan rekrut yang baru.
+PETA DESA-DESA GELAP
+Setiap jalan berisi tiga sampai lima pertarungan, dan nyawamu terbawa dari satu pertarungan ke pertarungan berikutnya. Menangkan pertarungan terakhir dan lentera desa menyala: penduduk membuka toko mereka, dan beberapa desa mengirim teman baru. Sepuluh desa di dua wilayah – Hutan Suram dan Lembah Beku yang bersalju – dijaga oleh Rusa Bayangan dan Penjaga Musim Dingin.
 
-PETA YANG TERUS BERKEMBANG
-REPUTASI serikat membuka wilayah baru: Lembah Duri, Hutan Kabut, Pantai Garam, dan Puncak Abu, masing-masing dengan misinya sendiri dan pahlawannya sendiri untuk ditemui. Di balik celah utara terbentang dunia salju yang benar-benar baru: Bukit Beku, dengan yeti, naga es, dan desa lentera Lyktholm. Trofi dari misi yang selesai mengisi rak di aula serikat.
+LENTERA PERKEMAHAN
+Di perkemahan, lentera besar mengumpulkan minyak lentera bahkan saat kamu pergi. Gunakan untuk menaikkan level teman-temanmu dan membuka pohon keterampilan mereka.
 
-SELALU ADA YANG BARU
-Misi baru setiap hari, tiga tugas harian, misi mingguan yang diceritakan dalam beberapa bagian, dan hadiah harian dengan bonus beruntun. Kumpulkan barang-barang aneh untuk Rak Barang Unik, pasang panji, pelihara hewan di dekat perapian, raih 16 pencapaian, dan naiki papan peringkat di Game Center.
+SELALU ADA YANG BARU SETIAP HARI
+• Hadiah harian dengan tujuh kartu – terlewat sehari pun, rentetanmu tetap aman
+• Jalan harian dengan makhluk malam acak dan bonus
+• Raksasa Malam, bos mingguan yang bisa ditantang semua orang
+• 14 pencapaian dan papan peringkat di Game Center
+• Teman: tukar kode enam digit, lihat desa yang sudah diterangi satu sama lain, dan kirim hadiah setiap hari
 
-BANTU TEMAN
-Bertukar kode teman enam digit, pinjamkan pahlawan ke serikat temanmu, dan dapatkan bagian dari jarahannya. Tanpa akun, tanpa obrolan.
+Seni piksel buatan tangan yang hangat, musik yang menenangkan, dan notifikasi lembut saat lentera perkemahan penuh.
 
-Seni piksel yang hangat, suara yang lembut, dan notifikasi saat regu sudah pulang.
-
-Gratis dimainkan, tanpa iklan, tanpa undian pahlawan acak, dan tanpa pelacakan. Semuanya bisa dibuka dengan bermain; pembelian hanya menghemat waktu dan menambah slot regu. Pembelian opsional: Kuda Kilat, Serikat Pemula, Meja Ketiga, Peta Puncak Abu, Ekspedisi Bukit Beku, Paket Lentera, dan Kunci Emas Serikat.
+Gratis dimainkan tanpa iklan dan tanpa loot box. Setiap wilayah bisa ditamatkan secara gratis. Pembelian opsional berupa paket tetap: Toples Minyak Lentera, Karavan Pemula, Gudang Pandai Lentera, Paket Lembah Beku, dan Karavan Agung.
 
 Tersedia dalam 15 bahasa.
 ```
 
-**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
+**Keywords** (max 100)
 ```
-idle,rpg,petualangan,ksatria,penyihir,pencuri,pemanah,fantasi,piksel,serikat,regu,strategi,manajer
+lentera,santai,petualangan,taktik,strategi,pahlawan,hewan,misi,tim,retro,offline,karavan,game,desa
 ```
 
-**What's New** (only used from the first update on)
+**What's New**
 ```
-NAMA BARU, LEBIH BANYAK KEGIATAN
-• Lanternfolk sekarang bernama Lanternfolk
-• Pas Festival: delapan tingkat hadiah tiap festival, gratis untuk semua
-• Tempat Tempa mengubah tiga barang jadi satu yang lebih baik
-• Monster minggu ini: seluruh guild memburunya bersama
-• Ekspedisi semalam dengan jarahan lebih besar
-• Pahlawan punya bintang dan sifat, dan perlengkapannya terlihat
-• Hadiah dan papan peringkat bersama teman
-• Festival Musim Semi di bulan Maret dan Pahlawan Langka di toko
+Versi pertama Lanternfolk.
 ```
 
 **Support URL**

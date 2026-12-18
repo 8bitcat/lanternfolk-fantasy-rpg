@@ -1,6 +1,6 @@
 // Lanternfolks köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Pebblepond, Sudsbury House), köpen ändrade för Lanternfolk 2026-12-15. Priser i USD med USA som basland (Apple räknar om övriga länder):
-// exakt dollarpriset i BESLUT.md. En förbrukningsvara (CONSUMABLE, Snabba hästar) och fyra engångsköp. Alla länder utom Kina.
+// exakt dollarpriset i BESLUT.md. En förbrukningsvara (CONSUMABLE, Kruka lyktolja) och fyra engångsköp. Alla länder utom Kina.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
 // (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849148148';   // Lanternfolk
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = 'The shop opens with the SHOP tab in the tab bar at the bottom of the screen. Swift Horses (consumable): every party that is out on a quest comes home now. Starter Guild (non-consumable): the Archer hero, one extra party slot and 500 gold. Third Table (non-consumable): one more party out at the same time, forever. Ashpeaks Map (non-consumable): opens the Ashpeaks region and the Ember Smith hero now instead of at reputation 220. Guild Golden Key (non-consumable, best value): all regions and hero classes and double gold from quests. Frostfell Expedition (non-consumable, new in 1.1): opens the Frostfell region (the snowy map page reached by the sign at the top of the MAP tab) and the Rune Skald hero now instead of at reputation 400. Lantern Pack (non-consumable, new in 1.1): the Starry Night banner and the Snow Owl pet for the guild hall (see the banner button in the bar under the hall) and 300 gold. Rare Hero (non-consumable, new in 1.2): the hero Aurelia with three stars and the Chosen trait joins the guild (see the HEROES tab). Festival Pass (consumable, new in 1.2): unlocks the second reward on each of the eight steps of the festival that is running (Frost Lantern Festival Dec 20 – Jan 10, Spring Festival Mar 20 – Apr 5). Open it from the Festival button in the bar under the hall; bought between festivals it is kept for the next festival, as the shop text says. Spring Pack (non-consumable, new in 1.2): the Spring Sun banner, the Spring Hare pet and 300 gold. Everything can also be unlocked by playing; there are no random draws. Restore purchases is at the bottom of the SHOP tab and under More (the gear icon at the top right).';
+const REVIEW = "The shop opens with the SHOP tab in the tab bar at the bottom of the screen. Jar of Lantern Oil (consumable): 1,500 lantern oil, the game's only currency, used to level up companions. Starter Caravan (non-consumable): Luna the Moon Owl (a healer companion), 2,000 oil and a fourth place in the party. Lanternsmith's Store (non-consumable): the camp lantern gathers double oil and holds twice as much, forever. Frostvale Pack (non-consumable): two companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set. The Grand Caravan (non-consumable): all of the above plus Flicker the Firefly Mage and 10,000 oil. Everything can also be reached by playing. Restore purchases is at the bottom of the SHOP tab and under More (gear icon).";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -43,28 +43,16 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 // ---------- köpen (1.0, betalplanen i BESLUT.md). Namn ≤ 30, beskrivning ≤ 45 tecken. usd = pris i USA (basland). ----------
 const PFX = 'io.eightbitcat.lanternfolk.';
 const PRODUKTER = [
-  { sku: PFX + 'hastar', typ: 'CONSUMABLE', usd: 0.99, loc: {
-    'en-US': ['Swift Horses', 'Every party out comes home now'], sv: ['Snabba hästar', 'Alla grupper som är ute kommer hem direkt'] } },
-  { sku: PFX + 'startgille', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Starter Guild', 'Archer, extra party slot and 500 gold'], sv: ['Startgille', 'Bågskytt, extra gruppplats och 500 guld'] } },
-  { sku: PFX + 'bord3', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
-    'en-US': ['Third Table', 'One more party out at once, forever'], sv: ['Tredje bordet', 'En grupp till ute samtidigt, för alltid'] } },
-  { sku: PFX + 'askkarta', typ: 'NON_CONSUMABLE', usd: 9.99, loc: {
-    'en-US': ['Ashpeaks Map', 'Opens Ashpeaks and the Ember Smith now'], sv: ['Askbergens karta', 'Öppnar Askbergen och Glödsmeden direkt'] } },
-  { sku: PFX + 'guldnyckel', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
-    'en-US': ['Guild Golden Key', 'All regions & classes, double gold'], sv: ['Gillets guldnyckel', 'Alla områden och klasser, dubbelt guld'] } },
-  // 1.1 (2026-12-15): Frostfjällen. Samma prisnivåer som butiken redan har ($4.99 och $1.99).
-  { sku: PFX + 'frostkarta', typ: 'NON_CONSUMABLE', usd: 4.99, bild: 'granskning-1.1.jpg', loc: {
-    'en-US': ['Frostfell Expedition', 'Opens Frostfell now, with a Rune Skald'], sv: ['Frostfjällsexpeditionen', 'Öppnar Frostfjällen direkt, med runskald'] } },
-  { sku: PFX + 'lyktpaket', typ: 'NON_CONSUMABLE', usd: 1.99, bild: 'granskning-1.1.jpg', loc: {
-    'en-US': ['Lantern Pack', 'Starry banner, Snow Owl and 300 gold'], sv: ['Lyktpaketet', 'Stjärnfanan, snöuggla och 300 guld'] } },
-  // 1.2 (2026-12-18, apprapporten p5, p7, s8): priserna enligt rapporten ($2.99) och Lyktpaketets nivå ($1.99)
-  { sku: PFX + 'hjalte3', typ: 'NON_CONSUMABLE', usd: 2.99, bild: 'granskning-1.2.jpg', loc: {
-    'en-US': ['Rare Hero', 'Aurelia: three stars, +4 on every quest'], sv: ['Sällsynt hjälte', 'Aurelia: tre stjärnor, +4 på alla uppdrag'] } },
-  { sku: PFX + 'festpass', typ: 'CONSUMABLE', usd: 2.99, bild: 'granskning-1.2.jpg', loc: {
-    'en-US': ['Festival Pass', 'Extra prize on every festival step'], sv: ['Festpasset', 'Extra belöning på varje steg i festen'] } },
-  { sku: PFX + 'varpaket', typ: 'NON_CONSUMABLE', usd: 1.99, bild: 'granskning-1.2.jpg', loc: {
-    'en-US': ['Spring Pack', 'Sun banner, Spring Hare and 300 gold'], sv: ['Vårpaketet', 'Vårsolen, vårhare och 300 guld'] } },
+  { sku: PFX + 'olja', typ: 'CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['Jar of Lantern Oil', '1,500 lantern oil for upgrades'], sv: ['Kruka lyktolja', '1 500 lyktolja till uppgraderingar'] } },
+  { sku: PFX + 'startkaravan', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Starter Caravan', 'Luna the healer, 2,000 oil, 4th party slot'], sv: ['Startkaravan', 'Luna (helare), 2 000 olja, fjärde plats'] } },
+  { sku: PFX + 'lyktsmed', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
+    'en-US': ["Lanternsmith's Store", 'Camp lantern gathers double oil'], sv: ['Lyktsmedens förråd', 'Lägrets lykta samlar dubbelt'] } },
+  { sku: PFX + 'frostpaket', typ: 'NON_CONSUMABLE', usd: 5.99, loc: {
+    'en-US': ['Frostvale Pack', 'Tuva, Vinja and the Snowstar gear'], sv: ['Regionspaket Frostdalen', 'Tuva, Vinja och Snöstjärnans utrustning'] } },
+  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
+    'en-US': ['The Grand Caravan', 'Everything, Flicker and 10,000 oil'], sv: ['Stora karavanen', 'Allt, Flimmer och 10 000 olja'] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');

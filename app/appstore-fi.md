@@ -1,6 +1,6 @@
-# Lanternfolk – App Store page in Finnish (fi)
+# Lanternfolk – App Store page (fi)
 
-Translated from `app/appstore-en.md`. Tab and button names in CAPITALS match the game translation in `js/i18n/fi.js`.
+Translated from app/appstore-en.md on 2026-12-18.
 
 **Name** (max 30)
 ```
@@ -9,66 +9,57 @@ Lanternfolk: Fantasy RPG
 
 **Subtitle** (max 30)
 ```
-Kodikkaita pikseliseikkailuja
+Vuoropohjainen pikseli-RPG
 ```
 
 **Promotional Text** (max 170)
 ```
-Olet pienen seikkailijakillan uusi kirjuri. Valitse tehtäviä taululta, lähetä kolmen sankarin ryhmiä matkaan ja lue, mitä tapahtui, kun he palaavat kotiin.
+Aurinko ei enää nouse Duskmeressa. Johda rohkeiden pikkueläinten lyhtykaravaania, voita vuoropohjaisia taisteluita ja sytytä pimeät kylät yksi kerrallaan.
 ```
 
 **Description** (max 4,000)
 ```
-Tervetuloa Lanternfolken, pieneen rajakaupunkiin, jossa on vilkas seikkailijakilta – ja sinä olet sen uusi kirjuri. Viljelijät, papit ja merimiehet kiinnittävät murheensa killan TEHTÄVÄTAULU-ilmoitustaululle. Sinä päätät, kuka lähtee.
+Aurinko ei enää nouse Duskmeressa, ja yön olennot ovat hiipineet kyliin. Vain Lanternfolk kantaa yhä valoa. Johda heidän karavaaniaan yön teillä ja sytytä jokaisen kylän lyhty uudelleen.
 
-VALITSE TEHTÄVÄ, KOKOA RYHMÄ
-Jokaisessa tehtävässä näkyy riski, kesto ja tarvittavat luokat. Kokoa kolmen sankarin ryhmä, tarkista onnistumisen mahdollisuus ja napauta LÄHETÄ.
+VUOROPOHJAISIA TAISTELUITA KOLMELLA NAPAUTUKSELLA
+Napauta kumppania, kykyä ja kohdetta. Kun kaikki ovat toimineet, yön olennot iskevät takaisin. Lyhyitä taisteluita, helppo oppia, mutta oikeaa taktiikkaa: Mossan Lima ja Sir Bristlen Piikkikieri tekevät tuplavahinkoa, Lyhdyn säde on erityisen vahva varjoja vastaan, ja pelästynyt susi menettää vuoronsa. Haluatko mieluummin katsoa? Laita päälle Auto ja 2× nopeus.
 
-SEIKKAILUT OIKEASSA AJASSA
-Ryhmät matkaavat oikeilla ajastimilla kahdesta minuutista kuuteen tuntiin. Seuraa niitä pieninä hahmoina kartalla, kun teet muuta. Kotiin palatessaan ne tuovat kultaa, varusteita, mainetta ja lyhyen, hauskan tarinan killan päiväkirjaan.
+KUMPPANEITA, JOILLA ON LUONNETTA
+• Sir Bristle – siiliritari, jolla on piikkikilpi
+• Mossa – sammakkonoita, joka keittää limaa ja parannusjuomia
+• Strawick – variksenpelätin, jonka lyhty on täynnä valoa
+• Nutkin, Rufus ja Bruno – oravajousiampuja, kettubardi ja mäyräseppä, jotka liittyvät matkan varrella
+• Luna-kuupöllö, Tuva-jääkarhunpentu, Vinja-lumijänis ja Flicker, harvinainen tulikärpästaikuri
+Jokaisella kumppanilla on kolme kykyä, varustepaikat aseelle ja amuletille sekä viisiportainen taitopuu, joka avautuu tason noustessa.
 
-SANKAREITA, JOILLA ON LUONNETTA
-• Ritari – rohkea, kypärä hieman liian iso
-• Noita – unelias, tilkkuviitta harteilla
-• Varas – hyväsydäminen, syvän hupun alla
-• Jousimies – sulka hatussa
-• Vuoksipappi – Suolarannalta
-• Hehkuseppä – Tuhkahuipuilta
-• Riimulaulaja – Hallatunturilta, laulaa susille
-Anna jokaiselle sankarille ase, panssari ja koru, nosta heidän tasoaan ja värvää uusia.
+PIMEIDEN KYLIEN KARTTA
+Jokaisella tiellä on kolmesta viiteen taistelua, ja terveys säilyy taistelusta toiseen. Voita viimeinen taistelu, niin kylän lyhty syttyy: kyläläiset avaavat kauppansa, ja jotkin kylät lähettävät uuden kumppanin. Kymmenen kylää kahdella alueella – Hämärämetsässä ja lumisessa Huurrelaaksossa – ja niitä vartioivat Varjohirvi ja Talvenvartija.
 
-KASVAVA KARTTA
-Killan MAINE avaa uusia alueita: Vatukkalaakso, Usvametsä, Suolaranta ja Tuhkahuiput, joissa kussakin on omat tehtävänsä ja oma sankarinsa tavattavaksi. Pohjoisen solan takana odottaa kokonaan uusi lumimaailma: Hallatunturi, jossa on jetejä, hallalohikäärmeitä ja lyhtykylä Lyktholm. Valmiiden tehtävien palkinnot täyttävät kiltasalin hyllyt.
+LEIRILYHTY
+Leirissä suuri lyhty kerää lyhtyöljyä silloinkin, kun olet poissa. Käytä sitä kumppaneidesi tasojen nostamiseen ja taitopuiden avaamiseen.
 
 JOKA PÄIVÄ JOTAIN UUTTA
-Uusia tehtäviä joka päivä, kolme päivän puuhaa, monesta osasta kerrottu viikon tehtävä ja päivän lahja, joka kasvaa putkesta. Kerää outoja kummajaisia Kummajaishyllyyn, ripusta viirejä, pidä lemmikkiä takan ääressä, ansaitse 16 saavutusta ja kiipeä Game Centerin tulostaulukoilla.
+• Päivän lahja seitsemällä kortilla – vaikka päivä jäisi väliin, putki säilyy
+• Päivän tie satunnaisine yön olentoineen ja bonuksineen
+• Yöjättiläinen, viikoittainen pomo, jota kaikki voivat haastaa
+• 14 saavutusta ja tulostaulukot Game Centerissä
+• Ystävät: vaihtakaa kuusinumeroinen koodi, katsokaa toistenne sytytettyjä kyliä ja lähettäkää lahja joka päivä
 
-AUTA YSTÄVÄÄ
-Vaihda kuusinumeroinen kiltakoodi ystävän kanssa, lainaa sankari hänen kiltaansa ja saat osuuden saaliista. Ei tilejä, ei chattia.
+Lämmintä, käsin tehtyä pikseligrafiikkaa, kodikas ääniraita ja lempeät ilmoitukset, kun leirilyhty on täynnä.
 
-Lämmintä pikselitaidetta, lempeitä ääniä ja ilmoitus, kun ryhmä on palannut kotiin.
-
-Ilmainen pelata, ei mainoksia, ei sattumanvaraisia sankariarvontoja eikä seurantaa. Kaiken voi avata pelaamalla; ostokset vain säästävät aikaa ja lisäävät ryhmäpaikkoja. Valinnaiset ostokset: Pikaratsut, Aloituskilta, Kolmas pöytä, Tuhkahuippukartta, Hallatunturin retki, Lyhtypaketti ja Killan kultaavain.
+Ilmainen pelata, ei mainoksia eikä aarrearkkuja. Jokaisen alueen voi pelata läpi ilmaiseksi. Vapaaehtoiset ostokset ovat kiinteitä paketteja: Purkki lyhtyöljyä, Aloituskaravaani, Lyhtysepän varasto, Huurrelaakson paketti ja Suuri karavaani.
 
 Saatavilla 15 kielellä.
 ```
 
-**Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
+**Keywords** (max 100)
 ```
-idle,rpg,seikkailu,ritari,noita,varas,jousimies,fantasia,pikseli,kilta,tehtävä,taverna,strategia
+lyhty,kodikas,seikkailu,taktiikka,strategia,sankari,eläimet,roolipeli,retro,offline,karavaani
 ```
 
-**What's New** (only used from the first update on)
+**What's New**
 ```
-UUSI NIMI, LISÄÄ TEKEMISTÄ
-• Lanternfolk on nyt Lanternfolk
-• Juhlapassi: kahdeksan palkintoporrasta joka juhlassa, ilmainen kaikille
-• Paja tekee kolmesta esineestä yhden paremman
-• Viikon peto: koko kilta jahtaa sitä yhdessä
-• Yön yli kestävät retkikunnat ja isompi saalis
-• Sankareilla on tähdet ja ominaisuudet, ja varusteet näkyvät
-• Lahjat ja kärkilista ystävien kanssa
-• Kevätjuhla maaliskuussa ja harvinainen sankari kaupassa
+Lanternfolkin ensimmäinen versio.
 ```
 
 **Support URL**

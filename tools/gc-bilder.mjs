@@ -71,22 +71,20 @@ function egenIkon(namn) {
 
 // ---------- prestationerna: ikon (spelets eller egen) och bakgrundens ramp (ljus ton, mörk ton) ----------
 const BILDER = {
-  first_quest: ['chest', C.tra[2], C.tra[3]],
-  quests_25: ['note', C.jord[2], C.jord[3]],
-  quests_100: ['trophy', C.rod[2], C.rod[3]],
-  great_10: ['star', C.lila[2], C.lila[3]],
-  mistwood: ['tree', C.gras[3], C.gras[4]],
-  saltcoast: ['shell', C.vatten[3], C.vatten[4]],
-  ashpeaks: ['peak', C.tak[2], C.tak[3]],
-  frostfell: ['snow', C.skiffer[2], C.skiffer[3]],
-  frost_10: ['boot', C.bla[2], C.bla[3]],
-  curios_all: ['curio', C.lila[2], C.lila[3]],
-  week_quest: ['book', C.tak[2], C.tak[3]],
-  hero_lv10: ['sword', C.sten[3], C.sten[4]],
-  full_guild: ['guild', C.gras[3], C.gras[4]],
-  streak_7: ['horse', C.jord[3], C.jord[4]],
-  festival: ['lantern', C.bla[2], C.bla[3]],
-  daily_all: ['tasks', C.tra[3], C.tra[4]],
+  first_win: ['sword', C.tra[2], C.tra[3]],
+  combo: ['star', C.gras[3], C.gras[4]],
+  village3: ['village', C.tak[2], C.tak[3]],
+  stag: ['skull', C.lila[2], C.lila[3]],
+  warden: ['snow', C.skiffer[2], C.skiffer[3]],
+  recruit: ['owl', C.jord[2], C.jord[3]],
+  lv10: ['shield', C.sten[3], C.sten[4]],
+  tree: ['crown', C.gras[3], C.gras[4]],
+  wins25: ['road', C.jord[3], C.jord[4]],
+  wins100: ['trophy', C.rod[2], C.rod[3]],
+  streak10: ['flame', C.rod[2], C.rod[3]],
+  daily7: ['gift', C.bla[2], C.bla[3]],
+  giant: ['giant', C.lila[2], C.lila[3]],
+  gear: ['charm', C.vatten[3], C.vatten[4]],
 };
 
 // ---------- 32×32: bakgrund, medaljong, ikon ----------

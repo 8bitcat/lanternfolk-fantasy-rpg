@@ -88,23 +88,23 @@ const plPl = (k, a, b, c) => (k === 1 ? a : k % 10 >= 2 && k % 10 <= 4 && (k % 1
 
 const TITEL = 'Lanternfolk';
 const TEXT = {
-  // kompispush: {namn}s gille fick hem {k} grupper i dag
+  // vänpush: {namn}s karavan har tänt {k} byar (k = tända byar, skickas med /dag som «stjarnor»)
   van: {
-    en: (n, k) => `${n}'s guild brought ${k} ${k === 1 ? 'party' : 'parties'} home today. Your quest board is waiting!`,
-    sv: (n, k) => `${gen(n, '')} gille fick hem ${k} ${k === 1 ? 'grupp' : 'grupper'} i dag. Din uppdragstavla väntar!`,
-    de: (n, k) => `Die Gilde von ${n} hat heute ${k} ${k === 1 ? 'Gruppe' : 'Gruppen'} heimgebracht. Deine Auftragstafel wartet!`,
-    fr: (n, k) => `La guilde ${deFr(n)} a ramené ${k} ${k === 1 ? 'groupe' : 'groupes'} aujourd'hui. Ton tableau des quêtes t'attend !`,
-    es: (n, k) => `El gremio de ${n} trajo hoy ${k} ${k === 1 ? 'grupo' : 'grupos'} a casa. ¡Tu tablón de misiones te espera!`,
-    it: (n, k) => `La gilda di ${n} ha riportato a casa ${k} ${k === 1 ? 'squadra' : 'squadre'} oggi. La tua bacheca delle missioni ti aspetta!`,
-    pt: (n, k) => `A guilda de ${n} trouxe ${k} ${k === 1 ? 'grupo' : 'grupos'} para casa hoje. Seu quadro de missões está esperando!`,
-    nl: (n, k) => `Het gilde van ${n} bracht vandaag ${k} ${k === 1 ? 'groep' : 'groepen'} thuis. Je opdrachtenbord wacht!`,
-    da: (n, k) => `${gen(n, "'")} laug fik ${k} ${k === 1 ? 'gruppe' : 'grupper'} hjem i dag. Din opgavetavle venter!`,
-    nb: (n, k) => `Lauget til ${n} fikk hjem ${k} ${k === 1 ? 'gruppe' : 'grupper'} i dag. Oppdragstavla di venter!`,
-    fi: (n, k) => `Pelaajan ${n} kilta toi tänään kotiin ${k} ${k === 1 ? 'seurueen' : 'seuruetta'}. Tehtävätaulusi odottaa!`,
-    pl: (n, k) => `Gildia gracza ${n} sprowadziła dziś do domu ${k} ${plPl(k, 'drużynę', 'drużyny', 'drużyn')}. Twoja tablica zleceń czeka!`,
-    tr: (n, k) => `${n} adlı oyuncunun loncası bugün ${k} grubu eve getirdi. Görev panon seni bekliyor!`,
-    id: (n, k) => `Serikat ${n} membawa pulang ${k} kelompok hari ini. Papan misimu menunggu!`,
-    ms: (n, k) => `Persatuan ${n} membawa pulang ${k} kumpulan hari ini. Papan misi anda sedang menanti!`,
+    en: (n, k) => `${n}'s caravan has lit ${k} ${k === 1 ? 'village' : 'villages'}. Your lanterns are waiting!`,
+    sv: (n, k) => `${gen(n, '')} karavan har tänt ${k} ${k === 1 ? 'by' : 'byar'}. Dina lyktor väntar!`,
+    de: (n, k) => `Die Karawane von ${n} hat ${k} ${k === 1 ? 'Dorf' : 'Dörfer'} erleuchtet. Deine Laternen warten!`,
+    fr: (n, k) => `La caravane ${deFr(n)} a rallumé ${k} ${k === 1 ? 'village' : 'villages'}. Tes lanternes t'attendent !`,
+    es: (n, k) => `La caravana de ${n} ha encendido ${k} ${k === 1 ? 'aldea' : 'aldeas'}. ¡Tus faroles te esperan!`,
+    it: (n, k) => `La carovana di ${n} ha acceso ${k} ${k === 1 ? 'villaggio' : 'villaggi'}. Le tue lanterne ti aspettano!`,
+    pt: (n, k) => `A caravana de ${n} acendeu ${k} ${k === 1 ? 'vila' : 'vilas'}. Suas lanternas estão esperando!`,
+    nl: (n, k) => `De karavaan van ${n} heeft ${k} ${k === 1 ? 'dorp' : 'dorpen'} verlicht. Je lantaarns wachten!`,
+    da: (n, k) => `${gen(n, "'")} karavane har tændt ${k} ${k === 1 ? 'landsby' : 'landsbyer'}. Dine lygter venter!`,
+    nb: (n, k) => `Karavanen til ${n} har tent ${k} ${k === 1 ? 'landsby' : 'landsbyer'}. Lyktene dine venter!`,
+    fi: (n, k) => `Pelaajan ${n} karavaani on sytyttänyt ${k} ${k === 1 ? 'kylän' : 'kylää'}. Lyhtysi odottavat!`,
+    pl: (n, k) => `Karawana gracza ${n} rozświetliła ${k} ${plPl(k, 'wioskę', 'wioski', 'wiosek')}. Twoje latarnie czekają!`,
+    tr: (n, k) => `${n} adlı oyuncunun kervanı ${k} köyü aydınlattı. Fenerlerin seni bekliyor!`,
+    id: (n, k) => `Karavan ${n} telah menyalakan ${k} desa. Lenteramu menunggu!`,
+    ms: (n, k) => `Karavan ${n} telah menyalakan ${k} kampung. Tanglung anda sedang menanti!`,
   },
   // tackpush till långivaren: {låntagare}s gille lånade din {klass}, och du fick {guld} guld i tack
   tack: {
@@ -126,21 +126,21 @@ const TEXT = {
   },
   // kom tillbaka (efter 3, 7 och 14 dagar utan spel)
   tillbaka: {
-    en: () => 'New notes are pinned to the quest board, and your knight is asleep in the hall. Come back!',
-    sv: () => 'Nya lappar sitter på uppdragstavlan, och din riddare har somnat i salen. Kom tillbaka!',
-    de: () => 'Neue Zettel hängen an der Auftragstafel, und dein Ritter schläft in der Halle. Komm zurück!',
-    fr: () => 'De nouvelles notes sont épinglées au tableau des quêtes, et ton chevalier dort dans la grande salle. Reviens vite !',
-    es: () => 'Hay notas nuevas en el tablón de misiones y tu caballero se ha dormido en el salón. ¡Vuelve!',
-    it: () => 'Ci sono nuovi biglietti sulla bacheca delle missioni e il tuo cavaliere dorme nella sala. Torna da noi!',
-    pt: () => 'Há novos bilhetes no quadro de missões, e seu cavaleiro adormeceu no salão. Volte logo!',
-    nl: () => 'Er hangen nieuwe briefjes op het opdrachtenbord, en je ridder slaapt in de zaal. Kom terug!',
-    da: () => 'Der hænger nye sedler på opgavetavlen, og din ridder sover i hallen. Kom tilbage!',
-    nb: () => 'Det henger nye lapper på oppdragstavla, og ridderen din sover i hallen. Kom tilbake!',
-    fi: () => 'Tehtävätaululla on uusia lappuja, ja ritarisi nukkuu salissa. Tule takaisin!',
-    pl: () => 'Na tablicy zleceń wiszą nowe kartki, a twój rycerz zasnął w sali. Wróć do nas!',
-    tr: () => 'Görev panosuna yeni notlar asıldı ve şövalyen salonda uyuyor. Geri dön!',
-    id: () => 'Ada catatan baru di papan misi, dan ksatriamu tertidur di aula. Ayo kembali!',
-    ms: () => 'Ada nota baharu di papan misi, dan kesatria anda tertidur di dewan. Kembalilah!',
+    en: () => 'The camp lantern is burning low, and Sir Bristle has fallen asleep by the fire. Come back and light the way!',
+    sv: () => 'Lägrets lykta brinner lågt, och Sir Tagg har somnat vid elden. Kom tillbaka och lys upp vägen!',
+    de: () => 'Die Lagerlaterne brennt nur noch schwach, und Sir Bristle ist am Feuer eingeschlafen. Komm zurück und bring Licht!',
+    fr: () => 'La lanterne du camp faiblit, et Sir Bristle s\'est endormi près du feu. Reviens éclairer la route !',
+    es: () => 'El farol del campamento se apaga y Sir Bristle se ha dormido junto al fuego. ¡Vuelve a iluminar el camino!',
+    it: () => 'La lanterna del campo si sta spegnendo e Sir Bristle si è addormentato accanto al fuoco. Torna a illuminare la strada!',
+    pt: () => 'A lanterna do acampamento está fraca, e Sir Bristle dormiu perto da fogueira. Volte e ilumine o caminho!',
+    nl: () => 'De kamplantaarn brandt laag en Sir Bristle is bij het vuur in slaap gevallen. Kom terug en breng licht!',
+    da: () => 'Lejrens lygte brænder svagt, og Sir Bristle er faldet i søvn ved bålet. Kom tilbage og lys vejen op!',
+    nb: () => 'Leirlykta brenner svakt, og Sir Bristle har sovnet ved bålet. Kom tilbake og lys opp veien!',
+    fi: () => 'Leirin lyhty hiipuu, ja Sir Bristle on nukahtanut nuotion ääreen. Tule takaisin valaisemaan tie!',
+    pl: () => 'Latarnia w obozie ledwo się tli, a Sir Bristle zasnął przy ognisku. Wróć i rozświetl drogę!',
+    tr: () => 'Kamp feneri sönmek üzere ve Sir Bristle ateşin başında uyuyakaldı. Geri dön ve yolu aydınlat!',
+    id: () => 'Lentera perkemahan mulai redup, dan Sir Bristle tertidur di dekat api. Ayo kembali dan terangi jalan!',
+    ms: () => 'Tanglung perkhemahan semakin malap, dan Sir Bristle tertidur di tepi unggun. Kembalilah dan terangi jalan!',
   },
   // utbyggnaden 1.1 (Frostfjällen + Frostlyktefesten): en gång till spelare som slutat, när 1.1 ligger i App Store.
   // Ortnamnen som i asc/asc-gamecenter.mjs.
@@ -163,7 +163,7 @@ const TEXT = {
   },
 };
 // «Ny värld öppen»-pushen går ut först när App Store visar version NY_VARLD eller senare (kollas högst var 6:e timme)
-const NY_VARLD = '1.1';
+const NY_VARLD = '99';   // Lanternfolk 1.0: «ny värld»-pushen används inte (kvar från skalet)
 let butik = { t: 0, ute: false };
 const verNr = (v) => String(v || '0').split('.').map((x) => +x || 0);
 const minst = (v, m) => { const a = verNr(v), b = verNr(m); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return true; };
@@ -243,7 +243,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack', nyvarld: 'dagens' }; // appen öppnar gillet för allt utom tack/vanner
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack', nyvarld: 'dagens' }; // appen öppnar kartan för allt utom tack/vanner
 async function skickaPush(env, token, body, typ) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
@@ -295,12 +295,12 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-itunes-app" content="app-id=${APP_ID}"><meta name="robots" content="noindex"><title>Lanternfolk</title>
-<style>html,body{height:100%;margin:0}body{background:#2a1d2e;color:#efd9a7;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
-main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#d8c49a}
-.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#d9532b;margin:0 0 28px}
-a.knapp{display:block;background:#d9532b;color:#fff8ec;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
-a.lank{color:#4f9d9a;font-size:15px}</style></head><body><main>
-<h1>Lanternfolk</h1><p>A friend wants you at the adventurers' guild in Lanternfolk. Lend each other heroes and share the loot!</p>
+<style>html,body{height:100%;margin:0}body{background:#141a33;color:#f7e7b4;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
+main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#c8d4e4}
+.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f5a623;margin:0 0 28px}
+a.knapp{display:block;background:#f5a623;color:#141a33;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
+a.lank{color:#7ac74f;font-size:15px}</style></head><body><main>
+<h1>Lanternfolk</h1><p>A friend wants you in their lantern caravan in Lanternfolk. See each other's lit villages and send a gift every day!</p>
 <div class="kod">${kod}</div>
 <a class="knapp" href="lanternfolk://v/${kod}">Open Lanternfolk</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
@@ -315,7 +315,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Lanternfolk – the quest board is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Lanternfolk – the lanterns are lit.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
