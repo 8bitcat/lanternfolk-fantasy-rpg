@@ -1,20 +1,21 @@
-// Lanternfolk – start, huvudloop och spelets flöde: lapp → grupp → resan → kistan → berättelsen → (notisfrågan,
-// startgillet, betygsfrågan) i tur och ordning, aldrig mitt i ett val.
-import { cv, ctx, resize, V } from './gfx.js';
+// Lanternfolk – start, huvudloop och spelets flöde: kartan → vägen (3–5 möten) → byn tänds → (ny följeslagare,
+// erbjudande, notisfrågan, betygsfrågan) i tur och ordning, aldrig mitt i en strid.
+import { cv, ctx, resize, V, hash } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
+import * as ST from './state.js';
 import {
-  S, isNew, persist, markDay, markSession, touch, bumpStreak, owns, today, ensureStart, refreshBoard, collect, partiesHome,
-  partiesOut, useHorse, heroById, streakNow, topRegion, nick, skip, now, pending, setFestDates, festActive,
+  S, isNew, persist, markDay, markSession, touch, owns, today, ensureStart, nick, skip, now, pending, startRoad, roadWin, roadLose,
+  nextVillage, allLit, countWin, countLoss, randomDrop, collectCamp, campFull, upgrade, dailyRoad, dailyOpen, dailyLevel, dailyWin,
+  giantOpen, giantLevel, giantTry, giantWin, offerDue, markOffer, dayNum, treeSteps,
 } from './state.js';
-import { CLASSES, BARKS, ACHS, DAILY, FROST, QUESTS, REGIONS } from './data.js';
+import { HEROES, VILLAGES, ACHS, DAILY_FOES, fightsOn, ITEM } from './data.js';
 import { checkAch } from './mal.js';
 import { gcStart, gcCheck } from './gamecenter.js';
-import { drawScreen, productName, regName } from './screens.js';
-import * as ST from './state.js';
-import { drawModal, drawTips, tipStep } from './modals.js';
-import './strid.js';
+import { drawScreen, productName, vName, heroName } from './screens.js';
+import { drawModal, drawTips, tipStep, guideOn, GUIDE_DONE } from './modals.js';
+import { startBattle, foesFor, endBattle, B, _battle } from './battle.js';
 import { unlock, music, play, miljo } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk, tellServer } from './notify.js';
@@ -22,204 +23,245 @@ import { happyMoment } from './rate.js';
 import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
 import { shareGame, loadMore } from './flerspel.js';
 import { vanner } from './vanner.js';
-import { VERSION, STATS_APP, SERVER } from './config.js';
+import { VERSION, STATS_APP } from './config.js';
 
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startaAppuppdatering();
 const visaInfo = () => appinfo().then((i) => { G.appinfo = [i.app && `app ${i.app}`, i.vantar && `→ ${i.vantar}`].filter(Boolean).join(' '); }).catch(() => {});
 visaInfo(); vidAppinfo(visaInfo);
 
-G.screen = 'guild';
+G.screen = 'map';
+G.rects = {};
 G.tellServer = () => tellServer();
+G.guideOn = () => S.guide >= 1 && S.guide <= 7;
 G.invite = async () => {
   const k = vanner.kod();
   if (!k) { say1(L(['No connection to the server right now.', 'Ingen kontakt med servern just nu.']), 'bad'); return; }
   G.st8('bjud_in');
   await shareGame(k);
 };
-// låna ut en hjälte till kompisarna (en åt gången)
-G.setLend = (id) => {
-  S.lend = id || 0; persist();
-  const h = id ? heroById(id) : null;
-  vanner.lana(h ? { namn: h.name, klass: h.cls, niva: h.lvl } : null);
-  if (h) { say1(L(['{0} is now on loan to your friends.', '{0} är nu utlånad till dina vänner.'], h.name)); G.st8('lana_ut'); }
-};
-G.onSent = () => { tipStep(2); G.st8(S.stats.quests ? 'skickad' : 'forsta_skickad'); play('depart'); };
-// snabba hästar: en sparad häst används direkt, annars visas köpet
-G.hurry = () => {
-  if (!partiesOut().length) return;
-  if (S.horses > 0) { if (useHorse()) { play('return'); say1(L(['The swift horses bring everyone home!', 'De snabba hästarna tar hem alla!'])); G.st8('hast_anvand'); } return; }
-  G.show('horses');
-};
-// en grupp har kommit hem: kistan öppnas och berättelsen visas
-G.openHome = (p) => {
-  p = p || partiesHome()[0];
-  if (!p) return;
-  const first = !S.stats.quests;
-  const e = collect(p);
-  if (!e) return;
-  if (G.modal === 'party') G.close();
-  play('chest'); setTimeout(() => play(e.res === 'fail' ? 'fail' : 'success', 0.8), 350);
-  if (e.ups.length) setTimeout(() => play('levelup'), 900);
-  G.show('result', { e });
-  if (first) { G.st8('intro_klar'); G.st8('forsta_vinst'); }
-  G.st8(e.res === 'great' ? 'uppdrag_storartat' : e.res === 'ok' ? 'uppdrag_klart' : 'uppdrag_misslyckat');
-  if (e.chainDone) G.st8('veckouppdrag_klart');
-  if (e.curio) G.st8(e.curiosDone ? 'kuriosa_alla' : 'kuriosa');
-  if (e.festN) G.st8('festlapp_' + Math.min(e.festN, 5));
-  if (e.r === FROST) G.st8('frost_uppdrag');
-  // en hjälte säger något i salen
-  const h = heroById(e.heroes[0]);
-  if (h && e.res !== 'fail') { const b = BARKS[h.cls]; G.nextBark = { id: h.id, cls: h.cls, msg: L(b[Math.floor(Math.random() * b.length)]) }; }
-  // kompisens hjälte var med: tack till långivaren (10 % av guldet)
-  if (p.guest && e.res !== 'fail') vanner.tack({ kod: p.guest.kod, guld: Math.round(e.gold * 0.1), klass: p.guest.klass, namn: nick() });
-  const st = bumpStreak(); markDay();
-  G.lastStreak = st;
-  vanner.rapportera({ dag: today(), stjarnor: Math.min(9, S.stats.today.n), tips: 0, ledtradar: S.stats.quests, streak: st.n, rang: Math.min(9999, S.rep) });
-  tipStep(4);
-};
-G.onWatch = () => tipStep(3);
-// efter berättelsen: notisfrågan, startgillet, betygsfrågan, svitens belöning
-G.afterResult = (e) => {
-  const st = G.lastStreak || {}; G.lastStreak = null;
-  if (G.nextBark) { G.bark = { ...G.nextBark, t: G.t + 0.4 }; const cls = G.nextBark.cls; G.nextBark = null; setTimeout(() => play('bark_' + cls, 0.7), 400); }
-  const opened = ST.openedBy(e)[0];
-  if (opened != null) { const cls = Object.keys(CLASSES).find((c) => CLASSES[c].reg === opened); play('levelup'); G.show('reward', { icon: 'map', title: L(['New region: {0}!', 'Nytt område: {0}!'], regName(opened)), body: cls ? L(['Your reputation has reached {0}. New quests wait on the map, and the {1} can join the guild.', 'Ryktet har nått {0}. Nya uppdrag väntar på kartan, och {1} kan gå med i gillet.'], REGIONS[opened].rep, L(CLASSES[cls].name)) : L(['Your reputation has reached {0}. New quests wait on the map.', 'Ryktet har nått {0}. Nya uppdrag väntar på kartan.'], REGIONS[opened].rep) }); G.st8('omrade_' + opened); }
-  if (st.milestone) { play('gift'); G.show('reward', { icon: 'star', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The guild has sent out a party {0} days running. The town is talking about you!', 'Gillet har skickat ut en grupp {0} dagar i rad. Hela staden pratar om er!'], st.milestone) }); G.st8('svit_' + st.milestone); }
-  if (S.stats.quests === 1 && canAsk()) { G.show('notis'); return; }
-  if (S.sessions >= 3 && S.hardWin && !owns('startgille') && !owns('guldnyckel') && !S.offer) { S.offer = now(); persist(); G.show('offer'); G.st8('startgille_visad'); G.st8('erbjudande_visat'); return; }
-  if (e?.res === 'great' && S.stats.great >= 3) happyMoment('storartat', S.days.length);
-  else if (e?.chainDone) happyMoment('vecka', S.days.length);
-  else if (e?.curiosDone) happyMoment('kuriosa', S.days.length);
-};
-G.onBought = (k) => {
-  const icon = { guldnyckel: 'key', askkarta: 'map', bord3: 'guild', startgille: 'gift', hastar: 'horse', frostkarta: 'snow', lyktpaket: 'lantern' }[k] || 'star';
-  const extra = {
-    guldnyckel: ['Every region is open and every chest gives double gold.', 'Alla områden är öppna och varje kista ger dubbelt guld.'],
-    askkarta: ['The Ashpeaks are open, and Brannoc the smith has joined the guild.', 'Askbergen är öppna, och smeden Brannoc har gått med i gillet.'],
-    bord3: ['A new table stands by the fire. One more party can go out at once.', 'Ett nytt bord står vid brasan. En grupp till kan vara ute samtidigt.'],
-    startgille: ['500 gold, an archer and an extra table are yours.', '500 guld, en bågskytt och ett extra bord är dina.'],
-    hastar: ['Tap the horse on a party that is out to bring everyone home.', 'Tryck på hästen vid en grupp som är ute så kommer alla hem.'],
-    frostkarta: ['Frostfell is open, and Sigrun the Rune Skald has joined the guild.', 'Frostfjällen är öppna, och runskalden Sigrun har gått med i gillet.'],
-    lyktpaket: ['The Starry Night banner hangs over the fire and a Snow Owl has moved in.', 'Fanan Stjärnnatten hänger över brasan och en snöuggla har flyttat in.'],
-  }[k];
-  G.show('reward', { icon, title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (extra ? ' ' + L(extra) : '') });
-};
-const REG_MUSIC = ['vale', 'mistwood', 'saltcoast', 'ashpeaks', 'frostfell'];
-const musicFor = (s) => (s === 'map' ? REG_MUSIC[G.mapPage === 'frost' ? 4 : Math.max(0, Math.min(3, topRegion()))] : s === 'watch' ? REG_MUSIC[S.parties.find((p) => p.id === G.data?.id)?.q.r | 0] : 'hall');
-// miljöljudet (BESLUT.md 2026-12-17): brasan i salen hela tiden, värdshuset under den när hjältar är hemma (fler
-// hemma = högre), landsbygden i uppdragsvyn i Björnbärsdalen och branden under «En brasa som skenat».
-const BRAND_QI = QUESTS.findIndex((q) => q[0][0] === 'A Bonfire Gone Wild');
-function miljoFor(s) {
-  if (s === 'guild') {
-    const hemma = ST.homeHeroes().length;
-    return { brasa: 1, tavern: hemma ? +(0.4 + 0.6 * Math.min(hemma, 6) / 6).toFixed(2) : 0 };
+
+// ---------------------------------------------------------------- vägen
+const fightOil = (k, n) => Math.round((14 + 7 * k) * (1 + n * 0.15));
+function report() { vanner.rapportera({ dag: today(), stjarnor: Math.min(9, S.lit), tips: 0, ledtradar: S.stats.wins, streak: S.stats.giftRow | 0, rang: S.lit | 0 }); }
+function afterGuideWin() { if (S.guide >= 1 && S.guide < 8) { S.guide = 8; persist(); } }
+
+G.goRoad = (k) => {
+  tipStep(0);
+  if (k != null && k <= S.lit) startRoad(k, true);
+  else if (!S.road) {
+    if (allLit()) { say1(L(['Every lantern burns! Walk an old road again, take the daily road or challenge the Night Giant.', 'Alla lyktor brinner! Vandra en gammal väg igen, ta dagens väg eller utmana Nattjätten.'])); return; }
+    startRoad(nextVillage(), false);
   }
-  if (s === 'watch') {
-    const q = S.parties.find((p) => p.id === G.data?.id)?.q;
-    if (!q || (q.r | 0) !== 0) return {};
-    return !q.chain && q.qi === BRAND_QI ? { brand: 1, landsbygd: 0.5 } : { landsbygd: 1 };
-  }
-  return {};
+  roadFight();
+};
+function roadFight() {
+  const r = S.road; if (!r) return;
+  const k = r.k, n = r.fight, total = fightsOn(k), last = n === total - 1, v = VILLAGES[k];
+  if (n === 0) G.st8(r.replay ? 'vag_igen' : 'vag_' + k);
+  startBattle({
+    kind: 'road', k, n, total, region: v.r, boss: last && !!v.boss,
+    title: L(['To {0} · {1}/{2}', 'Mot {0} · {1}/{2}'], vName(k), n + 1, total),
+    foes: foesFor(k, n, last, hash(`${k}:${n}:${S.stats.wins}:${today()}`)),
+    hp: n ? r.hp : null,
+    onWin: (res) => {
+      const boss = last && !!v.boss;
+      const drop = boss || Math.random() < 0.22 ? randomDrop(k) : null;
+      const oil = fightOil(k, n) * (boss ? 3 : 1);
+      const first = !S.stats.wins;
+      countWin(res.combos);
+      if (res.combos) G.st8('kombination');
+      const out = roadWin(res.hp, oil, drop);
+      afterGuideWin();
+      if (first) { G.st8('forsta_vinst'); }
+      report();
+      if (out.done) {
+        G.go('map');
+        if (out.lit) {
+          play('village_lit');
+          G.show('lit', { k: out.k, light: out.light });
+          if (out.recruit) { G.show('recruit', { id: out.recruit }); G.st8('varvad_' + out.recruit); }
+          G.st8('by_' + out.k);
+          if (out.k === 5) G.st8('alg_besegrad');
+          if (out.k === 10) G.st8('vaktare_besegrad');
+        } else {
+          play('success');
+          G.show('reward', { icon: 'road', title: L(['Road walked!', 'Vägen avklarad!']), body: L(['The road to {0} is safe again, and the oil you found is in your jar.', 'Vägen till {0} är trygg igen, och oljan du hittade ligger i krukan.'], vName(out.k)) });
+        }
+      } else {
+        G.show('win', { oil, drop, combos: res.combos, left: total - n - 1, next: roadFight });
+        if (first && canAsk()) G.show('notis');
+      }
+    },
+    onLose: (res) => { roadLose(); countLoss(); G.st8(B?.fled ? 'flydde' : 'forlust'); G.show('lost', { fled: !!B?.fled, rounds: res.rounds }); },
+  });
 }
-let miljoNu = '';
-function miljoTick() { const m = miljoFor(G.screen), k = JSON.stringify(m); if (k !== miljoNu) { miljoNu = k; miljo(m); } }
+// efter rutan «En lykta är tänd!»: Frostdalen, erbjudanden och betygsfrågan
+G.afterLit = (d) => {
+  if (d.k === 5) G.mapPage = 1;
+  if (d.k >= 2) happyMoment('by' + d.k, S.days.length);
+  maybeOffer();
+};
+function maybeOffer() {
+  const k = offerDue();
+  if (!k) return false;
+  markOffer(k); G.show('offer', { k }); G.st8('erbjudande_visat'); G.st8('erbjudande_' + k);
+  return true;
+}
+
+// ---------------------------------------------------------------- dagens väg och jätten
+let dailyHp = null;
+const dailySeed = () => hash('dag:' + today());
+G.goDaily = () => {
+  if (!dailyOpen()) return;
+  const d = dailyRoad(), n = d.fight, lv = dailyLevel(), pair = DAILY_FOES[(dailySeed() + (S.lit >= 6 ? 3 : 0)) % DAILY_FOES.length];
+  if (n === 0) { dailyHp = null; G.st8('dagens_vag'); }
+  const foes = Array.from({ length: 2 + (n >= 1 ? 1 : 0) }, (_, i) => _battle.makeFoe(pair[(i + n) % 2], lv, i));
+  startBattle({
+    kind: 'daily', k: Math.max(1, S.lit), n, total: 3, region: S.lit >= 6 ? 1 : 0, title: L(['Daily road · {0}/3', 'Dagens väg · {0}/3'], n + 1), foes, hp: dailyHp,
+    onWin: (res) => {
+      countWin(res.combos); dailyHp = res.hp;
+      const oil = fightOil(Math.max(1, S.lit), n);
+      S.oil += oil;
+      const done = dailyWin(); persist(); report();
+      if (done) {
+        const drop = randomDrop(Math.max(1, S.lit) + 1);
+        S.oil += 300; S.potions++; if (drop) S.inv.push(drop); persist();
+        G.go('map'); play('gift'); G.st8('dagens_vag_klar');
+        G.show('reward', { icon: 'sun', title: L(['Daily road done!', 'Dagens väg klar!']), body: L(['+300 oil and a potion', '+300 olja och en dryck']) + (drop ? ' · ' + L(ITEM[drop].n) : '') + '. ' + L(['A new road opens tomorrow.', 'En ny väg öppnar i morgon.']) });
+      } else G.show('win', { oil, combos: res.combos, left: 3 - n - 1, next: G.goDaily });
+    },
+    onLose: () => { countLoss(); dailyHp = null; G.show('lost', { fled: !!B?.fled }); },
+  });
+};
+G.goGiant = () => {
+  if (!giantOpen()) return;
+  giantTry(); G.st8('jatte_forsok');
+  startBattle({
+    kind: 'giant', k: Math.max(1, S.lit), n: 0, total: 1, region: S.lit >= 6 ? 1 : 0, boss: true, title: L(['The Night Giant', 'Nattjätten']),
+    foes: [_battle.makeFoe('natjatte', giantLevel(), 0)], hp: null,
+    onWin: (res) => {
+      countWin(res.combos); giantWin(); report(); G.go('map'); play('victory'); G.st8('jatte_besegrad');
+      G.show('reward', { icon: 'giant', title: L(['The giant is beaten!', 'Jätten är besegrad!']), body: L(['+800 oil. A new Night Giant comes on Monday.', '+800 olja. En ny Nattjätte kommer på måndag.']) });
+      happyMoment('jatte', S.days.length);
+    },
+    onLose: () => { countLoss(); G.show('lost', { fled: !!B?.fled }); },
+  });
+};
+
+// ---------------------------------------------------------------- lägret
+G.collect = () => {
+  const n = collectCamp();
+  tipStep(9);
+  if (n > 0) { play('oil'); say1(L(['+{0} lantern oil', '+{0} lyktolja'], n)); G.st8('lagret_samlat'); }
+  else say1(L(['The lantern is still filling up.', 'Lyktan fylls fortfarande på.']));
+};
+G.upgrade = (id) => {
+  const r = upgrade(id);
+  if (!r) { play('fel'); say1(L(['Not enough oil.', 'Inte tillräckligt med olja.']), 'bad'); return; }
+  play('levelup'); tipStep(10); G.st8('uppgradering');
+  if (r.newStep) { const t = HEROES[id].tree[r.newStep - 1]; say1(L(['{0} learned: {1}', '{0} lärde sig: {1}'], heroName(id), L(t)), 'info'); G.st8('trad_' + r.newStep); }
+  else say1(L(['{0} reached level {1}!', '{0} nådde nivå {1}!'], heroName(id), r.lvl));
+};
+
+// ---------------------------------------------------------------- köpen
+let lastBuy = { k: '', t: 0 };
+G.onBought = (k) => {
+  if (!k) return;
+  if (lastBuy.k === k && Date.now() - lastBuy.t < 4000) return;
+  lastBuy = { k, t: Date.now() };
+  const extra = {
+    olja: ['1,500 oil is in your jar.', '1 500 olja finns i krukan.'],
+    startkaravan: ['Luna the Moon Owl has joined, and the party has room for four.', 'Månugglan Luna har gått med, och gruppen har plats för fyra.'],
+    lyktsmed: ['The camp lantern now gathers double oil and holds twice as much.', 'Lägrets lykta samlar nu dubbelt så mycket olja och rymmer dubbelt så mycket.'],
+    frostpaket: ['Tuva and Vinja wait in the Camp, and the Snowstar gear is in the bag.', 'Tuva och Vinja väntar i Lägret, och Snöstjärnans utrustning ligger i packningen.'],
+    allt: ['Everything is yours. Flicker lights the way!', 'Allt är ditt. Flimmer lyser upp vägen!'],
+  }[k];
+  G.show('reward', { icon: { olja: 'oil', startkaravan: 'owl', lyktsmed: 'lantern', frostpaket: 'snow', allt: 'crown' }[k] || 'star', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (extra ? ' ' + L(extra) : '') });
+};
+
+// ---------------------------------------------------------------- skärmbyten, musik och guiden i striden
+const musicFor = (s) => (s === 'battle' ? (B?.boss || B?.foes?.some((f) => f.boss) ? 'boss' : 'battle') : s === 'map' ? (G.mapPage === 1 ? 'frost' : 'map') : s === 'camp' ? 'camp' : 'village');
 G.onScreen = (s) => {
+  if (s !== 'battle') endBattle();
   music(musicFor(s));
-  miljoTick();
-  if (G.lastScreen === 'shop' && s !== 'shop' && (!S.seen.shop11 || !S.seen.shop12)) { S.seen.shop11 = 1; S.seen.shop12 = 1; persist(); }
-  G.lastScreen = s;
+  miljo(s === 'camp' ? { lager: 1 } : {});
   if (s === 'shop') G.st8('butik_oppnad');
-  if (s === 'heroes') tipStep(5);
-  if (s === 'map') { tipStep(9); G.st8('karta_oppnad'); if (!S.seen.mapTab) { S.seen.mapTab = 1; persist(); } }
+  if (s === 'camp') { tipStep(8); G.st8('lagret_oppnat'); if (campFull() && !S.seen.campFull) { S.seen.campFull = 1; persist(); } if (!G.modal) maybeOffer(); }
+  if (s === 'map') { tipStep(11); }
   if (s === 'friends') G.st8('vanner_oppnad');
 };
-// tipset om lappen följer med när rutan öppnas
+G.onMapPage = (pg) => { music(pg === 1 ? 'frost' : 'map'); if (pg === 1) G.st8('frost_kartsida'); };
+G.onBattleTip = (kind, val) => {
+  const g = S.guide;
+  if (g === 1 && kind === 'hero' && val === 'groda') tipStep(1);
+  else if (g === 2 && kind === 'ab' && val === 'slime') tipStep(2);
+  else if (g === 3 && kind === 'target') tipStep(3);
+  else if (g === 4 && kind === 'hero' && val === 'igel') tipStep(4);
+  else if (g === 5 && kind === 'ab' && val === 'roll') tipStep(5);
+  else if (g === 6 && kind === 'target') tipStep(6);
+};
 const show0 = G.show;
-G.show = (m, d) => { show0(m, d); if (m === 'quest') tipStep(1); if (m === 'hero') tipStep(6); if (m === 'items') tipStep(7); if (m === 'more') loadMore(); if (['daily', 'curios', 'decor', 'ach', 'fest', 'news'].includes(m)) G.st8('ruta_' + m); };
-// Välj utrustning öppnas ovanpå hjälterutan (G.over) och ska också flytta guiden
-const over0 = G.over;
-G.over = (m, d) => { over0(m, d); if (m === 'items') tipStep(7); if (m === 'hero') tipStep(6); };
-G.onMapPage = (pg) => { if (pg === 'frost') { if (!S.seen.frost) { S.seen.frost = 1; persist(); } G.st8('frost_kartsida'); music(REG_MUSIC[4]); } };
+G.show = (m, d) => { show0(m, d); if (['gift', 'daily', 'giant', 'ach', 'flerspel', 'how', 'village', 'hero'].includes(m)) G.st8('ruta_' + m); if (m === 'more' || m === 'flerspel') loadMore(); };
 
-// 1.1: rutor och toast för det state.js och prestationerna har att säga (dagens uppgifter, nya prestationer)
+// prestationer: ett meddelande i taget när ingen ruta är öppen
 let achT = 0;
 function drainNews() {
-  while (pending.length) {
-    const n = pending.shift();
-    if (n.t === 'daily') { play('coins'); say1(L(['Daily task done: {0} (+{1} gold)', 'Dagens uppgift klar: {0} (+{1} guld)'], L(DAILY[n.k].t), n.gold), 'news'); G.st8('daglig'); }
-    if (n.t === 'dailyAll') { play('gift'); say1(L(['All three daily tasks done! +{0} gold and a potion', 'Alla tre dagens uppgifter klara! +{0} guld och en dryck'], n.gold), 'news'); G.st8('daglig_alla'); }
-  }
+  while (pending.length) pending.shift();
   if (G.t - achT > 2) {
     achT = G.t;
     const got = checkAch();
-    if (got.length === 1) { const a = ACHS.find((x) => x.id === got[0].id); play('levelup', 0.7); say1(L(['Achievement: {0} (+{1} gold)', 'Prestation: {0} (+{1} guld)'], L(a.n), got[0].gold), 'news'); }
-    else if (got.length > 1) { play('levelup', 0.7); say1(L(['{0} achievements! +{1} gold', '{0} prestationer! +{1} guld'], got.length, got.reduce((t, g) => t + g.gold, 0)), 'news'); }
+    if (got.length === 1) { const a = ACHS.find((x) => x.id === got[0].id); play('levelup', 0.7); say1(L(['Achievement: {0} (+{1} oil)', 'Prestation: {0} (+{1} olja)'], L(a.n), got[0].oil), 'news'); }
+    else if (got.length > 1) { play('levelup', 0.7); say1(L(['{0} achievements! +{1} oil', '{0} prestationer! +{1} olja'], got.length, got.reduce((t, g) => t + g.oil, 0)), 'news'); }
     if (got.length) { got.forEach((g) => G.st8('prestation_' + g.id)); gcCheck(); }
   }
 }
-G.drainNews = drainNews;
-
-// tackguld från kompisar som lånat min hjälte
-async function thanks() {
-  const t = await vanner.hamtaTack();
-  if (!t || !(t.guld > 0)) return;
-  S.gold += t.guld; persist();
-  const who = (t.fran || []).map((f) => f.namn).filter(Boolean).slice(0, 2).join(', ');
-  play('coins');
-  say1(who ? L(['{0} sent {1} gold to thank you for your hero.', '{0} skickade {1} guld som tack för din hjälte.'], who, t.guld) : L(['Your friends sent {0} gold to thank you for your hero.', 'Dina vänner skickade {0} guld som tack för din hjälte.'], t.guld));
-  G.st8('tack_mottaget');
-}
-// s7: gåvor från vänner (40 guld var)
+// gåvor från vänner (olja)
 async function gifts() {
   const g = await vanner.hamtaGavor();
   if (!g || !(g.guld > 0)) return;
-  S.gold += g.guld; persist();
+  S.oil += g.guld; persist();
   const who = (g.fran || []).map((f) => f.namn).filter(Boolean).slice(0, 2).join(', ');
   play('gift');
-  say1(L(['{0} sent you a gift: +{1} gold', '{0} skickade en gåva: +{1} guld'], who || L(['Your friends', 'Dina vänner']), g.guld), 'news');
+  say1(L(['{0} sent you a gift: +{1} oil', '{0} skickade en gåva: +{1} olja'], who || L(['Your friends', 'Dina vänner']), g.guld), 'news');
   G.st8('gava_mottagen');
 }
 
-// ---------- start ----------
+// ---------------------------------------------------------------- start
 let ready = false;
 resize(); initInput(cv);
 window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 200));
-const firstTouch = () => { miljoNu = ''; miljoTick(); unlock(); if (ready) music(musicFor(G.screen)); window.removeEventListener('pointerdown', firstTouch); };
+const firstTouch = () => { unlock(); if (ready) { music(musicFor(G.screen)); miljo(G.screen === 'camp' ? { lager: 1 } : {}); } window.removeEventListener('pointerdown', firstTouch); };
 window.addEventListener('pointerdown', firstTouch);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { markSession(); markDay(); refreshBoard(); thanks(); gifts(); } else { touch(); persist(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { markSession(); markDay(); gifts(); } else { touch(); persist(); } });
 
 function boot() {
   ready = true;
-  ensureStart(); refreshBoard();
+  ensureStart();
   markSession(); markDay();
+  nick();
   startShop((k) => { if (k) G.onBought(k); });
-  startNotify((djup) => { if (G.modal !== 'result') G.go(djup === 'vanner' || djup === 'tack' ? 'friends' : 'guild'); if (djup === 'tack') thanks(); });
+  startNotify((djup) => { if (G.screen === 'battle') return; G.go(djup === 'lager' ? 'camp' : djup === 'vanner' ? 'friends' : 'map'); });
   if (isNew) G.st8('intro_start');
-  // 1.1: «Nytt i Lanternfolk» en gång för den som spelat förut; nya spelare får guiden i stället
-  if (S.news !== '1.1') { const old = S.stats.quests > 0; S.news = '1.1'; persist(); if (old) setTimeout(() => { if (!G.modal) G.show('news'); }, 900); }
   gcStart();
-  // händelsens datum kan styras från servern (grundregel G4)
-  fetch(SERVER + '/handelse', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j) setFestDates(j); }).catch(() => {});
-  if (festActive()) G.st8('fest_aktiv');
-  thanks(); gifts();
+  gifts();
   loadMore();
-  // djuplänk lanternfolk://v/<kod> lägger till en kompis
+  // djuplänk lanternfolk://v/<kod> lägger till en vän
   try {
     const App = window.Capacitor?.Plugins?.App;
-    App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Kompis tillagd!'])); G.go('friends'); } });
+    App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Vän tillagd!'])); if (G.screen !== 'battle') G.go('friends'); } });
   } catch { /* ok */ }
-  void streakNow; void CLASSES;
+  G.onScreen(G.screen);
 }
 boot();
 
-let last = performance.now(), boardT = 0, miljoT = 0;
+let last = performance.now(), slowT = 0;
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 10 ? f : 1; } catch { return 1; } })();
 function frame(t) {
   const dt = Math.min(0.1, (t - last) / 1000) * (window.__fart || FART); last = t; G.t += dt;
-  if (G.t - boardT > 5) { boardT = G.t; refreshBoard(); }
-  if (G.t - miljoT > 1) { miljoT = G.t; miljoTick(); }
+  if (G.t - slowT > 5) { slowT = G.t; if (G.screen === 'camp' && campFull() && !S.seen.campFull) { S.seen.campFull = 1; persist(); } }
   ctx.imageSmoothingEnabled = false;
+  G.rects = {};
   begin();
   drainNews();
   drawScreen(ctx, G.modal ? 0 : dt);
@@ -231,4 +273,5 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__sh = { G, S, V, ST, persist, skip, now, refreshBoard, get ready() { return ready; } };
+window.__sh = { G, S, V, ST, persist, skip, now, tipStep, guideOn, GUIDE_DONE, _battle, get B() { return B; }, get ready() { return ready; } };
+void owns; void dayNum; void treeSteps;

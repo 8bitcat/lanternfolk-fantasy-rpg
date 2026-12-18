@@ -1,0 +1,412 @@
+// Striden: turordnad, från sidan. Gruppen står till vänster med sina lyktor, nattvarelserna till höger.
+// Varje runda: spelaren trycker på en hjälte (den som står på tur är redan vald), en förmåga och ett mål. När alla
+// hjältar har gjort sitt slår nattvarelserna. Kombinationer: Grodhäxans slem + Igelkottens taggrulle = dubbel skada.
+// Statusar: slem, glöd (brinner), skrämd/fryst (hoppar över), sover, taggsköld, marschvisa (+35 %), härdad (−30 %),
+// spräckt (+50 %). Autostrid och 2× fart för den som vill (konceptets risk: turordning kan kännas långsam).
+import { V, PAL, rect, text, textW, meter, panel, shadow, blit, blitF } from './gfx.js';
+import { hit, button, iconButton } from './ui.js';
+import { wrap, LINE } from './font.js';
+import * as A from './art.js';
+import { G, say1 } from './app.js';
+import { L } from './i18n.js';
+import { play } from './sound.js';
+import { HEROES, ENEMIES, VILLAGES, DAILY_FOES } from './data.js';
+import { S, persist, stat, has, rng, usePotion } from './state.js';
+
+export let B = null;
+const SCN = A.BATTLE_H;
+// tre steg i trädet påverkar förmågorna
+const STEP2 = { igel: 0, groda: 1, skramma: 0, uggla: 1, ekorre: 0, rav: 0, gravling: 0, flimmer: 0, isbjorn: 0, snohare: 0 };
+const STEP4 = { igel: [2, 1], groda: [2, 1], skramma: [2, 2], uggla: [2, 1], ekorre: [2, 1], rav: [2, 1], gravling: [2, 1], flimmer: [2, 1], isbjorn: [2, 1], snohare: [2, 1] };
+const HP_GROW = 0.14, ATK_GROW = 0.11;
+
+// ---------------------------------------------------------------- uppställning
+function makeFoe(key, lv, i) {
+  const E = ENEMIES[key], g = lv - 1;
+  // växer lite snabbare än linjärt, så att Frostdalen kräver att gruppen byggs upp (balans.mjs)
+  const hp = Math.round(E.hp * (1 + HP_GROW * g + 0.004 * g * g));
+  return { key, kind: E.kind, name: E.n, tag: E.tag, ai: E.ai, boss: !!E.boss, lv, hp, max: hp, atk: Math.round(E.atk * (1 + ATK_GROW * g + 0.003 * g * g)), def: E.def + Math.floor(g / 4), spd: E.spd, st: {}, i, turn: 0, flash: -9, dx: 0 };
+}
+// fiendegrupp för ett möte. k = byn vägen leder till, n = mötets nummer, last = sista mötet (boss på bossvägar)
+export function foesFor(k, n, last, seed) {
+  const v = VILLAGES[k], r = rng(seed), lv = v.lv + (last ? 1 : 0);
+  if (last && v.boss) return [makeFoe(v.boss, lv, 0), makeFoe(v.foes[0], lv - 1, 1)];
+  if (k === 1 && n === 0) return [makeFoe('varg', lv, 0)];   // guidens första möte: en skuggvarg
+  const count = k === 1 && n === 0 ? 1 : k <= 2 ? 2 : Math.min(3, 2 + (r() < 0.45 + n * 0.1 ? 1 : 0));
+  return Array.from({ length: count }, (_, i) => makeFoe(v.foes[Math.floor(r() * v.foes.length)], lv, i));
+}
+function makeHero(id, hpLeft) {
+  const s = stat(id);
+  const hp = hpLeft == null ? s.hp : Math.max(0, Math.min(s.hp, hpLeft));
+  return { id, hp, max: s.hp, atk: s.atk, def: s.def, spd: s.spd, cd: [0, 0, 0], st: {}, acted: false, flash: -9, dx: 0, down: hp <= 0 };
+}
+// opts: { kind: 'road'|'daily'|'giant', k, n, total, foes, region, title, hp, onWin, onLose }
+export function startBattle(opts) {
+  B = {
+    ...opts, heroes: S.party.map((id) => makeHero(id, opts.hp?.[id])), foes: opts.foes, round: 1,
+    phase: 'pick', sel: -1, ab: -1, anim: null, fx: [], t: 0, combos: 0, msg: null, auto: !!S.seen.auto, speed: S.seen.speed || 1, endT: 0, slept: [],
+  };
+  if (B.heroes.every((h) => h.down)) B.heroes.forEach((h) => { h.hp = Math.ceil(h.max * 0.3); h.down = false; });
+  nextHero();
+  G.go('battle');
+}
+
+// ---------------------------------------------------------------- regler
+const alive = (list) => list.filter((u) => !u.down);
+const canAct = (h) => !h.down && !h.acted && !(h.st.stun > 0) && !(h.st.sleep > 0);
+function nextHero() {
+  if (B.phase === 'won' || B.phase === 'lost') return;
+  const i = B.heroes.findIndex(canAct);
+  if (i < 0) { B.sel = -1; B.ab = -1; startEnemyTurn(); return; }
+  B.sel = i; B.ab = -1; B.phase = 'pick';
+}
+export const abOf = (h, i) => HEROES[h.id].ab[i];
+function cdOf(id, i) { const a = HEROES[id].ab[i]; let c = a.cd || 0; if (has(id, 4) && STEP4[id][0] === i) c = Math.max(0, c - STEP4[id][1]); return c; }
+function power(h, i) { let m = 1; if (has(h.id, 2) && STEP2[h.id] === i) m *= 1.25; if (has(h.id, 3) && ((h.id === 'ekorre' && i === 1) || (h.id === 'flimmer' && i === 1) || (h.id === 'snohare' && i === 1))) m *= 1.3; if (has(h.id, 3) && h.id === 'uggla' && i === 0) m *= 1.8; return m; }
+const dur = (id, base) => base + (has(id, 3) && ['groda', 'skramma', 'rav', 'gravling', 'isbjorn'].includes(id) ? 1 : 0);
+function damage(att, tgt, mult, o = {}) {
+  let base = att.atk * mult * (att.st.cheer > 0 ? 1.35 : 1) * (att.st.howl > 0 ? 1.3 : 1);
+  let d = o.pierce ? base : Math.max(base * 0.25, base - tgt.def * 0.6);
+  if (tgt.st.brk > 0) d *= 1.5;
+  if (tgt.st.ward > 0) d *= 0.7;
+  if (tgt.st.guard > 0) d *= 0.5;
+  let combo = false, crit = false;
+  if (o.combo && tgt.st[o.combo] > 0) { d *= 2; combo = true; }
+  if (o.shadowX && tgt.tag === 'shadow') d *= o.shadowX;
+  const critP = att.id === 'ekorre' && has('ekorre', 5) ? 0.2 : 0.08;
+  if (o.canCrit !== false && Math.random() < critP) { d *= 1.5; crit = true; }
+  d *= 0.9 + Math.random() * 0.2;
+  return { d: Math.max(1, Math.round(d)), combo, crit };
+}
+function hurt(u, d, side, o = {}) {
+  u.hp = Math.max(0, u.hp - d); u.flash = B.t;
+  if (u.st.sleep > 0) { u.st.sleep = 0; }
+  const [x, y] = side === 'h' ? heroPos(B.heroes.indexOf(u)) : foePos(B.foes.indexOf(u));
+  B.fx.push({ x, y: y - 26, txt: String(d), col: o.combo ? PAL.mossa : o.crit ? PAL.lykt2 : side === 'h' ? PAL.rod0 : PAL.vit, t: B.t, big: o.combo || o.crit });
+  if (o.combo) B.fx.push({ x, y: y - 38, txt: L(['COMBO ×2!', 'KOMBO ×2!']), col: PAL.mossa, t: B.t, big: true });
+  if (u.hp <= 0 && !u.down) { u.down = true; if (side === 'f') { play('poof', 0.8); for (let k = 0; k < 6; k++) B.fx.push({ x: x + (k - 3) * 3, y: y - 10, star: k % 3, t: B.t, vx: (k - 3) * 9, vy: -20 - k * 4 }); } else play('defeat', 0.4); }
+}
+function heal(u, n) {
+  if (u.down) return 0;
+  const before = u.hp; u.hp = Math.min(u.max, u.hp + Math.round(n));
+  const [x, y] = heroPos(B.heroes.indexOf(u));
+  if (u.hp > before) B.fx.push({ x, y: y - 26, txt: '+' + (u.hp - before), col: PAL.gras0, t: B.t });
+  return u.hp - before;
+}
+function addSt(u, k, n) { u.st[k] = Math.max(u.st[k] || 0, n); }
+
+// hjältens förmåga mot ett mål (index i foes eller heroes, -1 = alla/själv)
+function heroAct(hi, ai, ti) {
+  const h = B.heroes[hi], a = abOf(h, ai), m = power(h, ai);
+  h.acted = true; h.cd[ai] = cdOf(h.id, ai) + 1;
+  if (a.snd) play(a.snd, 0.8);
+  const ranged = a.t !== 'enemy' || ['beam', 'feather', 'arrow', 'aim', 'spark', 'snowball', 'slime'].includes(a.id);
+  B.anim = { who: 'h', i: hi, t: B.t, d: 0.62, hitAt: 0.32, ranged, beam: a.id === 'beam' || a.id === 'spark', ti, tside: a.t === 'ally' ? 'h' : 'f', done: false,
+    apply: () => {
+      if (a.t === 'enemy') {
+        const f = B.foes[ti]; if (!f || f.down) return;
+        if (a.m) { const r = damage(h, f, a.m * m, { combo: a.combo, shadowX: a.shadowX, pierce: a.pierce }); hurt(f, r.d, 'f', r); if (r.combo) { B.combos++; play('crit'); } }
+        if (a.fx === 'slime') { addSt(f, 'slime', dur(h.id, 2) + 1); }
+        if (a.fx === 'stun' && !f.down) { addSt(f, 'stun', 1); if (f.boss) f.st.stun = 0; }
+        if (a.fx === 'break') addSt(f, 'brk', 3);
+        if (h.id === 'igel' && f.st.guard) { /* ingen */ }
+      } else if (a.t === 'all') {
+        for (const f of alive(B.foes)) {
+          if (a.m) { const r = damage(h, f, a.m * m, { canCrit: false }); hurt(f, r.d, 'f', r); }
+          if (a.fx === 'burn' && !f.down) addSt(f, 'burn', dur(h.id, 2) + 1);
+          if (a.fx === 'sleep' && !f.down && !f.boss) addSt(f, 'sleep', 2);
+          if (a.fx === 'stun' && !f.down && !f.boss) addSt(f, 'stun', 1);
+        }
+      } else if (a.t === 'ally') {
+        const t = B.heroes[ti]; if (!t) return;
+        if (a.revive && t.down) { t.down = false; t.hp = 0; heal(t, Math.max(t.max * 0.5, h.atk * a.heal * m * 0.5)); }
+        else heal(t, h.atk * a.heal * m);
+      } else if (a.t === 'party') {
+        for (const t of alive(B.heroes)) {
+          if (a.heal) heal(t, h.atk * a.heal * m);
+          if (a.fx === 'cheer') { addSt(t, 'cheer', dur(h.id, 2) + 1); if (has('rav', 5)) heal(t, t.max * 0.15); }
+          if (a.fx === 'ward') addSt(t, 'ward', dur(h.id, 2) + 1);
+        }
+      } else if (a.t === 'self') {
+        if (a.fx === 'guard') addSt(h, 'guard', 3);
+      }
+    } };
+}
+// AI för autostriden: läk den som behöver, slem före taggrulle, alla-förmågor mot flera, annars starkaste
+function autoPick(h) {
+  const ab = HEROES[h.id].ab, foes = alive(B.foes), party = alive(B.heroes);
+  const ready = (i) => h.cd[i] <= 0;
+  const weakest = party.slice().sort((p, q) => p.hp / p.max - q.hp / q.max)[0];
+  const downed = B.heroes.find((x) => x.down);
+  for (let i = 0; i < 3; i++) {
+    const a = ab[i]; if (!ready(i)) continue;
+    if (a.revive && downed) return [i, B.heroes.indexOf(downed)];
+    if (a.t === 'party' && a.heal && party.filter((p) => p.hp < p.max * 0.6).length >= 2) return [i, -1];
+    if (a.t === 'ally' && weakest && weakest.hp < weakest.max * 0.5) return [i, B.heroes.indexOf(weakest)];
+  }
+  const slimed = foes.find((f) => f.st.slime > 0);
+  const rollI = ab.findIndex((a) => a.combo);
+  if (rollI >= 0 && ready(rollI) && slimed) return [rollI, B.foes.indexOf(slimed)];
+  const slimeI = ab.findIndex((a) => a.fx === 'slime');
+  const hasRoller = B.heroes.some((x) => !x.down && HEROES[x.id].ab.some((a) => a.combo));
+  const target = foes.slice().sort((p, q) => (q.boss ? 1 : 0) - (p.boss ? 1 : 0) || p.hp - q.hp)[0];
+  if (slimeI >= 0 && hasRoller && !target.st.slime) return [slimeI, B.foes.indexOf(target)];
+  for (let i = 2; i >= 0; i--) { const a = ab[i]; if (!ready(i)) continue; if (a.t === 'all' && (foes.length >= 2 || a.fx)) return [i, -1]; if (a.fx === 'cheer' || a.fx === 'ward') { if (!party.some((p) => p.st[a.fx] > 0) && foes.length) return [i, -1]; continue; } if (a.t === 'self' && foes.length >= 2 && !h.st.guard) return [i, -1]; }
+  const dmgI = [2, 0].find((i) => ready(i) && ab[i].t === 'enemy' && ab[i].m >= 1) ?? 0;
+  return [ab[dmgI].t === 'enemy' ? dmgI : 0, B.foes.indexOf(target)];
+}
+
+// ---------------------------------------------------------------- nattvarelsernas tur
+function startEnemyTurn() { B.phase = 'enemy'; B.ei = 0; B.wait = B.t + 0.25; }
+function foeTarget() {
+  const party = alive(B.heroes), guard = party.find((h) => h.st.guard > 0);
+  if (guard) return guard;
+  // föredra de svagare lite oftare
+  return party.slice().sort((p, q) => p.hp - q.hp)[Math.random() < 0.55 ? 0 : Math.floor(Math.random() * party.length)];
+}
+function foeAct(fi) {
+  const f = B.foes[fi]; f.turn++;
+  const party = alive(B.heroes); if (!party.length) return;
+  let mode = 'hit';
+  if (f.ai === 'howl' && !f.st.howl && Math.random() < 0.3) mode = 'howl';
+  if (f.ai === 'dust' && Math.random() < 0.3) mode = 'dust';
+  if (f.ai === 'slam' && f.turn % 2 === 0) mode = 'slam';
+  if (f.ai === 'drain') mode = 'drain';
+  if (f.ai === 'freeze' && Math.random() < 0.3) mode = 'freeze';
+  if (f.boss) mode = f.turn % 3 === 0 ? 'slam' : f.turn % 4 === 2 && alive(B.foes).length < 3 && f.kind !== 'warden' ? 'summon' : f.kind === 'warden' && f.turn % 4 === 2 ? 'freeze' : 'hit';
+  const t = foeTarget();
+  play(ENEMIES[f.key].snd || 'hit', 0.6);
+  B.anim = { who: 'f', i: fi, t: B.t, d: 0.62, hitAt: 0.32, ranged: mode === 'howl' || mode === 'summon' || mode === 'dust' || mode === 'freeze', ti: B.heroes.indexOf(t), tside: 'h', mode, done: false,
+    apply: () => {
+      if (mode === 'howl') { addSt(f, 'howl', 3); B.msg = { txt: L(['{0} howls and grows stronger!', '{0} ylar och blir starkare!'], L(f.name)), t: B.t }; return; }
+      if (mode === 'summon') { const minion = f.kind === 'stag' ? 'varg' : 'fladder'; const nf = makeFoe(minion, Math.max(1, f.lv - 2), B.foes.length); B.foes.push(nf); B.msg = { txt: L(['{0} calls for help!', '{0} kallar på hjälp!'], L(f.name)), t: B.t }; return; }
+      if (mode === 'slam') { for (const h of alive(B.heroes)) { const r = damage(f, h, f.boss ? 0.7 : 0.6, { canCrit: false }); hurt(h, r.d, 'h'); thorns(h, f); } play('golem', 0.6); return; }
+      if (mode === 'dust') { addSt(t, 'sleep', 2); const r = damage(f, t, 0.5, { canCrit: false }); hurt(t, r.d, 'h'); t.st.sleep = 2; B.msg = { txt: L(['{0} fell asleep!', '{0} somnade!'], L(HEROES[t.id].name)), t: B.t }; return; }
+      if (mode === 'freeze') { const r = damage(f, t, 0.6, { canCrit: false }); hurt(t, r.d, 'h'); if (!t.down) { addSt(t, 'stun', 2); B.msg = { txt: L(['{0} is frozen!', '{0} är frusen!'], L(HEROES[t.id].name)), t: B.t }; } return; }
+      const r = damage(f, t, f.boss ? 1.2 : 1, { canCrit: !f.boss }); hurt(t, r.d, 'h', r); thorns(t, f);
+      if (mode === 'drain' && !f.down) { f.hp = Math.min(f.max, f.hp + Math.round(r.d * 0.5)); }
+    } };
+}
+function thorns(h, f) { if (h.id === 'igel' && h.st.guard > 0 && has('igel', 3) && !f.down) { hurt(f, Math.max(1, Math.round(h.atk * 0.4)), 'f'); } }
+function endRound() {
+  for (const f of alive(B.foes)) { if (f.st.burn > 0) hurt(f, Math.max(1, Math.round(f.max * 0.07)), 'f'); }
+  for (const u of [...B.heroes, ...B.foes]) { for (const k of Object.keys(u.st)) { u.st[k]--; if (u.st[k] <= 0) delete u.st[k]; } }
+  for (const h of B.heroes) { h.acted = false; h.cd = h.cd.map((c) => Math.max(0, c - 1)); }
+  B.round++;
+  if (!check()) nextHero();
+}
+function check() {
+  if (!alive(B.foes).length) { B.phase = 'won'; B.endT = B.t; play('victory'); return true; }
+  if (!alive(B.heroes).length) { B.phase = 'lost'; B.endT = B.t; play('defeat'); return true; }
+  return false;
+}
+
+// ---------------------------------------------------------------- tid
+function tick(dt) {
+  B.t += dt;
+  B.fx = B.fx.filter((f) => B.t - f.t < 1.1);
+  if (B.anim) {
+    const a = B.anim, p = (B.t - a.t) / a.d;
+    if (!a.done && p >= a.hitAt / a.d * a.d && B.t - a.t >= a.hitAt) { a.done = true; a.apply(); }
+    if (B.t - a.t >= a.d) { B.anim = null; if (check()) return; if (B.phase === 'enemy') { B.ei++; B.wait = B.t + 0.12; } else nextHero(); }
+    return;
+  }
+  if (B.phase === 'won' || B.phase === 'lost') { if (B.t - B.endT > 1.1 && !B.ended) { B.ended = true; finish(); } return; }
+  if (B.phase === 'enemy') {
+    if (B.t < B.wait) return;
+    while (B.ei < B.foes.length && (B.foes[B.ei].down || B.foes[B.ei].st.stun > 0 || B.foes[B.ei].st.sleep > 0)) {
+      const f = B.foes[B.ei];
+      if (!f.down && (f.st.stun > 0 || f.st.sleep > 0)) { const [x, y] = foePos(B.ei); B.fx.push({ x, y: y - 30, txt: f.st.sleep ? 'Zzz' : '!?', col: PAL.natt0, t: B.t }); }
+      B.ei++;
+    }
+    if (B.ei >= B.foes.length) { endRound(); return; }
+    foeAct(B.ei);
+    return;
+  }
+  if (B.auto && B.phase === 'pick' && B.sel >= 0 && B.t - (B.autoT || 0) > 0.28) {
+    B.autoT = B.t; const h = B.heroes[B.sel]; const [ai, ti] = autoPick(h); heroAct(B.sel, ai, ti);
+  }
+}
+function finish() {
+  const hp = Object.fromEntries(B.heroes.map((h) => [h.id, h.down ? 0 : h.hp]));
+  if (B.phase === 'won') B.onWin?.({ hp, combos: B.combos, rounds: B.round });
+  else B.onLose?.({ rounds: B.round });
+}
+
+// ---------------------------------------------------------------- spelarens tryck
+function chooseAb(i) {
+  if (B.phase !== 'pick' && B.phase !== 'target') return;
+  const h = B.heroes[B.sel]; if (!h) return;
+  if (h.cd[i] > 0) { play('fel'); say1(L(['{0} must wait {1} more round(s).', '{0} måste vänta {1} runda till.'], L(abOf(h, i).n), h.cd[i]), 'bad'); return; }
+  const a = abOf(h, i);
+  G.onBattleTip?.('ab', a.id);
+  if (a.t === 'enemy' || a.t === 'ally') { B.ab = i; B.phase = 'target'; if (a.t === 'enemy' && alive(B.foes).length === 1 && !G.guideOn?.()) { heroAct(B.sel, i, B.foes.indexOf(alive(B.foes)[0])); } return; }
+  heroAct(B.sel, i, -1);
+}
+function chooseTarget(side, i) {
+  if (B.phase !== 'target') return;
+  const a = abOf(B.heroes[B.sel], B.ab);
+  if (side === 'f' && a.t === 'enemy' && !B.foes[i].down) { G.onBattleTip?.('target', i); heroAct(B.sel, B.ab, i); }
+  if (side === 'h' && a.t === 'ally' && (!B.heroes[i].down || a.revive)) { G.onBattleTip?.('target', i); heroAct(B.sel, B.ab, i); }
+}
+function chooseHero(i) {
+  if (B.phase !== 'pick' && B.phase !== 'target') return;
+  if (B.phase === 'target' && abOf(B.heroes[B.sel], B.ab).t === 'ally') { chooseTarget('h', i); return; }
+  if (canAct(B.heroes[i])) { B.sel = i; B.ab = -1; B.phase = 'pick'; G.onBattleTip?.('hero', B.heroes[i].id); }
+}
+function drinkPotion() {
+  if (B.phase !== 'pick' && B.phase !== 'target') return;
+  const h = B.heroes[B.sel]; if (!h) return;
+  if (S.potions <= 0) { say1(L(['No potions left. The daily gift gives more.', 'Inga drycker kvar. Dagens gåva ger fler.']), 'bad'); return; }
+  if (h.hp >= h.max) { say1(L(['{0} is already at full health.', '{0} har redan fullt liv.'], L(HEROES[h.id].name)), 'bad'); return; }
+  usePotion(); play('heal_glow'); h.acted = true; heal(h, h.max * 0.5); B.anim = { who: 'h', i: B.sel, t: B.t, d: 0.4, hitAt: 0.1, ranged: true, done: true, apply() {} };
+}
+
+// ---------------------------------------------------------------- uppställningen på skärmen
+let LAY = { y0: 0, w: 216, x0: 0 };
+export function heroPos(i) { const n = B.heroes.length, col = [0.3, 0.17, 0.36, 0.12][i] ?? 0.2, row = n <= 3 ? [0, 1, 2][i] : i; return [Math.round(LAY.x0 + LAY.w * (n <= 3 ? [0.33, 0.2, 0.09][i] : col)), LAY.y0 + 124 + (n <= 3 ? [6, 18, 30][row] : [4, 12, 22, 32][i])]; }
+export function foePos(i) { const n = B.foes.length; const big = B.foes[i]?.boss; if (big) return [Math.round(LAY.x0 + LAY.w * 0.74), LAY.y0 + 150]; const slots = [[0.66, 132], [0.86, 140], [0.74, 158], [0.92, 160], [0.58, 156]]; const s = slots[(B.foes[0]?.boss ? i + 1 : i) % slots.length]; void n; return [Math.round(LAY.x0 + LAY.w * s[0]), LAY.y0 + s[1] - 8]; }
+
+function statusIcons(c, u, x, y) {
+  let dx = 0;
+  const put = (col, ch) => { rect(c, x + dx, y, 7, 7, PAL.kontur); rect(c, x + dx + 1, y + 1, 5, 5, col); text(c, ch, x + dx + 2, y - 1, { color: PAL.natt5 }); dx += 8; };
+  if (u.st.slime) put(PAL.mossa, 's'); if (u.st.burn) put(PAL.glod1, '*'); if (u.st.stun) put(PAL.vat1, '!'); if (u.st.sleep) put(PAL.natt0, 'z');
+  if (u.st.guard) put(PAL.sten1, '#'); if (u.st.cheer) put(PAL.lykt2, '+'); if (u.st.ward) put(PAL.vat0, 'o'); if (u.st.brk) put(PAL.rod1, 'x'); if (u.st.howl) put(PAL.rod0, '!');
+}
+
+// ---------------------------------------------------------------- ritning
+export function drawBattle(c, dt) {
+  if (!B) { G.go('map'); return; }
+  tick(dt * B.speed);
+  if (!B || G.screen !== 'battle') return;
+  const top = V.top, W = V.W, cw = V.cw, cx = V.cx;
+  // höga skärmar: scenen flyttas ned och himlen fyller ovanför, så att panelen inte får ett tomt hål
+  const extra = Math.max(0, Math.min(150, V.H - V.bot - top - 22 - SCN - 150));
+  LAY = { y0: top + 22 + extra, w: cw, x0: cx };
+  rect(c, 0, 0, W, V.H, PAL.natt5);
+  if (extra) c.drawImage(A.skySpr(cw, extra, B.foes.some((f) => f.boss)), cx, top + 22);
+  // överraden: vägen och mötet
+  rect(c, 0, top, W, 22, PAL.natt4); rect(c, 0, top + 21, W, 1, PAL.natt5);
+  text(c, B.title, cx + 6, top + 6, { color: PAL.lykt1 });
+  if (B.total) for (let i = 0; i < B.total; i++) { const dx = cx + cw - 10 - (B.total - i) * 9; rect(c, dx, top + 7, 7, 7, PAL.kontur); rect(c, dx + 1, top + 8, 5, 5, i < B.n ? PAL.lykt3 : i === B.n ? PAL.lykt1 : PAL.natt2); }
+  // scenen
+  c.drawImage(A.battleBg(cw, B.region || 0, B.foes.some((f) => f.boss)), cx, LAY.y0);
+  if (cx > 0) { rect(c, 0, LAY.y0, cx, SCN, PAL.natt5); rect(c, cx + cw, LAY.y0, W - cx - cw, SCN, PAL.natt5); }
+  const fr = Math.floor(B.t * 2.2) % 2;
+  // nattvarelser
+  B.foes.forEach((f, i) => {
+    let [x, y] = foePos(i);
+    const [fw, fh] = A.foeSize(f.kind);
+    let dx = 0;
+    if (B.anim?.who === 'f' && B.anim.i === i && !B.anim.ranged) { const p = (B.t - B.anim.t) / B.anim.d; dx = -Math.round(Math.sin(Math.min(1, p) * Math.PI) * 30); }
+    if (f.down) { if (B.t - f.flash < 0.5) { c.save(); c.globalAlpha = 1 - (B.t - f.flash) * 2; blit(c, A.foeSpr(f.kind, 0), x - fw / 2, y - fh); c.restore(); } return; }
+    const fly = ['moth', 'moth2', 'bat', 'wisp', 'ghost'].includes(f.kind) ? Math.round(Math.sin(B.t * 3 + i) * 2) - 10 : 0;
+    shadow(c, x + dx, y + 1, Math.round(fw / 2.6), 2);
+    const flash = B.t - f.flash < 0.12;
+    const im = A.foeSpr(f.kind, B.anim?.who === 'f' && B.anim.i === i ? 2 : fr);
+    if (flash) { c.save(); c.globalAlpha = 0.5; } blit(c, im, x - fw / 2 + dx, y - fh + fly); if (flash) c.restore();
+    if (f.st.slime) blit(c, A.slimeSpr(), x - 6 + dx, y - fh + fly - 2);
+    if (f.st.sleep) blit(c, A.zzzSpr(), x + fw / 2 - 4, y - fh - 6 + Math.round(Math.sin(B.t * 2) * 2));
+    if (f.st.burn && fr) rect(c, x - 2 + dx, y - fh + fly + 4, 3, 3, PAL.glod1);
+    // livmätare och namn
+    const bw = f.boss ? 56 : 30, by = y - fh + fly - 9;
+    meter(c, x - bw / 2, by, bw, 5, f.hp / f.max, 'rod');
+    statusIcons(c, f, x - bw / 2, by - 9);
+    const tgt = B.phase === 'target' && abOf(B.heroes[B.sel], B.ab)?.t === 'enemy';
+    if (tgt) { const ay = by - 12 + Math.round(Math.sin(B.t * 6) * 2); rect(c, x - 2, ay, 5, 2, PAL.lykt2); rect(c, x - 1, ay + 2, 3, 2, PAL.lykt2); rect(c, x, ay + 4, 1, 1, PAL.lykt2); }
+    hit(x - fw / 2 - 4, y - fh - 12 + fly, fw + 8, fh + 16, () => chooseTarget('f', i), { quiet: !tgt });
+    G.rects['foe_' + i] = { x: x - fw / 2 - 4, y: y - fh - 12 + fly, w: fw + 8, h: fh + 16 };
+  });
+  // hjältar (ritas uppifrån och ned så att de längre fram hamnar överst)
+  const order = B.heroes.map((h, i) => i).sort((a, b) => heroPos(a)[1] - heroPos(b)[1]);
+  for (const i of order) {
+    const h = B.heroes[i];
+    const [x, y] = heroPos(i);
+    let dx = 0;
+    const acting = B.anim?.who === 'h' && B.anim.i === i;
+    if (acting && !B.anim.ranged) { const p = (B.t - B.anim.t) / B.anim.d; dx = Math.round(Math.sin(Math.min(1, p) * Math.PI) * 34); }
+    shadow(c, x + dx, y + 1, 8, 2);
+    if (h.down) { blit(c, A.heroDown(h.id), x - 12, y - 18); continue; }
+    const flash = B.t - h.flash < 0.12;
+    const im = A.heroSpr(h.id, acting ? 2 : h.st.sleep ? 0 : (fr + i) % 2);
+    if (flash) { c.save(); c.globalAlpha = 0.45; } blit(c, im, x - A.HW / 2 + dx, y - A.HH + 1); if (flash) c.restore();
+    if (h.st.sleep) blit(c, A.zzzSpr(), x + 4, y - 30 + Math.round(Math.sin(B.t * 2) * 2));
+    if (i === B.sel && (B.phase === 'pick' || B.phase === 'target')) { const ay = y - 33 + Math.round(Math.sin(B.t * 5) * 2); rect(c, x - 3, ay, 7, 2, PAL.lykt1); rect(c, x - 2, ay + 2, 5, 2, PAL.lykt1); rect(c, x - 1, ay + 4, 3, 1, PAL.lykt1); }
+    statusIcons(c, h, x - 10, y - 32);
+    const ally = B.phase === 'target' && abOf(B.heroes[B.sel], B.ab)?.t === 'ally';
+    hit(x - 12, y - 26, 24, 30, () => chooseHero(i), { quiet: !ally && !canAct(h) });
+    G.rects['hfig_' + h.id] = { x: x - 12, y: y - 26, w: 24, h: 30 };
+  }
+  // stråle/projektil
+  if (B.anim?.ranged && B.anim.ti >= 0 && B.t - B.anim.t < B.anim.hitAt + 0.05) {
+    const a = B.anim, p = Math.min(1, (B.t - a.t) / a.hitAt);
+    const [sx, sy] = a.who === 'h' ? heroPos(a.i) : foePos(a.i), [tx, ty] = a.tside === 'h' ? heroPos(a.ti) : foePos(a.ti);
+    if (a.beam) { for (let k = 0; k <= 20 * p; k++) { const q = k / 20; rect(c, sx + (tx - sx) * q, sy - 14 + (ty - sy) * q, 2, 2, k % 2 ? PAL.lykt1 : PAL.lykt3); } }
+    else { const px2 = sx + (tx - sx) * p, py2 = sy - 14 + (ty - sy) * p - Math.sin(p * Math.PI) * 10; rect(c, px2 - 1, py2 - 1, 3, 3, a.who === 'h' ? PAL.lykt1 : PAL.lila1); }
+  }
+  // flytande tal och stjärnor
+  for (const f of B.fx) {
+    const age = B.t - f.t;
+    if (f.star != null) { blit(c, A.starSpr(f.star), f.x + f.vx * age, f.y + f.vy * age + 30 * age * age); continue; }
+    text(c, f.txt, f.x, f.y - age * 18, { align: 'c', color: f.col, outline: PAL.natt5, scale: f.big && age < 0.25 ? 2 : 1 });
+  }
+  if (B.msg && B.t - B.msg.t < 1.4) { const tw = textW(B.msg.txt) + 12; panel(c, W / 2 - tw / 2, LAY.y0 + 6, tw, 16, 'night'); text(c, B.msg.txt, W / 2, LAY.y0 + 10, { align: 'c', color: PAL.lykt1 }); }
+  drawPanel(c);
+}
+
+function drawPanel(c) {
+  const y0 = LAY.y0 + SCN, cx = V.cx, cw = V.cw, bot = V.H - V.bot;
+  rect(c, 0, y0, V.W, bot - y0 + V.bot, PAL.natt4); rect(c, 0, y0, V.W, 2, PAL.natt5); rect(c, 0, y0 + 2, V.W, 1, PAL.natt2);
+  // hjältekorten
+  const n = B.heroes.length, gap = 3, cwid = Math.floor((cw - 8 - gap * (n - 1)) / n);
+  B.heroes.forEach((h, i) => {
+    const x = cx + 4 + i * (cwid + gap), y = y0 + 6, on = i === B.sel && (B.phase === 'pick' || B.phase === 'target');
+    panel(c, x, y, cwid, 34, on ? 'gold' : h.down || !canAct(h) ? 'dark' : 'night');
+    A.heroFace(c, h.id, x + 2, y + 3);
+    text(c, L(HEROES[h.id].name), x + 22, y + 4, { color: on ? PAL.natt5 : PAL.lykt1 });
+    meter(c, x + 22, y + 15, cwid - 26, 5, h.hp / h.max, h.hp < h.max * 0.3 ? 'rod' : 'gras');
+    text(c, `${h.hp}/${h.max}`, x + 22, y + 22, { color: on ? PAL.ink2 : PAL.natt0 });
+    if (h.acted && !h.down) text(c, '✓', x + cwid - 8, y + 3, { color: on ? PAL.gras4 : PAL.mossa });
+    hit(x, y, cwid, 34, () => chooseHero(i), { quiet: !canAct(h) });
+    G.rects['hero_' + h.id] = { x, y, w: cwid, h: 34 };
+  });
+  let y = y0 + 46;
+  const h = B.heroes[B.sel];
+  if (B.phase === 'won' || B.phase === 'lost') {
+    text(c, B.phase === 'won' ? L(['Victory!', 'Seger!']) : L(['The party must retreat …', 'Gruppen måste dra sig tillbaka …']), V.W / 2, y + 16, { align: 'c', scale: 2, color: B.phase === 'won' ? PAL.lykt2 : PAL.rod0, outline: PAL.natt5 });
+  } else if (h && (B.phase === 'pick' || B.phase === 'target')) {
+    const ab = HEROES[h.id].ab;
+    const prompt = B.phase === 'target' ? (abOf(h, B.ab).t === 'ally' ? L(['Tap a friend to help', 'Tryck på en vän att hjälpa']) : L(['Tap an enemy', 'Tryck på en fiende'])) : L(['{0}: choose an ability', '{0}: välj en förmåga'], L(HEROES[h.id].name));
+    text(c, prompt, cx + 6, y, { color: PAL.lykt1 });
+    y += 12;
+    const bw = Math.floor((cw - 16) / 3);
+    ab.forEach((a, i) => {
+      const x = cx + 4 + i * (bw + 4), cd = h.cd[i], sel = B.ab === i && B.phase === 'target';
+      button(c, x, y, bw, 26, '', () => chooseAb(i), { kind: sel ? 'go' : cd > 0 ? 'dark' : i === 2 ? 'moss' : 'night' });
+      const nm = L(a.n), col = sel ? PAL.natt5 : cd > 0 ? PAL.natt0 : i === 2 ? PAL.natt5 : PAL.lykt1;
+      const lines = wrap(nm, bw - 6);
+      lines.slice(0, 2).forEach((l, k) => text(c, l, x + bw / 2, y + (lines.length > 1 ? 3 : 8) + k * 10, { align: 'c', color: col }));
+      if (cd > 0) { rect(c, x + bw - 11, y - 3, 11, 10, PAL.kontur); text(c, String(cd), x + bw - 6, y - 2, { align: 'c', color: PAL.lykt1 }); }
+      G.rects['ab_' + i] = { x, y, w: bw, h: 26 };
+      G.rects['ab_' + a.id] = { x, y, w: bw, h: 26 };
+    });
+    y += 30;
+    const a = B.ab >= 0 ? abOf(h, B.ab) : ab.find((q, i) => h.cd[i] <= 0) || ab[0];
+    const dl = wrap(L(a.d), cw - 12);
+    dl.slice(0, 2).forEach((l, k) => text(c, l, cx + 6, y + k * LINE, { color: PAL.natt0 }));
+  } else {
+    text(c, B.phase === 'enemy' ? L(['The night creatures attack!', 'Nattvarelserna anfaller!']) : '', V.W / 2, y + 12, { align: 'c', color: PAL.natt0 });
+  }
+  // kontroller längst ner: dryck, auto, fart, fly
+  const by = bot - 26, bw = Math.floor((cw - 20) / 4);
+  button(c, cx + 4, by, bw, 22, `${S.potions}`, drinkPotion, { kind: 'night', icon: 'potion', disabled: S.potions <= 0 || !h, quiet: S.potions <= 0 });
+  button(c, cx + 8 + bw, by, bw, 22, L(['Auto', 'Auto']), () => { B.auto = !B.auto; S.seen.auto = B.auto; persist(); G.st8(B.auto ? 'auto_pa' : 'auto_av'); }, { kind: B.auto ? 'go' : 'night' });
+  G.rects.auto = { x: cx + 8 + bw, y: by, w: bw, h: 22 };
+  button(c, cx + 12 + bw * 2, by, bw, 22, `${B.speed}×`, () => { B.speed = B.speed === 1 ? 2 : 1; S.seen.speed = B.speed; persist(); }, { kind: B.speed > 1 ? 'go' : 'night', icon: 'speed' });
+  button(c, cx + 16 + bw * 3, by, bw, 22, L(['Flee', 'Fly']), () => { if (B.phase === 'won' || B.phase === 'lost') return; if (!B.sure) { B.sure = B.t; say1(L(['Tap again to flee. The road starts over.', 'Tryck igen för att fly. Vägen börjar om.'])); return; } if (B.t - B.sure > 3) { B.sure = B.t; return; } B.phase = 'lost'; B.fled = true; B.endT = B.t - 1; }, { kind: 'red' });
+}
+export const battleOn = () => !!B && G.screen === 'battle';
+export function endBattle() { B = null; }
+export const _battle = { foesFor, makeFoe, autoPick, get B() { return B; } };
+export { DAILY_FOES };
+void iconButton; void blitF;

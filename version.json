@@ -1,6 +1,4 @@
 {
-  "version": "1.1.4",
-  "title": "Festpasset, Vårfesten och fanan syns igen",
-  "zip": "app-paket/lanternfolk-1.1.4.zip",
-  "sha256": "ec5794ae89702139e184fe5da1bbeac852765f5fc114f24cba19803706719fc8"
+  "version": "1.0.0",
+  "title": "Första versionen"
 }

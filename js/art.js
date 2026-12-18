@@ -1,157 +1,29 @@
-// All grafik i Lanternfolk, ritad pixel för pixel med Drömgårdens kit (js/kit.js, window.ARK):
-// hjältarna (sex klasser, gång och blink), små kartfigurer, ikoner, lappar, kistor, troféer, gillesalen och kartan.
+// All grafik i Lanternfolk, ritad pixel för pixel med Drömgårdens kit (js/kit.js, window.ARK): följeslagarna (djur med
+// lyktor, sidovy åt höger), nattvarelserna (åt vänster), stridens bakgrund, nattkartan med byarna, lägret och ikonerna.
 // Regler (grafikstilar/dromgarden): 1 bildpunkt = 1 spelpixel, ljus uppifrån vänster, 3–5 toner per material,
-// sel-out-kontur (P.kontur), varma skuggor, gräddvitt i stället för vitt. Allt cachas som canvas första gången.
+// sel-out-kontur (P.kontur), varma skuggor, gräddvitt i stället för vitt, markskugga under allt som står på marken.
+// Lanternfolks egen ton: varmt lyktgult mot djupblå natt, byarna glöder orange.
 const A = window.ARK, C = A.PAL;
 const K = C.kontur, TRA = C.tra, PAP = C.papper, STEN = C.sten, GUL = C.gul, ROD = C.rod, GRAS = C.gras, VAT = C.vatten, LILA = C.lila, BLA = C.bla, VIT = C.vitt, JORD = C.jord;
 const KRI = [0x9ad4cc, 0x6cb8b0, 0x4f9d9a, 0x36706e], GLOD = [0xffb070, 0xf0843c, 0xd9532b, 0x9a3420], PLUM = [0x54405a, 0x3c2a3e, 0x2a1d2e];
-// 1.2 Vårfesten: körsbärsblom (varma rosa, mörkast mot brunt)
 const ROSA = [0xffd8dc, 0xf6aab8, 0xdc7890, 0x9e4a62];
+// nattens blå och lyktans gula (konceptets palett #141a33 #3e5a7a #f7e7b4 #f5a623 #7ac74f)
+const NATT = [0x7c98b8, 0x56749a, 0x3e5a7a, 0x28385c, 0x1c2646, 0x141a33];
+const LYKT = [0xfff6d8, 0xf7e7b4, 0xf5c860, 0xf5a623, 0xc87818];
+const MOSS = [0xb8e07a, 0x7ac74f, 0x58a03c, 0x3c7a30, 0x2a5a26];
+const ICE = [0xeef8ff, 0xc8e4f6, 0x9cc8e8, 0x6c9cc8, 0x4a6e9c];
+const SHADOW = [0x6a6aa8, 0x4c4c88, 0x363666, 0x26264a, 0x1a1a34];
 const cache = new Map();
-// en sprite: w×h bildpunkter, ritad av fn(P), med sel-out-kontur. Cachas per nyckel.
 export function spr(key, w, h, fn, outline = true) {
   let c = cache.get(key);
   if (!c) { const P = A.Pix(w, h); fn(P); if (outline) P.kontur(); c = P.canvas(); cache.set(key, c); }
   return c;
 }
-const R = (a, b) => A.rng(a * 7919 + b)();
-
-// ======================================================================= HJÄLTAR
-const HAIR = [[0x8a5a34, 0x6a4024, 0x4a2a18], [0xf0d080, 0xd8a848, 0xa87a30], [0xd06a3a, 0xa84a2a, 0x7a3020], [0x4a3a3a, 0x2e2426, 0x1e1618], [0xe8e0d0, 0xc8bca8, 0x9a8e7c], [0x9a6ab0, 0x7a4c90, 0x52307c]];
-export const HERO_W = 18, HERO_H = 29;
-// h = { cls, skin, hair }, f = { step: 0|1|2, blink }
-function drawHero(P, h, f) {
-  const sk = C.hud[h.skin % 5], hr = HAIR[h.hair % HAIR.length];
-  const bob = f.step ? 1 : 0, ox = 1, oy = 4 + bob;
-  const px = (x, y, c) => P.px(ox + x, oy + y, c), rect = (x, y, w, hh, c) => P.rect(ox + x, oy + y, w, hh, c);
-  const cls = h.cls;
-  // --- bakom kroppen: båge, stav, hammare
-  if (cls === 'archer') { for (let y = 9; y <= 19; y++) px(13 + (y > 11 && y < 17 ? 1 : 0), y, TRA[2]); px(13, 9, TRA[3]); px(13, 19, TRA[3]); for (let y = 10; y <= 18; y++) px(12, y, VIT[1]); }
-  if (cls === 'priest') { rect(0, 6, 1, 16, TRA[3]); rect(-1, 3, 3, 3, GUL[1]); px(0, 3, GUL[0]); px(1, 5, GUL[2]); }
-  if (cls === 'skald') { rect(13, 7, 1, 11, GUL[2]); rect(13, 7, 3, 1, GUL[1]); px(15, 8, GUL[2]); rect(15, 9, 1, 4, GUL[2]); px(14, 13, GUL[2]); for (let y = 8; y <= 16; y++) px(14, y, y % 2 ? VIT[0] : VIT[1]); px(13, 7, GUL[0]); }
-  // --- ben och skor (gång: benen växlar)
-  const legC = { knight: [STEN[2], STEN[3]], witch: [PLUM[0], PLUM[1]], thief: [TRA[3], TRA[4]], archer: [GRAS[3], GRAS[4]], priest: [VIT[1], VIT[2]], smith: [TRA[3], TRA[4]], skald: [BLA[2], BLA[3]] }[cls];
-  const lUp = f.step === 1 ? 1 : 0, rUp = f.step === 2 ? 1 : 0;
-  if (cls !== 'priest') {
-    rect(5, 18 - bob, 2, 3 - lUp + bob, legC[0]); px(6, 18 - bob, legC[1]);
-    rect(9, 18 - bob, 2, 3 - rUp + bob, legC[0]); px(10, 18 - bob, legC[1]);
-  }
-  const boot = cls === 'knight' ? [STEN[3], STEN[4]] : [TRA[3], TRA[4]];
-  rect(4, 21 - lUp, 3, 2, boot[0]); px(4, 21 - lUp, cls === 'knight' ? STEN[2] : TRA[2]); rect(4, 22 - lUp, 3, 1, boot[1]);
-  rect(9, 21 - rUp, 3, 2, boot[0]); px(9, 21 - rUp, cls === 'knight' ? STEN[2] : TRA[2]); rect(9, 22 - rUp, 3, 1, boot[1]);
-  // --- kropp
-  const body = {
-    knight: [KRI[1], KRI[2], KRI[3]], witch: [LILA[1], LILA[2], LILA[3]], thief: [TRA[1], TRA[2], TRA[3]],
-    archer: [GRAS[2], GRAS[3], GRAS[4]], priest: [VIT[0], VIT[1], VIT[2]], smith: [GLOD[1], GLOD[2], GLOD[3]], skald: [BLA[1], BLA[2], BLA[3]],
-  }[cls];
-  const bodyH = cls === 'priest' ? 9 : 6;
-  rect(4, 12, 8, bodyH, body[1]); rect(4, 12, 8, 1, body[0]); rect(4, 13, 1, bodyH - 1, body[0]); rect(11, 13, 1, bodyH - 1, body[2]); rect(5, 11 + bodyH, 6, 1, body[2]);
-  if (cls === 'priest') { for (let x = 4; x < 12; x++) px(x, 18 + (x % 2), VAT[2]); rect(4, 20, 8, 1, VAT[3]); rect(5, 15, 6, 1, VAT[1]); }
-  if (cls === 'witch') { // lapptäcke
-    rect(5, 13, 2, 2, GUL[1]); rect(9, 14, 2, 2, KRI[1]); rect(6, 16, 2, 1, ROD[1]); rect(8, 12, 2, 1, GRAS[1]); px(5, 13, GUL[0]); px(9, 14, KRI[0]);
-  }
-  if (cls === 'knight') { rect(4, 16, 8, 1, GUL[2]); px(7, 16, GUL[0]); rect(7, 12, 2, 4, GUL[1]); rect(6, 13, 4, 1, GUL[1]); }
-  if (cls === 'thief') { rect(4, 16, 8, 1, TRA[4]); rect(9, 16, 2, 2, TRA[3]); px(9, 16, GUL[2]); rect(5, 12, 1, 4, GRAS[3]); }
-  if (cls === 'archer') { rect(6, 12, 4, 4, VIT[1]); px(6, 12, VIT[0]); rect(4, 16, 8, 1, TRA[3]); }
-  if (cls === 'smith') { rect(5, 13, 6, 5, TRA[3]); rect(5, 13, 6, 1, TRA[2]); px(7, 14, TRA[4]); px(8, 14, TRA[4]); }
-  if (cls === 'skald') { rect(4, 12, 8, 1, VIT[0]); rect(4, 17, 8, 1, VIT[1]); px(7, 14, GUL[1]); px(8, 15, GUL[1]); px(7, 16, GUL[2]); }
-  // --- armar och händer
-  const arm = cls === 'knight' ? [STEN[1], STEN[2]] : cls === 'smith' ? sk : [body[1], body[2]];
-  const aw = cls === 'smith' ? 3 : 2;
-  rect(4 - aw, 12, aw, 5, arm[0]); px(4 - aw, 12, cls === 'knight' ? STEN[0] : arm[0]); rect(4 - aw, 16, aw, 1, arm[1]);
-  rect(12, 12, aw, 5, arm[0]); rect(12 + aw - 1, 13, 1, 4, arm[1]);
-  rect(4 - aw, 17, 2, 1, sk[1]); rect(12 + aw - 2, 17, 2, 1, sk[1]);
-  const wt = f.wt ?? -1, T = wt >= 0 ? TIER[wt] : null;
-  if (cls === 'smith') { rect(14, 13, 1, 6, TRA[3]); const hm = T || [STEN[1], STEN[2], STEN[3]]; rect(13, 17, 4, 3, hm[1]); rect(13, 17, 4, 1, hm[0]); px(16, 19, hm[2]); if (T) { rect(12, 16, 6, 1, hm[1]); px(12, 16, hm[0]); } }
-  if (cls === 'knight') {
-    if (T) { rect(13, 4, 1, 12, T[0]); rect(14, 5, 1, 11, T[1]); px(13, 3, T[0]); rect(11, 16, 5, 1, GUL[1]); px(11, 16, GUL[0]); rect(13, 17, 1, 2, TRA[3]); }   // långt svärd uppåt
-    else { rect(12, 15, 1, 5, STEN[1]); px(11, 15, GUL[1]); px(13, 15, GUL[1]); }
-  }
-  if (cls === 'thief') { if (T) { rect(13, 12, 1, 5, T[0]); px(14, 13, T[1]); px(14, 14, T[1]); rect(12, 17, 3, 1, TRA[3]); } else { px(13, 17, STEN[1]); px(13, 18, STEN[1]); } }
-  if (cls === 'witch' && T) { rect(13, 10, 1, 8, TRA[2]); px(13, 17, TRA[3]); rect(12, 8, 3, 2, T[1]); px(13, 8, T[0]); px(12, 7, VIT[0]); }   // trollstav med sten
-  if (cls === 'archer' && T) { for (let y = 9; y <= 19; y++) px(13 + (y > 11 && y < 17 ? 1 : 0), y, T[1]); px(13, 9, T[0]); px(13, 19, T[2]); }
-  if (cls === 'priest' && T) { rect(-1, 3, 3, 3, T[1]); px(0, 3, T[0]); px(1, 5, T[2]); }
-  if (cls === 'skald' && T) { rect(13, 7, 3, 1, T[0]); rect(15, 9, 1, 4, T[1]); }
-  const at = f.at ?? -1;
-  if (at >= 0) { const A2 = TIER[at]; rect(1, 11, 4, 2, A2[1]); px(1, 11, A2[0]); px(2, 11, A2[0]); rect(11, 11, 4, 2, A2[2]); px(11, 11, A2[1]); }
-  // --- huvud
-  const head = [[5, 10], [4, 11], [3, 12], [3, 12], [3, 12], [3, 12], [3, 12], [4, 11], [5, 10]];
-  head.forEach(([a, b], i) => { const y = 3 + i; for (let x = a; x <= b; x++) px(x, y, sk[1]); px(b, y, sk[2]); });
-  for (let x = 5; x <= 10; x++) px(x, 11, sk[2]);
-  rect(4, 5, 4, 2, sk[0]); px(5, 4, sk[0]);
-  // hår (de flesta klasser), mössor och hjälmar ovanpå
-  const hairTop = () => { rect(4, 2, 8, 3, hr[1]); rect(3, 4, 10, 2, hr[1]); rect(5, 2, 4, 1, hr[0]); px(4, 3, hr[0]); rect(3, 6, 1, 3, hr[1]); rect(12, 6, 1, 3, hr[2]); rect(11, 4, 2, 2, hr[2]); };
-  // ögon
-  const eyes = (sleepy) => {
-    if (f.blink || sleepy) { rect(5, 9, 2, 1, K); rect(9, 9, 2, 1, K); if (sleepy && !f.blink) { px(5, 8, sk[2]); px(6, 8, sk[2]); px(9, 8, sk[2]); px(10, 8, sk[2]); } }
-    else { rect(5, 8, 2, 2, K); rect(9, 8, 2, 2, K); px(5, 8, VIT[0]); px(9, 8, VIT[0]); }
-    px(4, 10, ROD[0]); px(11, 10, ROD[0]); px(7, 10, sk[2]); px(8, 10, sk[2]);
-  };
-  if (cls === 'knight') {
-    eyes(false);
-    // för stor hjälm som sitter lågt: täcker pannan, visiret precis över ögonen
-    for (let y = 0; y <= 7; y++) { const a = y === 0 ? 4 : y === 1 ? 3 : 2, b = y === 0 ? 11 : y === 1 ? 12 : 13; for (let x = a; x <= b; x++) px(x, y, STEN[1]); px(b, y, STEN[2]); }
-    rect(3, 1, 3, 3, STEN[0]); rect(2, 7, 12, 1, STEN[3]); rect(2, 6, 12, 1, STEN[2]); px(7, 3, STEN[2]); px(7, 4, STEN[2]); px(7, 5, STEN[2]);
-    rect(7, -3, 2, 3, ROD[1]); px(8, -3, ROD[0]); px(9, -2, ROD[2]); px(6, -1, ROD[2]); // plym
-  } else if (cls === 'witch') {
-    hairTop(); rect(3, 6, 1, 5, hr[1]); rect(12, 6, 1, 5, hr[2]);
-    eyes(true);
-    // spetsig, sned hatt med lappar och vid brätte
-    rect(-1, 3, 17, 2, LILA[2]); rect(-1, 3, 17, 1, LILA[1]); rect(0, 4, 15, 1, LILA[3]);
-    rect(4, 0, 8, 3, LILA[2]); rect(5, -2, 6, 2, LILA[2]); rect(6, -3, 4, 1, LILA[2]); rect(8, -4, 3, 1, LILA[2]); rect(10, -5, 2, 1, LILA[2]); px(12, -5, LILA[3]);
-    rect(4, 0, 2, 3, LILA[1]); px(5, -2, LILA[1]); rect(9, 0, 2, 2, GUL[1]); px(9, 0, GUL[0]); rect(6, -2, 2, 1, KRI[1]); rect(4, 2, 8, 1, ROD[1]);
-  } else if (cls === 'thief') {
-    eyes(false);
-    // luva: grön, täcker huvudet och sidorna, spets bakåt
-    for (let y = 1; y <= 9; y++) { const a = y < 3 ? 4 : 2, b = y < 3 ? 11 : 13; px(a, y, GRAS[3]); px(a + 1, y, GRAS[3]); px(b, y, GRAS[4]); px(b - 1, y, GRAS[4]); }
-    rect(4, 1, 8, 4, GRAS[3]); rect(5, 1, 4, 1, GRAS[2]); rect(4, 2, 2, 2, GRAS[2]); rect(4, 5, 8, 1, GRAS[4]);
-    rect(12, -1, 2, 2, GRAS[3]); px(14, -2, GRAS[4]); rect(2, 10, 12, 2, GRAS[3]); rect(5, 11, 6, 1, GRAS[2]);
-    px(7, 10, sk[2]); px(8, 10, K); px(9, 10, sk[2]); // snett leende
-  } else if (cls === 'archer') {
-    hairTop(); eyes(false);
-    rect(3, 1, 10, 3, TRA[2]); rect(4, 1, 5, 1, TRA[1]); rect(2, 3, 12, 1, TRA[3]); rect(12, 2, 3, 1, TRA[3]);
-    rect(11, -2, 1, 3, ROD[1]); rect(12, -4, 1, 3, ROD[1]); px(13, -5, ROD[0]); px(12, -1, ROD[2]); // fjäder
-  } else if (cls === 'priest') {
-    eyes(false);
-    // luva i krickblått med vågkant
-    for (let y = 1; y <= 10; y++) { px(2, y, KRI[2]); px(3, y, KRI[1]); px(12, y, KRI[2]); px(13, y, KRI[3]); }
-    rect(4, 1, 8, 3, KRI[1]); rect(5, 1, 4, 1, KRI[0]); rect(3, 4, 10, 1, KRI[2]); px(5, 4, VIT[0]); px(8, 4, VIT[0]); px(11, 4, VIT[0]);
-    rect(3, 11, 10, 2, KRI[2]); rect(4, 11, 8, 1, KRI[1]);
-    rect(7, 13, 2, 2, GUL[1]); px(7, 13, GUL[0]); px(8, 14, GUL[2]); // snäcka
-  } else if (cls === 'skald') {
-    hairTop(); eyes(false);
-    // pälsmössa och flätat skägg med guldpärlor
-    rect(3, 0, 10, 4, VIT[1]); rect(4, -1, 8, 1, VIT[1]); rect(4, 0, 4, 1, VIT[0]); px(12, 1, VIT[2]); px(12, 2, VIT[2]);
-    rect(2, 3, 12, 2, STEN[1]); rect(2, 3, 12, 1, STEN[0]); px(13, 4, STEN[2]);
-    rect(4, 10, 8, 2, hr[1]); px(7, 10, sk[2]); px(8, 10, sk[2]); rect(5, 12, 2, 3, hr[1]); rect(9, 12, 2, 3, hr[2]); px(5, 15, GUL[1]); px(10, 15, GUL[1]);
-  } else if (cls === 'smith') {
-    hairTop();
-    rect(3, 3, 10, 2, ROD[1]); rect(4, 3, 5, 1, ROD[0]); px(13, 4, ROD[2]); px(14, 5, ROD[2]); // bandana
-    eyes(false);
-    rect(4, 10, 8, 2, hr[1]); rect(5, 12, 6, 1, hr[1]); rect(6, 13, 4, 1, hr[2]); px(7, 10, sk[2]); px(8, 10, sk[2]); // skägg
-  }
-}
-// utrustningens nivå syns i färgen: trä, järn, krickblått, glöd, frost (a8)
-const TIER = [[0xd8a868, 0xb07a44, 0x7a5030], [0xeef0f4, 0xb8bcc8, 0x7a7e8c], [0x9ad4cc, 0x4f9d9a, 0x36706e], [0xffd080, 0xf0843c, 0xd9532b], [0xeef8ff, 0x9cc8e8, 0x5a88b8]];
-const gearT = (id) => (id && /^[wat]\d/.test(id) ? Math.min(4, +id[1]) : -1);
-export function hero(h, step = 0, blink = false) {
-  const wt = gearT(h.gear?.w), at = gearT(h.gear?.a);
-  return spr(`h:${h.cls}:${h.skin}:${h.hair}:${step}:${blink ? 1 : 0}:${wt}:${at}`, HERO_W, HERO_H, (P) => drawHero(P, h, { step, blink, wt, at }));
-}
-// porträtt: huvudet (övre delen av figuren)
-export function portrait(c, h, x, y) { const im = hero(h, 0, false); c.drawImage(im, 0, 0, HERO_W, 18, Math.round(x), Math.round(y), HERO_W, 18); }
-
-// liten kartfigur (7×9) i klassens färger, två gångsteg
-export function mini(cls, step) {
-  return spr(`m:${cls}:${step}`, 9, 12, (P) => {
-    const body = { knight: KRI[1], witch: LILA[1], thief: TRA[1], archer: GRAS[2], priest: VIT[0], smith: GLOD[1], skald: BLA[1] }[cls];
-    const hat = { knight: STEN[1], witch: LILA[2], thief: GRAS[3], archer: TRA[2], priest: KRI[1], smith: ROD[1], skald: VIT[1] }[cls];
-    const sk = C.hud[0];
-    P.rect(2, 2, 5, 4, sk[1]); P.px(2, 2, sk[0]); P.px(3, 4, K); P.px(5, 4, K);
-    P.rect(2, 1, 5, 2, hat); if (cls === 'witch') { P.rect(3, 0, 3, 1, hat); P.px(4, -1, hat); P.rect(1, 2, 7, 1, hat); } if (cls === 'knight') P.px(4, 0, ROD[1]);
-    P.rect(2, 6, 5, 3, body); P.px(2, 6, VIT[0]);
-    const s = step % 2; P.rect(2 + s, 9, 1, 2, TRA[4]); P.rect(5 - s, 9, 1, 2, TRA[4]);
-  });
+// en spegelvänd/roterad kopia av en sprite (fallen hjälte ligger ner)
+function lying(src, key) {
+  let c = cache.get(key);
+  if (!c) { c = document.createElement('canvas'); c.width = src.height; c.height = src.width; const g = c.getContext('2d'); g.translate(src.height, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0); cache.set(key, c); }
+  return c;
 }
 
 // ======================================================================= IKONER (16×16, ritas 1:1)
@@ -173,7 +45,7 @@ const ICON = {
   note(P) { P.rect(3, 3, 10, 11, PAP[1]); P.rect(3, 3, 10, 1, PAP[0]); P.rect(12, 4, 1, 10, PAP[3]); for (let y = 6; y < 13; y += 2) P.rect(5, y, 6, 1, PAP[4]); P.rect(7, 1, 2, 3, ROD[1]); P.px(7, 1, ROD[0]); },
   map(P) { P.rect(2, 3, 4, 11, PAP[1]); P.rect(6, 2, 4, 11, PAP[2]); P.rect(10, 3, 4, 11, PAP[1]); P.rect(2, 3, 4, 1, PAP[0]); P.linje(3, 11, 7, 7, ROD[2]); P.linje(7, 7, 11, 9, ROD[2]); P.rect(10, 5, 3, 3, GRAS[2]); P.px(11, 8, ROD[1]); P.rect(3, 5, 2, 2, VAT[1]); },
   gear(P) { P.ellips(8, 8, 5, 5, STEN[2]); for (const [x, y] of [[7, 1], [7, 13], [1, 7], [13, 7], [3, 3], [11, 3], [3, 11], [11, 11]]) P.rect(x, y, 2, 2, STEN[2]); P.ellips(8, 8, 4, 4, STEN[1]); P.ellips(8, 8, 2, 2, STEN[3]); P.rect(5, 5, 2, 1, STEN[0]); },
-  friends(P) { P.ellips(5, 5, 2, 2, C.hud[0][1]); P.rect(2, 9, 6, 5, KRI[1]); P.rect(2, 9, 6, 1, KRI[0]); P.ellips(11, 6, 2, 2, C.hud[2][1]); P.rect(8, 10, 6, 4, ROD[1]); P.rect(8, 10, 6, 1, ROD[0]); P.px(4, 5, K); P.px(10, 6, K); P.rect(3, 2, 4, 2, HAIR[1][1]); P.rect(9, 3, 4, 2, HAIR[3][1]); },
+  friends(P) { P.ellips(5, 5, 2, 2, C.hud[0][1]); P.rect(2, 9, 6, 5, KRI[1]); P.rect(2, 9, 6, 1, KRI[0]); P.ellips(11, 6, 2, 2, C.hud[2][1]); P.rect(8, 10, 6, 4, ROD[1]); P.rect(8, 10, 6, 1, ROD[0]); P.px(4, 5, K); P.px(10, 6, K); P.rect(3, 2, 4, 2, 0xd8a848); P.rect(9, 3, 4, 2, 0x2e2426); },
   bag(P) { P.rect(3, 6, 10, 8, TRA[1]); P.rect(3, 6, 10, 1, TRA[0]); P.rect(12, 7, 1, 7, TRA[3]); P.rect(3, 13, 10, 1, TRA[3]); P.rect(5, 3, 1, 4, TRA[3]); P.rect(10, 3, 1, 4, TRA[3]); P.rect(5, 2, 6, 1, TRA[3]); P.ellips(8, 10, 2, 2, GUL[1]); P.px(7, 9, GUL[0]); },
   guild(P) { P.rect(3, 7, 10, 7, STEN[1]); P.rect(3, 7, 1, 7, STEN[0]); P.rect(12, 7, 1, 7, STEN[2]); for (let i = 0; i < 6; i++) P.rect(2 + i, 7 - i, 12 - i * 2, 1, ROD[1 + (i === 0 ? 1 : 0)]); P.px(7, 1, ROD[0]); P.rect(6, 10, 4, 4, TRA[3]); P.rect(6, 10, 4, 1, TRA[2]); P.px(9, 12, GUL[1]); P.rect(10, 3, 2, 3, STEN[2]); },
   heroes(P) { P.ellips(8, 6, 3, 3, C.hud[0][1]); P.rect(5, 2, 7, 3, STEN[1]); P.rect(4, 4, 9, 1, STEN[2]); P.rect(8, 0, 1, 2, ROD[1]); P.px(7, 6, K); P.px(9, 6, K); P.rect(4, 9, 8, 5, KRI[1]); P.rect(4, 9, 8, 1, KRI[0]); P.rect(7, 9, 2, 5, GUL[1]); },
@@ -218,9 +90,20 @@ const ICON = {
   medal(P) { P.rect(5, 1, 2, 6, ROD[1]); P.rect(9, 1, 2, 6, BLA[2]); P.ellips(8, 10, 5, 5, GUL[2]); P.ellips(8, 10, 4, 4, GUL[1]); P.rect(7, 8, 2, 5, GUL[2]); P.rect(6, 9, 4, 1, GUL[2]); P.px(6, 8, GUL[0]); P.px(5, 9, GUL[0]); },
   tasks(P) { P.rect(3, 2, 10, 12, PAP[1]); P.rect(3, 2, 10, 1, PAP[0]); P.rect(12, 3, 1, 11, PAP[3]); for (let i = 0; i < 3; i++) { P.rect(5, 4 + i * 3, 2, 2, i < 2 ? GRAS[2] : PAP[3]); P.rect(8, 5 + i * 3, 4, 1, PAP[4]); } P.rect(2, 1, 12, 2, TRA[2]); P.rect(2, 13, 12, 2, TRA[2]); },
   news(P) { P.rect(2, 3, 12, 10, ROD[1]); P.rect(2, 3, 12, 1, ROD[0]); P.rect(2, 12, 12, 1, ROD[2]); for (const [x, y] of [[4, 6], [8, 6], [11, 6]]) P.rect(x, y, 2, 4, VIT[0]); P.rect(6, 6, 1, 4, VIT[0]); P.px(5, 7, VIT[0]); P.rect(9, 9, 2, 1, VIT[0]); },
+  oil(P) { P.rect(6, 1, 4, 2, TRA[3]); P.rect(5, 3, 6, 1, TRA[2]); P.ellips(8, 10, 5, 5, LYKT[3]); P.ellips(8, 10, 4, 4, LYKT[2]); P.rect(5, 7, 2, 3, LYKT[0]); P.px(6, 6, LYKT[1]); P.rect(5, 14, 7, 1, LYKT[4]); },
+  owl(P) { P.ellips(8, 9, 6, 6, NATT[1]); P.ellips(8, 10, 4, 4, NATT[0]); P.rect(3, 2, 2, 3, NATT[2]); P.rect(11, 2, 2, 3, NATT[2]); P.ellips(6, 7, 2, 2, LYKT[1]); P.ellips(10, 7, 2, 2, LYKT[1]); P.px(6, 7, K); P.px(10, 7, K); P.rect(7, 9, 2, 2, LYKT[3]); },
+  flame(P) { P.ellips(8, 10, 5, 5, GLOD[2]); P.ellips(8, 9, 3, 5, GLOD[1]); P.rect(7, 2, 2, 4, GLOD[1]); P.ellips(8, 11, 2, 3, LYKT[1]); P.px(8, 1, GLOD[0]); },
+  shield(P) { P.rect(3, 2, 10, 8, STEN[1]); P.rect(4, 10, 8, 2, STEN[1]); P.rect(5, 12, 6, 1, STEN[2]); P.rect(6, 13, 4, 1, STEN[2]); P.rect(7, 14, 2, 1, STEN[3]); P.rect(4, 3, 3, 6, STEN[0]); P.rect(7, 3, 2, 10, LYKT[3]); P.rect(3, 6, 10, 2, LYKT[3]); },
+  skull(P) { P.ellips(8, 7, 5, 5, VIT[0]); P.rect(5, 11, 6, 3, VIT[0]); P.ellips(6, 7, 1, 2, K); P.ellips(10, 7, 1, 2, K); P.rect(7, 12, 1, 2, K); P.rect(9, 12, 1, 2, K); },
+  village(P) { P.rect(3, 8, 10, 6, TRA[1]); for (let i = 0; i < 6; i++) P.rect(2 + i, 8 - i, 12 - i * 2, 1, ROD[2]); P.rect(7, 10, 2, 4, TRA[3]); P.rect(4, 9, 2, 2, LYKT[2]); P.rect(10, 9, 2, 2, LYKT[2]); },
+  road(P) { for (let i = 0; i < 5; i++) P.rect(2 + i * 3, 12 - i * 2, 2, 2, LYKT[3]); P.ellips(13, 3, 2, 2, LYKT[2]); },
+  speed(P) { for (let k = 0; k < 2; k++) for (let i = 0; i < 5; i++) { P.rect(3 + k * 5 + i, 3 + i, 1, 1, LYKT[1]); P.rect(3 + k * 5 + i, 12 - i, 1, 1, LYKT[1]); P.rect(3 + k * 5 + i, 4 + i, 1, 8 - i * 2, LYKT[3]); } },
+  auto(P) { P.ellips(8, 8, 6, 6, NATT[1]); P.ellips(8, 8, 4, 4, NATT[3]); P.rect(6, 5, 1, 6, LYKT[1]); P.rect(7, 6, 1, 4, LYKT[1]); P.rect(8, 7, 1, 2, LYKT[1]); P.rect(9, 5, 1, 6, LYKT[1]); P.rect(10, 6, 1, 4, LYKT[1]); P.rect(11, 7, 1, 2, LYKT[1]); },
+  tent(P) { for (let i = 0; i < 9; i++) P.rect(8 - i * 0.8, 4 + i, 1 + i * 1.6, 1, i < 4 ? ROD[1] : ROD[2]); P.rect(7, 8, 2, 5, K); P.rect(1, 13, 14, 1, TRA[3]); },
+  giant(P) { P.ellips(8, 9, 6, 6, SHADOW[2]); P.ellips(8, 8, 5, 5, SHADOW[1]); P.rect(5, 6, 2, 2, LYKT[2]); P.rect(9, 6, 2, 2, LYKT[2]); P.rect(5, 11, 6, 1, K); P.rect(3, 1, 2, 4, SHADOW[3]); P.rect(11, 1, 2, 4, SHADOW[3]); },
+  sun(P) { P.ellips(8, 8, 4, 4, LYKT[2]); P.ellips(7, 7, 2, 2, LYKT[0]); for (const [x, y] of [[8, 1], [8, 15], [1, 8], [15, 8], [3, 3], [13, 3], [3, 13], [13, 13]]) P.rect(x - 1, y - 1, 2, 2, LYKT[3]); },
 };
-export const CLS_ICON = { knight: 'helm', witch: 'hat', thief: 'hood', archer: 'bow', priest: 'shell', smith: 'anvil', skald: 'harp' };
-export const SLOT_ICON = { w: 'sword', a: 'armor', t: 'charm' };
+export const SLOT_ICON = { w: 'sword', c: 'charm' };
 export function icon(c, name, x, y, o = {}) {
   const f = ICON[name];
   if (!f) return;
@@ -229,54 +112,354 @@ export function icon(c, name, x, y, o = {}) {
   else c.drawImage(im, Math.round(x), Math.round(y));
 }
 
-// ======================================================================= SAKER I SALEN
-// lapp på tavlan (12×12), guld = veckouppdrag
-export function noteSpr(seed, gold) {
-  return spr(`n:${seed % 5}:${gold ? 1 : 0}`, 14, 14, (P) => {
-    const tilt = seed % 3 - 1;
-    P.rect(2, 3, 10, 9, gold ? GUL[0] : PAP[1]); P.rect(2, 3, 10, 1, gold ? 0xfff8d0 : PAP[0]); P.rect(11, 4, 1, 8, gold ? GUL[2] : PAP[3]);
-    P.rect(2, 11, 10, 1, gold ? GUL[2] : PAP[2]);
-    for (let y = 5; y < 11; y += 2) P.rect(4, y + (tilt > 0 && y > 7 ? 0 : 0), 5 + ((seed >> y) & 1), 1, PAP[4]);
-    P.rect(6, 1, 2, 3, ROD[1]); P.px(6, 1, ROD[0]);
-  });
+// ======================================================================= LYKTAN (varje hjälte bär en)
+function lantern(P, x, y, lit = true) {
+  P.px(x + 1, y, STEN[3]); P.rect(x, y + 1, 3, 1, STEN[2]);
+  P.rect(x, y + 2, 3, 3, lit ? LYKT[2] : NATT[2]); P.px(x + 1, y + 3, lit ? LYKT[0] : NATT[1]);
+  P.rect(x, y + 5, 3, 1, STEN[3]);
 }
-// kistan när en grupp kommit hem (öppen = med glitter)
-export function chestSpr(open) {
-  return spr(`c:${open ? 1 : 0}`, 22, 18, (P) => {
-    P.rect(2, 8, 18, 9, TRA[2]); P.rect(2, 8, 18, 1, TRA[1]); P.rect(2, 15, 18, 2, TRA[3]);
-    P.rect(5, 8, 2, 9, STEN[2]); P.rect(15, 8, 2, 9, STEN[2]);
-    if (open) { P.rect(2, 1, 18, 5, TRA[3]); P.rect(3, 2, 16, 3, TRA[4]); P.rect(4, 6, 14, 2, GUL[1]); P.px(6, 6, GUL[0]); P.px(11, 5, GUL[0]); P.rect(9, 4, 3, 2, GUL[1]); }
-    else { P.rect(2, 3, 18, 5, TRA[1]); P.rect(3, 2, 16, 1, TRA[1]); P.rect(3, 3, 8, 1, TRA[0]); P.rect(5, 2, 2, 6, STEN[2]); P.rect(15, 2, 2, 6, STEN[2]); P.rect(9, 6, 4, 4, GUL[1]); P.px(9, 6, GUL[0]); P.px(10, 8, TRA[4]); }
-  });
+
+// ======================================================================= FÖLJESLAGARE (20×24, fötterna på y=23, tittar åt höger)
+export const HW = 20, HH = 24;
+// f: 0/1 = andning, 2 = anfall (lutar framåt)
+const HERO_DRAW = {
+  igel(P, f) {
+    const b = f === 1 ? 1 : 0, lx = f === 2 ? 1 : 0;
+    // taggar (rygg, vänster)
+    const SP = [TRA[3], TRA[4], JORD[4]];
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (0.55 + i * 0.1), cx = 9 + lx + Math.cos(a) * 8, cy = 14 + b - Math.sin(a) * 8; P.linje(9 + lx, 14 + b, Math.round(cx), Math.round(cy), SP[i % 3]); }
+    P.ellips(9 + lx, 15 + b, 7, 6, TRA[3]); P.ellips(8 + lx, 14 + b, 6, 5, TRA[2]);
+    // ansikte och mage (krämvitt), nos åt höger
+    P.ellips(13 + lx, 15 + b, 4, 4, PAP[1]); P.ellips(12 + lx, 14 + b, 3, 3, PAP[0]);
+    P.rect(16 + lx, 15 + b, 2, 2, PAP[1]); P.px(18 + lx, 15 + b, K);
+    P.px(14 + lx, 13 + b, K); P.px(14 + lx, 12 + b, VIT[0]);
+    // hjälm
+    P.rect(7 + lx, 6 + b, 8, 3, STEN[1]); P.rect(8 + lx, 5 + b, 6, 1, STEN[0]); P.rect(7 + lx, 8 + b, 8, 1, STEN[2]); P.rect(10 + lx, 3 + b, 2, 2, ROD[1]);
+    // ben
+    P.rect(7 + lx, 20, 3, 3, TRA[4]); P.rect(12 + lx, 20, 3, 3, TRA[4]); P.rect(7 + lx, 22, 3, 1, K); P.rect(12 + lx, 22, 3, 1, K);
+    // svärd (höger hand)
+    if (f === 2) { P.linje(15, 16, 19, 12, STEN[0]); P.linje(15, 17, 19, 13, STEN[2]); P.rect(14, 16, 2, 2, LYKT[4]); }
+    else { P.rect(17, 7 + b, 1, 9, STEN[0]); P.rect(18, 7 + b, 1, 9, STEN[2]); P.rect(16, 16 + b, 3, 1, LYKT[4]); P.rect(17, 17 + b, 1, 2, TRA[3]); }
+    lantern(P, 4 + lx, 15 + b);
+  },
+  groda(P, f) {
+    const b = f === 1 ? 1 : 0, lx = f === 2 ? 1 : 0;
+    P.ellips(10 + lx, 16 + b, 7, 6, MOSS[2]); P.ellips(9 + lx, 15 + b, 6, 5, MOSS[1]);
+    P.ellips(12 + lx, 18 + b, 4, 3, PAP[1]);
+    // ögon
+    for (const ex of [7, 13]) { P.ellips(ex + lx, 10 + b, 2, 2, MOSS[1]); P.ellips(ex + lx, 10 + b, 1, 1, VIT[0]); P.px(ex + 1 + lx, 10 + b, K); }
+    P.rect(11 + lx, 14 + b, 5, 1, MOSS[4]);
+    // häxhatt
+    P.rect(4 + lx, 8 + b, 13, 1, LILA[3]); P.rect(6 + lx, 5 + b, 8, 3, LILA[2]); P.rect(8 + lx, 2 + b, 4, 3, LILA[2]); P.rect(9 + lx, 0 + b, 3, 2, LILA[1]); P.px(12 + lx, 0 + b, LILA[1]); P.rect(6 + lx, 7 + b, 8, 1, LYKT[3]);
+    // ben och fötter
+    P.rect(5 + lx, 21, 4, 2, MOSS[3]); P.rect(12 + lx, 21, 4, 2, MOSS[3]);
+    // slev/stav
+    if (f === 2) { P.linje(15, 14, 19, 10, TRA[2]); P.ellips(19, 9, 1, 1, MOSS[0]); }
+    else { P.rect(17, 8 + b, 1, 14, TRA[2]); P.ellips(17, 7 + b, 2, 2, MOSS[0]); P.px(16, 6 + b, VIT[0]); }
+    lantern(P, 2 + lx, 15 + b);
+  },
+  skramma(P, f) {
+    const b = f === 1 ? 1 : 0, lx = f === 2 ? 1 : 0;
+    // stråhatt
+    P.rect(3 + lx, 5 + b, 14, 1, LYKT[3]); P.rect(5 + lx, 4 + b, 10, 1, LYKT[2]); P.rect(6 + lx, 1 + b, 8, 3, LYKT[2]); P.rect(7 + lx, 1 + b, 3, 1, LYKT[1]); P.rect(6 + lx, 4 + b, 8, 1, ROD[2]);
+    // säckansikte
+    P.rect(6 + lx, 6 + b, 8, 6, PAP[2]); P.rect(6 + lx, 6 + b, 3, 5, PAP[1]); P.px(8 + lx, 8 + b, K); P.px(12 + lx, 8 + b, K);
+    P.rect(8 + lx, 10 + b, 5, 1, TRA[4]); P.px(9 + lx, 11 + b, TRA[4]); P.px(11 + lx, 11 + b, TRA[4]);
+    // lappad skjorta
+    P.rect(5 + lx, 12 + b, 10, 7, BLA[2]); P.rect(5 + lx, 12 + b, 3, 6, BLA[1]); P.rect(11 + lx, 15 + b, 3, 3, ROD[1]); P.px(11 + lx, 15 + b, ROD[0]);
+    // halm ur ärmarna
+    P.rect(3 + lx, 13 + b, 2, 1, LYKT[2]); P.px(2 + lx, 14 + b, LYKT[1]); P.rect(15 + lx, 13 + b, 2, 1, LYKT[2]);
+    // byxor och käpp-ben
+    P.rect(6 + lx, 19, 3, 4, TRA[3]); P.rect(11 + lx, 19, 3, 4, TRA[3]); P.rect(6 + lx, 22, 3, 1, K); P.rect(11 + lx, 22, 3, 1, K);
+    // lyktan på stång
+    if (f === 2) { P.linje(15, 14, 19, 8, TRA[3]); lantern(P, 17, 7); }
+    else { P.rect(17, 6 + b, 1, 15, TRA[3]); P.rect(16, 6 + b, 3, 1, TRA[3]); lantern(P, 16, 7 + b); }
+  },
+  uggla(P, f) {
+    const b = f === 1 ? 1 : 0, lx = f === 2 ? 1 : 0;
+    P.ellips(10 + lx, 14 + b, 7, 8, NATT[1]); P.ellips(9 + lx, 13 + b, 6, 7, NATT[0]);
+    P.ellips(11 + lx, 17 + b, 4, 4, VIT[1]); for (let i = 0; i < 3; i++) P.rect(9 + lx + i * 2, 16 + b + (i % 2), 1, 1, NATT[1]);
+    P.rect(4 + lx, 5 + b, 2, 3, NATT[2]); P.rect(14 + lx, 5 + b, 2, 3, NATT[2]);
+    for (const ex of [8, 13]) { P.ellips(ex + lx, 10 + b, 2, 2, LYKT[1]); P.px(ex + lx, 10 + b, K); }
+    P.rect(10 + lx, 12 + b, 2, 2, LYKT[3]);
+    // månskära i pannan
+    P.px(10 + lx, 6 + b, LYKT[0]); P.px(11 + lx, 7 + b, LYKT[0]);
+    // vinge
+    P.ellips(5 + lx, 15 + b, 3, 5, NATT[2]); P.ellips(5 + lx, 14 + b, 2, 4, NATT[1]);
+    P.rect(7 + lx, 22, 2, 1, LYKT[4]); P.rect(12 + lx, 22, 2, 1, LYKT[4]);
+    if (f === 2) { P.ellips(17, 12, 3, 2, NATT[1]); }
+    lantern(P, 15 + lx, 15 + b);
+  },
+  ekorre(P, f) {
+    const b = f === 1 ? 1 : 0, lx = f === 2 ? 1 : 0;
+    // yvig svans bakom
+    P.ellips(5, 10 + b, 4, 7, GLOD[2]); P.ellips(5, 9 + b, 3, 6, GLOD[1]); P.ellips(4, 6 + b, 2, 3, GLOD[0]);
+    P.ellips(11 + lx, 16 + b, 5, 6, GLOD[2]); P.ellips(10 + lx, 15 + b, 4, 5, GLOD[1]); P.ellips(12 + lx, 17 + b, 3, 3, PAP[1]);
+    P.ellips(12 + lx, 9 + b, 4, 4, GLOD[1]); P.rect(15 + lx, 9 + b, 2, 2, GLOD[1]); P.px(17 + lx, 9 + b, K); P.px(13 + lx, 8 + b, K);
+    P.rect(10 + lx, 4 + b, 2, 2, GLOD[2]); P.px(10 + lx, 3 + b, GLOD[3]);
+    P.rect(8 + lx, 21, 3, 2, GLOD[3]); P.rect(12 + lx, 21, 3, 2, GLOD[3]);
+    // båge
+    for (let y = 9; y <= 20; y++) P.px(17 + (y > 11 && y < 18 ? 1 : 0) + lx, y + b, TRA[2]);
+    P.rect(17 + lx, 9 + b, 1, 12, VIT[1]);
+    if (f === 2) P.linje(10, 15, 19, 15, TRA[1]);
+    lantern(P, 7 + lx, 16 + b);
+  },
+  rav(P, f) {
+    const b = f === 1 ? 1 : 0, lx = f === 2 ? 1 : 0;
+    P.ellips(4, 18 + b, 4, 3, GLOD[1]); P.px(1, 18 + b, VIT[0]); P.px(0, 18 + b, VIT[0]);
+    P.ellips(10 + lx, 16 + b, 5, 6, GLOD[2]); P.ellips(9 + lx, 15 + b, 4, 5, GLOD[1]); P.ellips(11 + lx, 17 + b, 3, 3, VIT[0]);
+    P.ellips(11 + lx, 9 + b, 4, 4, GLOD[1]); P.rect(14 + lx, 10 + b, 3, 2, VIT[0]); P.px(17 + lx, 10 + b, K); P.px(12 + lx, 8 + b, K);
+    P.rect(8 + lx, 4 + b, 2, 3, GLOD[2]); P.rect(12 + lx, 4 + b, 2, 3, GLOD[2]);
+    // grön mössa med fjäder
+    P.rect(8 + lx, 5 + b, 7, 2, MOSS[3]); P.rect(9 + lx, 4 + b, 5, 1, MOSS[2]); P.linje(14 + lx, 4 + b, 17 + lx, 1 + b, ROD[1]);
+    P.rect(8 + lx, 21, 3, 2, TRA[4]); P.rect(12 + lx, 21, 3, 2, TRA[4]);
+    // luta
+    P.ellips(15 + lx, 16 + b, 3, 3, TRA[1]); P.ellips(15 + lx, 16 + b, 1, 1, TRA[4]); P.linje(16 + lx, 14 + b, 19, 10 + b - (f === 2 ? 2 : 0), TRA[3]);
+    lantern(P, 5 + lx, 12 + b);
+  },
+  gravling(P, f) {
+    const b = f === 1 ? 1 : 0, lx = f === 2 ? 1 : 0;
+    P.ellips(9 + lx, 15 + b, 7, 7, STEN[2]); P.ellips(8 + lx, 14 + b, 6, 6, STEN[1]);
+    P.rect(7 + lx, 14 + b, 7, 7, TRA[2]); P.rect(7 + lx, 14 + b, 2, 6, TRA[1]);   // förkläde
+    P.ellips(12 + lx, 8 + b, 4, 4, VIT[0]); P.rect(11 + lx, 5 + b, 2, 7, K); P.rect(14 + lx, 9 + b, 3, 2, VIT[1]); P.px(17 + lx, 9 + b, K); P.px(14 + lx, 7 + b, K);
+    P.rect(6 + lx, 21, 4, 2, STEN[4]); P.rect(11 + lx, 21, 4, 2, STEN[4]);
+    if (f === 2) { P.linje(14, 15, 18, 9, TRA[3]); P.rect(16, 6, 4, 3, STEN[2]); P.rect(16, 6, 4, 1, STEN[1]); }
+    else { P.rect(17, 9 + b, 1, 11, TRA[3]); P.rect(15, 7 + b, 5, 3, STEN[2]); P.rect(15, 7 + b, 5, 1, STEN[1]); }
+    lantern(P, 3 + lx, 15 + b);
+  },
+  flimmer(P, f) {
+    const b = f === 1 ? 2 : 0, lx = f === 2 ? 1 : 0;
+    P.ellips(6 + lx, 9 + b, 4, 3, VIT[1], 0.85); P.ellips(9 + lx, 7 + b, 3, 4, VIT[0], 0.85);   // vingar
+    P.ellips(6 + lx, 15 + b, 4, 3, LYKT[2]); P.ellips(5 + lx, 15 + b, 3, 2, LYKT[0]);   // lysande bakkropp
+    P.ellips(11 + lx, 13 + b, 3, 3, NATT[2]); P.ellips(14 + lx, 11 + b, 3, 3, NATT[1]); P.px(15 + lx, 10 + b, LYKT[1]); P.px(16 + lx, 10 + b, K);
+    P.linje(14 + lx, 8 + b, 16 + lx, 5 + b, NATT[2]); P.px(16 + lx, 4 + b, LYKT[2]);
+    // liten trollkarlshatt
+    P.rect(12 + lx, 8 + b, 5, 1, LILA[2]); P.rect(13 + lx, 6 + b, 3, 2, LILA[2]); P.px(14 + lx, 5 + b, LILA[1]);
+    P.rect(10 + lx, 16 + b, 1, 3, NATT[3]); P.rect(13 + lx, 15 + b, 1, 3, NATT[3]);
+  },
+  isbjorn(P, f) {
+    const b = f === 1 ? 1 : 0, lx = f === 2 ? 1 : 0;
+    P.ellips(9 + lx, 15 + b, 8, 7, ICE[1]); P.ellips(8 + lx, 14 + b, 7, 6, VIT[0]);
+    P.ellips(13 + lx, 9 + b, 5, 4, VIT[0]); P.rect(17 + lx, 10 + b, 2, 2, VIT[1]); P.px(18 + lx, 10 + b, K); P.px(14 + lx, 8 + b, K);
+    P.ellips(10 + lx, 5 + b, 1, 1, ICE[2]); P.ellips(15 + lx, 5 + b, 1, 1, ICE[2]);
+    P.rect(8 + lx, 12 + b, 9, 2, BLA[2]); P.rect(8 + lx, 12 + b, 9, 1, BLA[1]); P.rect(9 + lx, 14 + b, 2, 4, BLA[2]);   // halsduk
+    P.rect(5 + lx, 20, 4, 3, ICE[1]); P.rect(12 + lx, 20, 4, 3, ICE[1]);
+    if (f === 2) P.ellips(18, 15, 2, 2, VIT[0]);
+    lantern(P, 2 + lx, 15 + b);
+  },
+  snohare(P, f) {
+    const b = f === 1 ? 1 : 0, lx = f === 2 ? 1 : 0;
+    P.rect(9 + lx, 0 + b, 2, 7, VIT[0]); P.rect(12 + lx, 1 + b, 2, 6, VIT[1]); P.px(10 + lx, 2 + b, ROSA[1]);
+    P.ellips(10 + lx, 16 + b, 5, 6, BLA[2]); P.ellips(9 + lx, 15 + b, 4, 5, BLA[1]);   // kappa
+    P.ellips(12 + lx, 9 + b, 4, 3, VIT[0]); P.px(15 + lx, 9 + b, ROSA[2]); P.px(13 + lx, 8 + b, K);
+    P.rect(7 + lx, 21, 3, 2, VIT[1]); P.rect(11 + lx, 21, 3, 2, VIT[1]);
+    // snöflingestav
+    if (f === 2) { P.linje(14, 15, 18, 9, TRA[2]); P.rect(17, 7, 3, 3, ICE[0]); }
+    else { P.rect(16, 8 + b, 1, 14, TRA[2]); P.rect(15, 6 + b, 3, 3, ICE[0]); P.px(16, 5 + b, ICE[1]); P.px(14, 7 + b, ICE[1]); P.px(18, 7 + b, ICE[1]); }
+    lantern(P, 4 + lx, 15 + b);
+  },
+};
+export function heroSpr(id, f = 0) { return spr(`h:${id}:${f}`, HW, HH, (P) => HERO_DRAW[id]?.(P, f)); }
+export function heroDown(id) { return lying(heroSpr(id, 0), `hd:${id}`); }
+export function heroFace(c, id, x, y) { const im = heroSpr(id, 0); c.drawImage(im, 0, 0, HW, 16, Math.round(x), Math.round(y), HW, 16); }
+
+// ======================================================================= NATTVARELSER (tittar åt vänster)
+const SIZE = { wolf: [26, 18], moth: [20, 18], golem: [24, 26], wisp: [14, 18], bat: [20, 14], stag: [44, 44], wolf2: [26, 18], moth2: [20, 18], golem2: [24, 26], ghost: [18, 20], warden: [42, 50], giant: [42, 50] };
+export const foeSize = (kind) => SIZE[kind] || [24, 24];
+function wolf(P, f, R, eye) {
+  const b = f === 1 ? 1 : 0;
+  P.ellips(15, 10 + b, 8, 5, R[2]); P.ellips(14, 9 + b, 7, 4, R[1]);
+  for (let i = 0; i < 4; i++) P.linje(22, 8 + b, 25, 4 + b + i * 2, R[i % 2 ? 2 : 3]);   // rökig svans
+  P.ellips(6, 8 + b, 5, 4, R[1]); P.rect(0, 9 + b, 4, 3, R[2]); P.px(0, 9 + b, K);
+  P.rect(6, 2 + b, 2, 3, R[2]); P.rect(9, 2 + b, 2, 3, R[3]);
+  P.rect(4, 7 + b, 2, 1, eye); P.px(4, 7 + b, LYKT[0]);
+  P.rect(0, 12 + b, 3, 1, VIT[0]);
+  const lg = f === 2 ? 1 : 0;
+  P.rect(8 - lg, 13, 2, 4, R[3]); P.rect(12, 13, 2, 4, R[3]); P.rect(17, 13, 2, 4, R[3]); P.rect(20 + lg, 13, 2, 4, R[3]);
 }
-// stor kista för hemkomsten (a5): 0 stängd, 1 locket lyfts, 2 öppen med guld
-export function bigChest(st) {
-  return spr(`bc:${st}`, 32, 28, (P) => {
-    P.rect(2, 13, 28, 13, TRA[2]); P.rect(2, 13, 28, 1, TRA[1]); P.rect(2, 23, 28, 3, TRA[3]); P.rect(2, 14, 1, 9, TRA[1]);
-    P.rect(7, 13, 3, 13, STEN[2]); P.rect(22, 13, 3, 13, STEN[2]); P.rect(7, 13, 3, 1, STEN[1]); P.rect(22, 13, 3, 1, STEN[1]);
-    P.rect(13, 15, 6, 5, GUL[1]); P.px(13, 15, GUL[0]); P.rect(15, 17, 2, 2, TRA[4]);
-    if (st === 0) { P.rect(2, 5, 28, 8, TRA[1]); P.rect(3, 4, 26, 1, TRA[1]); P.rect(4, 3, 24, 1, TRA[1]); P.rect(3, 5, 12, 1, TRA[0]); P.rect(7, 3, 3, 10, STEN[2]); P.rect(22, 3, 3, 10, STEN[2]); P.rect(7, 3, 3, 1, STEN[1]); P.rect(22, 3, 3, 1, STEN[1]); P.rect(2, 12, 28, 1, TRA[3]); }
-    else if (st === 1) { P.rect(2, 2, 28, 7, TRA[1]); P.rect(3, 1, 26, 1, TRA[1]); P.rect(3, 2, 12, 1, TRA[0]); P.rect(7, 1, 3, 8, STEN[2]); P.rect(22, 1, 3, 8, STEN[2]); P.rect(3, 10, 26, 3, GUL[1]); P.rect(5, 10, 4, 1, GUL[0]); P.px(18, 11, GUL[0]); P.rect(2, 9, 28, 1, TRA[4]); }
-    else { P.rect(2, 0, 28, 5, TRA[3]); P.rect(3, 1, 26, 3, TRA[4]); P.rect(3, 6, 26, 7, GUL[1]); P.rect(5, 6, 6, 2, GUL[0]); P.rect(15, 5, 5, 3, GUL[1]); P.px(16, 5, GUL[0]); P.px(24, 7, GUL[0]); P.rect(9, 9, 3, 2, GUL[2]); P.rect(20, 10, 4, 2, GUL[2]); P.px(12, 6, VIT[0]); }
-  });
+function moth(P, f, R, dot) {
+  const up = f === 1;
+  P.ellips(11, up ? 5 : 8, 7, up ? 5 : 4, R[2]); P.ellips(11, up ? 4 : 7, 6, up ? 4 : 3, R[1]);
+  P.ellips(11, 13, 5, 3, R[2]); P.ellips(11, 13, 4, 2, R[1]);
+  P.ellips(9, up ? 4 : 7, 1, 1, dot); P.ellips(9, 13, 1, 1, dot);
+  P.rect(3, 9, 9, 3, R[3]); P.rect(2, 9, 2, 2, R[2]); P.px(2, 9, LYKT[1]);
+  P.linje(3, 8, 0, 4, R[3]); P.linje(4, 8, 3, 3, R[3]);
 }
-// troféer på hyllan, en per uppdragstyp (10×12)
-export function trophySpr(kind) {
-  return spr('t:' + kind, 12, 13, (P) => {
-    switch (kind) {
-      case 'beast': P.linje(2, 2, 5, 8, TRA[1]); P.linje(9, 2, 6, 8, TRA[1]); P.px(2, 4, TRA[1]); P.px(9, 4, TRA[1]); P.rect(3, 8, 6, 4, TRA[3]); P.rect(3, 8, 6, 1, TRA[2]); break;
-      case 'ghost': P.rect(4, 1, 4, 1, STEN[3]); P.rect(3, 2, 6, 9, GUL[1]); P.rect(3, 2, 6, 1, STEN[3]); P.rect(3, 10, 6, 1, STEN[3]); P.rect(5, 4, 2, 4, GUL[0]); P.rect(2, 11, 8, 1, STEN[3]); break;
-      case 'sneak': P.ellips(4, 4, 3, 3, GUL[1]); P.ellips(4, 4, 1, 1, TRA[4]); P.rect(6, 4, 4, 2, GUL[2]); P.rect(8, 6, 1, 3, GUL[2]); P.rect(2, 10, 8, 2, TRA[3]); break;
-      case 'hunt': P.linje(3, 10, 8, 1, ROD[1]); P.linje(4, 10, 9, 1, ROD[2]); P.px(5, 6, ROD[0]); P.rect(2, 10, 8, 2, TRA[3]); break;
-      case 'sea': P.ellips(6, 6, 4, 4, ROD[0]); for (let i = -2; i <= 2; i++) P.linje(6, 10, 6 + i * 2, 3, ROD[1]); P.rect(2, 10, 8, 2, TRA[3]); break;
-      case 'fire': P.ellips(6, 6, 3, 5, GLOD[0]); P.px(5, 4, GLOD[2]); P.px(7, 7, GLOD[2]); P.px(4, 8, GLOD[2]); P.px(5, 2, VIT[0]); P.rect(2, 11, 8, 1, TRA[3]); break;
-      case 'escort': P.rect(3, 1, 6, 5, GUL[1]); P.rect(4, 6, 4, 1, GUL[2]); P.rect(5, 7, 2, 2, GUL[2]); P.rect(3, 9, 6, 2, TRA[3]); P.rect(4, 1, 2, 4, GUL[0]); break;
-      case 'fetch': P.ellips(6, 6, 4, 4, GUL[2]); P.ellips(6, 6, 2, 2, -1); P.rect(5, 1, 2, 2, KRI[1]); P.px(4, 4, GUL[0]); P.rect(2, 11, 8, 1, TRA[3]); break;
-      default: P.rect(3, 3, 6, 6, GUL[1]);
+function golem(P, f, R, top, eye) {
+  const b = f === 1 ? 1 : 0;
+  P.ellips(12, 15 + b, 10, 9, R[2]); P.ellips(11, 14 + b, 9, 8, R[1]);
+  P.ellips(12, 8 + b, 8, 4, top[2]); P.ellips(11, 7 + b, 7, 3, top[1]); P.px(8, 5 + b, top[0]); P.px(14, 6 + b, top[0]);
+  P.rect(5, 12 + b, 3, 2, eye); P.rect(10, 12 + b, 3, 2, eye);
+  P.rect(1, 14 + b - (f === 2 ? 3 : 0), 4, 6, R[2]); P.rect(19, 15 + b, 4, 6, R[2]);
+  P.rect(6, 22, 5, 3, R[3]); P.rect(14, 22, 5, 3, R[3]);
+  P.rect(13, 17 + b, 2, 2, R[3]); P.px(16, 13 + b, R[3]);
+}
+function wisp(P, f, R) {
+  const b = f === 1 ? 1 : 0;
+  P.ellips(7, 11 + b, 5, 5, R[2]); P.ellips(7, 10 + b, 4, 4, R[1]); P.ellips(6, 9 + b, 2, 2, R[0]);
+  for (let i = 0; i < 3; i++) P.linje(4 + i * 3, 6 + b, 5 + i * 2 + (f ? 1 : 0), 1 + b, R[2]);
+  P.px(5, 10 + b, K); P.px(8, 10 + b, K); P.rect(6, 13 + b, 2, 1, K);
+  P.ellips(7, 16, 3, 1, R[3]);
+}
+function bat(P, f, R) {
+  const up = f === 1;
+  P.ellips(10, 8, 3, 4, R[2]); P.ellips(10, 7, 2, 3, R[1]);
+  if (up) { P.linje(8, 6, 1, 1, R[2]); P.linje(12, 6, 19, 1, R[2]); P.rect(2, 2, 6, 3, R[3]); P.rect(13, 2, 6, 3, R[3]); }
+  else { P.linje(8, 7, 0, 10, R[2]); P.linje(12, 7, 19, 10, R[2]); P.rect(1, 8, 7, 3, R[3]); P.rect(13, 8, 6, 3, R[3]); }
+  P.rect(8, 3, 1, 2, R[3]); P.rect(11, 3, 1, 2, R[3]); P.px(9, 6, LYKT[2]); P.px(11, 6, LYKT[2]);
+}
+function ghost(P, f, R) {
+  const b = f === 1 ? 1 : 0;
+  P.ellips(9, 8 + b, 7, 7, R[1]); P.rect(2, 8 + b, 15, 8, R[1]); P.ellips(8, 7 + b, 5, 5, R[0]);
+  for (let i = 0; i < 5; i++) P.rect(2 + i * 3, 16 + b + (i % 2), 3, 2, R[2]);
+  P.ellips(6, 8 + b, 1, 2, K); P.ellips(11, 8 + b, 1, 2, K); P.ellips(8, 12 + b, 2, 1, K);
+}
+function stag(P, f, R) {
+  const b = f === 1 ? 1 : 0;
+  P.ellips(26, 26 + b, 14, 9, R[2]); P.ellips(25, 25 + b, 13, 8, R[1]);
+  P.rect(8, 16 + b, 8, 12, R[2]); P.ellips(9, 15 + b, 7, 5, R[1]); P.rect(1, 15 + b, 6, 5, R[2]); P.px(1, 16 + b, K);
+  P.rect(7, 13 + b, 3, 2, LYKT[1]); P.px(7, 13 + b, LYKT[0]);
+  // lysande horn
+  const H = [ICE[0], ICE[1], ICE[2]];
+  P.linje(9, 11 + b, 4, 1, H[1]); P.linje(6, 6 + b, 1, 4, H[1]); P.linje(5, 3 + b, 8, 0, H[0]);
+  P.linje(13, 11 + b, 18, 1, H[1]); P.linje(16, 6 + b, 22, 4, H[1]); P.linje(17, 3 + b, 14, 0, H[0]);
+  for (let i = 0; i < 4; i++) P.linje(38, 22 + b, 43, 18 + i * 3 + b, R[3]);
+  const lg = f === 2 ? 2 : 0;
+  for (const lx of [14 - lg, 19, 30, 35 + lg]) { P.rect(lx, 33, 3, 10, R[3]); P.rect(lx, 42, 3, 1, K); }
+}
+function bigOne(P, f, R, eyeC, ice) {
+  const b = f === 1 ? 1 : 0;
+  P.ellips(21, 30 + b, 15, 14, R[2]); P.ellips(20, 29 + b, 14, 13, R[1]);
+  P.ellips(20, 12 + b, 10, 9, R[2]); P.ellips(19, 11 + b, 9, 8, R[1]);
+  P.rect(12, 9 + b, 5, 3, eyeC); P.rect(22, 9 + b, 5, 3, eyeC); P.px(13, 9 + b, LYKT[0]); P.px(23, 9 + b, LYKT[0]);
+  P.rect(14, 16 + b, 10, 2, K);
+  const arm = f === 2 ? 5 : 0;
+  P.rect(2, 24 + b - arm, 7, 14, R[2]); P.rect(33, 25 + b, 7, 14, R[2]); P.ellips(5, 38 + b - arm, 4, 3, R[3]); P.ellips(36, 39 + b, 4, 3, R[3]);
+  P.rect(11, 42, 7, 7, R[3]); P.rect(24, 42, 7, 7, R[3]);
+  if (ice) { for (let i = 0; i < 5; i++) P.linje(11 + i * 4, 4 + b, 12 + i * 4, 0 + b, ICE[0]); P.rect(14, 26 + b, 12, 2, ICE[0]); }
+  else { P.rect(10, 1 + b, 3, 5, R[3]); P.rect(27, 1 + b, 3, 5, R[3]); }
+}
+const FOE_DRAW = {
+  wolf: (P, f) => wolf(P, f, SHADOW, LYKT[2]),
+  wolf2: (P, f) => wolf(P, f, ICE, BLA[2]),
+  moth: (P, f) => moth(P, f, [LILA[0], LILA[1], LILA[2], LILA[3]], LYKT[2]),
+  moth2: (P, f) => moth(P, f, ICE, VIT[0]),
+  golem: (P, f) => golem(P, f, STEN.slice(1), MOSS, LYKT[2]),
+  golem2: (P, f) => golem(P, f, ICE.slice(1), [VIT[0], VIT[0], ICE[0], ICE[1]], BLA[2]),
+  wisp: (P, f) => wisp(P, f, [KRI[0], KRI[1], KRI[2], KRI[3]]),
+  bat: (P, f) => bat(P, f, SHADOW.slice(1)),
+  ghost: (P, f) => ghost(P, f, ICE),
+  stag: (P, f) => stag(P, f, SHADOW),
+  warden: (P, f) => bigOne(P, f, ICE.slice(1), BLA[1], true),
+  giant: (P, f) => bigOne(P, f, SHADOW.slice(1), LYKT[2], false),
+};
+export function foeSpr(kind, f = 0) { const [w, h] = foeSize(kind); return spr(`e:${kind}:${f}`, w, h, (P) => FOE_DRAW[kind]?.(P, f)); }
+
+// ======================================================================= STRIDENS BAKGRUND (en canvas per bredd och region)
+// sidovy: natthimmel i platta band, måne, stjärnor, två lager träd, en mosstig och lyktljuset runt gruppen
+export const BATTLE_H = 168;
+export function battleBg(w, region, boss) {
+  return spr(`bb:${w}:${region}:${boss ? 1 : 0}`, w, BATTLE_H, (P) => {
+    const frost = region === 1, h = BATTLE_H;
+    const sky = boss ? [SHADOW[3], SHADOW[4], NATT[5]] : [NATT[3], NATT[4], NATT[5]];
+    P.rect(0, 0, w, h, sky[2]); P.rect(0, 0, w, 52, sky[1]); P.rect(0, 0, w, 26, sky[0]);
+    const r = A.rng(w * 3 + region * 17);
+    for (let i = 0; i < 40; i++) { const x = Math.floor(r() * w), y = Math.floor(r() * 70); P.px(x, y, r() < 0.3 ? LYKT[1] : NATT[0]); }
+    // måne
+    P.ellips(w - 34, 22, 9, 9, LYKT[1]); P.ellips(w - 36, 20, 7, 7, LYKT[0]); P.ellips(w - 31, 24, 2, 2, LYKT[2]); P.px(w - 38, 18, LYKT[2]);
+    // norrsken i Frostdalen
+    if (frost) for (let x = 0; x < w; x++) { const y = 30 + Math.round(Math.sin(x / 19) * 6); P.px(x, y, MOSS[1], 0.5); P.px(x, y + 1, KRI[1], 0.4); P.px(x, y + 2, KRI[2], 0.3); }
+    // bortre träd
+    const far = frost ? [NATT[2], NATT[1]] : [NATT[3], NATT[2]];
+    for (let x = -6; x < w + 6; x += 9) { const th = 30 + Math.floor(r() * 22); for (let y = 0; y < th; y++) { const ww = Math.round((y / th) * 6) + 1; P.rect(x - ww + 4, 108 - th + y, ww * 2, 1, far[0]); } P.px(x + 4, 108 - th, far[1]); if (frost) P.rect(x + 2, 110 - th + 6, 4, 1, ICE[1]); }
+    // närmre träd i kanterna
+    const nr = frost ? [0x2a5046, 0x3e6e5c] : [0x1c3a34, 0x2a5046];
+    for (const x0 of [-4, 16, w - 34, w - 14]) { const th = 70 + Math.floor(r() * 16); for (let y = 0; y < th; y++) { const ww = Math.round((y / th) * 11) + 1; P.rect(x0 - ww + 10, 122 - th + y, ww * 2, 1, y % 9 < 2 ? nr[1] : nr[0]); } P.rect(x0 + 8, 122, 4, 6, TRA[4]); if (frost) for (let y = 12; y < th; y += 10) P.rect(x0 + 10 - Math.round((y / th) * 11), 122 - th + y, Math.round((y / th) * 11), 1, ICE[0]); }
+    // mark
+    const G = frost ? [ICE[0], ICE[1], ICE[2], ICE[3]] : [0x4c7a3a, 0x3c6430, 0x2e4e28, 0x223a20];
+    P.rect(0, 120, w, h - 120, G[2]); P.rect(0, 120, w, 2, G[1]); P.rect(0, 140, w, h - 140, G[3]);
+    for (let i = 0; i < 30; i++) { const x = Math.floor(r() * w), y = 124 + Math.floor(r() * 40); P.rect(x, y, 2, 1, G[1]); }
+    // stig
+    P.rect(0, 130, w, 8, frost ? ICE[1] : 0x5a4a38); P.rect(0, 130, w, 1, frost ? VIT[0] : 0x6e5c44);
+    // lyktljuset runt gruppen (vänster) – platta ringar
+    for (const [rx, ry, a] of [[56, 14, 0.12], [44, 10, 0.12], [30, 7, 0.14]]) P.ellips(Math.round(w * 0.28), 134, rx, ry, LYKT[2], a);
+  }, false);
+}
+
+// ======================================================================= NATTKARTAN (en sida per region)
+// himlen ovanför stridens scen på höga skärmar (samma toner som scenens topp, mörkare uppåt, några stjärnor)
+export function skySpr(w, h, boss) {
+  return spr(`sky:${w}:${h}:${boss ? 1 : 0}`, w, Math.max(1, h), (P) => {
+    const sky = boss ? [SHADOW[4], SHADOW[3]] : [NATT[5], NATT[4], NATT[3]];
+    P.rect(0, 0, w, h, sky[0]);
+    sky.forEach((col, i) => { if (i) P.rect(0, Math.round(h * (i / sky.length)), w, h, col); });
+    const r = A.rng(w * 7 + h);
+    for (let i = 0; i < Math.round(w * h / 260); i++) P.px(Math.floor(r() * w), Math.floor(r() * h), r() < 0.25 ? LYKT[1] : NATT[0]);
+  }, false);
+}
+export const MAP_H = 300;
+export function mapBg(w, region) {
+  return spr(`map:${w}:${region}`, w, MAP_H, (P) => {
+    const frost = region === 1, h = MAP_H, r = A.rng(w * 7 + region);
+    P.rect(0, 0, w, h, frost ? NATT[3] : NATT[4]);
+    // fläckar av mark
+    const G = frost ? [ICE[2], ICE[3], NATT[2]] : [0x2a4a3a, 0x24402e, NATT[3]];
+    for (let i = 0; i < 26; i++) P.ellips(Math.floor(r() * w), Math.floor(r() * h), 10 + Math.floor(r() * 16), 6 + Math.floor(r() * 10), G[i % 3]);
+    // sjö/bäck
+    P.ellips(Math.round(w * 0.82), Math.round(h * 0.82), 18, 9, frost ? ICE[1] : NATT[2]); P.ellips(Math.round(w * 0.82), Math.round(h * 0.82), 15, 7, frost ? ICE[0] : NATT[1]);
+    P.px(Math.round(w * 0.8), Math.round(h * 0.8), LYKT[1]);
+    // träddungar (små granar)
+    const T = frost ? [0x3e6e5c, 0x2a5046, ICE[0]] : [0x2a5046, 0x1c3a34, MOSS[3]];
+    for (let i = 0; i < 70; i++) {
+      const x = Math.floor(r() * w), y = 8 + Math.floor(r() * (h - 16));
+      for (let yy = 0; yy < 8; yy++) { const ww = Math.round(yy / 2); P.rect(x - ww, y + yy, ww * 2 + 1, 1, yy < 3 ? T[0] : T[1]); }
+      P.px(x, y + 8, TRA[4]); if (frost) P.px(x, y, T[2]);
     }
+    // stjärnor i kanten (natt)
+    for (let i = 0; i < 20; i++) P.px(Math.floor(r() * w), Math.floor(r() * h), LYKT[1], 0.6);
+  }, false);
+}
+// en by på kartan: tänd = orange glöd och varma fönster, mörk = blå och släckt
+export function villageSpr(lit, big = false, f = 0) {
+  return spr(`vil:${lit ? 1 : 0}:${big ? 1 : 0}:${f}`, 30, 26, (P) => {
+    const wall = lit ? [TRA[0], TRA[1], TRA[2]] : [NATT[1], NATT[2], NATT[3]], roof = lit ? [ROD[1], ROD[2], ROD[3]] : [NATT[2], NATT[3], NATT[4]];
+    const win = lit ? (f ? LYKT[1] : LYKT[2]) : NATT[4];
+    const house = (x, y, w, hh) => {
+      P.rect(x, y, w, hh, wall[1]); P.rect(x, y, 2, hh, wall[0]); P.rect(x + w - 1, y, 1, hh, wall[2]);
+      for (let i = 0; i <= Math.ceil(w / 2); i++) P.rect(x - 1 + i, y - 1 - i, w + 2 - i * 2, 1, i < 2 ? roof[0] : roof[1]);
+      P.rect(x + 2, y + 2, 2, 2, win); P.rect(x + w - 4, y + 2, 2, 2, win);
+    };
+    house(3, 15, 9, 7); house(17, 16, 9, 6);
+    // den stora lyktan på stolpe i mitten
+    P.rect(14, 8, 2, 15, TRA[3]); P.rect(12, 3, 6, 2, STEN[3]); P.rect(12, 5, 6, 5, lit ? LYKT[2] : NATT[2]); P.rect(13, 6, 2, 3, lit ? LYKT[0] : NATT[1]); P.rect(12, 10, 6, 1, STEN[3]);
+    P.skugga(15, 23, 13, 2);
   });
 }
-// elden i spisen, tre bilder
+// glöd runt en tänd by (ritas under byn, ingen kontur)
+export function glowSpr(r, f = 0) {
+  return spr(`glow:${r}:${f}`, r * 2 + 2, r + 2, (P) => { for (const [k, a] of [[1, 0.1], [0.75, 0.12], [0.5, 0.16]]) P.ellips(r + 1, Math.round(r / 2) + 1, Math.round(r * k) + f, Math.round(r / 2 * k), LYKT[2], a); }, false);
+}
+
+// ======================================================================= LÄGRET
+export const CAMP_H = 176;
+export function campBg(w) {
+  return spr(`camp:${w}`, w, CAMP_H, (P) => {
+    const h = CAMP_H, r = A.rng(w * 11);
+    P.rect(0, 0, w, h, NATT[5]); P.rect(0, 0, w, 40, NATT[4]); P.rect(0, 0, w, 18, NATT[3]);
+    for (let i = 0; i < 30; i++) P.px(Math.floor(r() * w), Math.floor(r() * 60), r() < 0.3 ? LYKT[1] : NATT[0]);
+    for (let x = -4; x < w + 4; x += 8) { const th = 26 + Math.floor(r() * 18); for (let y = 0; y < th; y++) { const ww = Math.round((y / th) * 6) + 1; P.rect(x - ww + 4, 96 - th + y, ww * 2, 1, NATT[3]); } }
+    P.rect(0, 96, w, h - 96, 0x2e4e28); P.rect(0, 96, w, 2, 0x3c6430); P.rect(0, 130, w, h - 130, 0x223a20);
+    for (let i = 0; i < 26; i++) P.rect(Math.floor(r() * w), 100 + Math.floor(r() * 70), 2, 1, 0x3c6430);
+    // ljuset från elden (platta ringar)
+    for (const [rx, ry, a] of [[80, 26, 0.1], [60, 20, 0.12], [40, 14, 0.14]]) P.ellips(Math.round(w / 2), 134, rx, ry, LYKT[2], a);
+    // tält till vänster och höger
+    const tent = (x, y, col) => { for (let i = 0; i < 20; i++) P.rect(x + 20 - i, y + i, i * 2 + 1, 1, i < 3 ? col[0] : col[1]); P.rect(x + 18, y + 10, 5, 10, NATT[5]); P.rect(x - 1, y + 20, 44, 1, TRA[4]); };
+    tent(6, 92, [ROD[1], ROD[2]]); tent(w - 50, 94, [KRI[1], KRI[2]]);
+    // stockar runt elden
+    P.rect(Math.round(w / 2) - 34, 146, 18, 5, TRA[2]); P.rect(Math.round(w / 2) - 34, 146, 18, 1, TRA[1]); P.ellips(Math.round(w / 2) - 34, 148, 2, 2, TRA[1]);
+    P.rect(Math.round(w / 2) + 16, 146, 18, 5, TRA[2]); P.rect(Math.round(w / 2) + 16, 146, 18, 1, TRA[1]); P.ellips(Math.round(w / 2) + 34, 148, 2, 2, TRA[1]);
+  }, false);
+}
 export function fireSpr(fr) {
   return spr('f:' + fr, 22, 18, (P) => {
     const r = A.rng(fr * 31 + 7);
@@ -289,312 +472,30 @@ export function fireSpr(fr) {
     for (let x = 8; x < 14; x++) for (let y = 0; y < 3; y++) P.px(x, 12 - y, GUL[0]);
   }, false);
 }
-
-// ======================================================================= GILLESALEN (bakgrund)
-export const HALL_H = 150;
-// spisen, tavlan, dörren och hyllan: x-positioner i salen för bredden w
-export function hallLayout(w) {
-  const bw = Math.min(104, Math.round(w * 0.44));
-  return { w, h: HALL_H, fire: { x: 6, y: 44, w: 50, h: 51 }, board: { x: Math.round(w / 2 - bw / 2) + 4, y: 14, w: bw, h: 64 }, door: { x: w - 46, y: 42, w: 36, h: 53 }, shelf: { x: w - 58, y: 26, w: 52 }, mantel: { x: 4, y: 38, w: 54 }, floor: 95 };
-}
-export function hallBg(w) {
-  return spr('hall:' + w, w, HALL_H, (P) => {
-    const L = hallLayout(w);
-    // stenvägg
-    for (let y = 0; y < 72; y++) for (let x = 0; x < w; x++) {
-      const row = Math.floor(y / 7), off = (row % 2) * 7, bx = (x + off) % 14, by = y % 7;
-      const n = A.hash(Math.floor((x + off) / 14), row, 3);
-      let col = n < 0.33 ? STEN[1] : n < 0.66 ? 0xa89c8c : STEN[2];
-      if (by === 0 || bx === 0) col = STEN[3]; else if (by === 1 || bx === 1) col = A.mix(col, STEN[0], 0.45); else if (by === 6) col = A.mix(col, STEN[3], 0.4);
-      P.px(x, y, A.mix(col, 0x8a6a50, 0.18));
-    }
-    // takbjälkar
-    P.rect(0, 0, w, 6, TRA[3]); P.rect(0, 0, w, 1, TRA[2]); P.rect(0, 5, w, 1, TRA[4]);
-    for (let x = 10; x < w; x += 48) { P.rect(x, 6, 6, 4, TRA[3]); P.rect(x, 6, 6, 1, TRA[2]); P.rect(x, 9, 6, 1, TRA[4]); }
-    // träpanel
-    for (let y = 72; y < L.floor; y++) for (let x = 0; x < w; x++) {
-      let col = (x % 12 === 0) ? TRA[4] : (x % 12 === 1) ? TRA[1] : TRA[2];
-      if (y === 72) col = TRA[1]; else if (y === 73) col = TRA[3]; else if (y > L.floor - 3) col = TRA[4];
-      P.px(x, y, col);
-    }
-    // golvplankor
-    for (let y = L.floor; y < HALL_H; y++) for (let x = 0; x < w; x++) {
-      const row = Math.floor((y - L.floor) / 6), seam = (y - L.floor) % 6 === 0, off = (row * 23) % 40;
-      let col = seam ? JORD[3] : ((x + off) % 40 === 0) ? JORD[3] : A.hash(Math.floor((x + off) / 40), row, 9) < 0.5 ? TRA[1] : 0xbe8650;
-      if ((y - L.floor) % 6 === 1 && !seam) col = A.mix(col, TRA[0], 0.4);
-      P.px(x, y, col);
-    }
-    P.rect(0, L.floor, w, 1, TRA[4]);
-    // spisen: stenvalv, eldstad, kappa
-    const F = L.fire;
-    P.rect(F.x, F.y, F.w, F.h, STEN[2]); P.rect(F.x, F.y, F.w, 2, STEN[1]); P.rect(F.x, F.y, 2, F.h, STEN[1]); P.rect(F.x + F.w - 2, F.y, 2, F.h, STEN[3]);
-    for (let y = F.y + 3; y < F.y + F.h; y += 6) for (let x = F.x + 2 + ((y / 6) % 2) * 4; x < F.x + F.w - 2; x += 9) P.rect(x, y, 1, 5, STEN[3]);
-    P.rect(F.x + 9, F.y + 14, F.w - 18, F.h - 14, PLUM[2]); P.ellips(F.x + F.w / 2, F.y + 15, (F.w - 18) / 2, 6, PLUM[2]);
-    P.rect(F.x + 10, F.y + F.h - 4, F.w - 20, 4, 0x1e1418);
-    P.rect(F.x - 2, F.y - 6, F.w + 4, 5, TRA[2]); P.rect(F.x - 2, F.y - 6, F.w + 4, 1, TRA[1]); P.rect(F.x - 2, F.y - 2, F.w + 4, 1, TRA[4]);
-    // 1.2: fanan ritas inte längre in här (knapparna Bygg och Logg täckte den); den hänger på väggen bredvid, bannerSpr
-    // tavlan: träram och korkbakgrund
-    const B = L.board;
-    P.rect(B.x, B.y, B.w, B.h, TRA[3]); P.rect(B.x, B.y, B.w, 1, TRA[1]); P.rect(B.x, B.y, 1, B.h, TRA[1]); P.rect(B.x + B.w - 1, B.y, 1, B.h, TRA[4]); P.rect(B.x, B.y + B.h - 1, B.w, 1, TRA[4]);
-    for (let y = B.y + 3; y < B.y + B.h - 3; y++) for (let x = B.x + 3; x < B.x + B.w - 3; x++) P.px(x, y, A.hash(x, y, 5) < 0.12 ? JORD[2] : A.hash(x, y, 6) < 0.1 ? JORD[0] : JORD[1]);
-    P.rect(B.x + 3, B.y + 3, B.w - 6, 1, JORD[2]);
-    P.rect(B.x + B.w / 2 - 22, B.y - 9, 44, 9, TRA[2]); P.rect(B.x + B.w / 2 - 22, B.y - 9, 44, 1, TRA[1]); P.rect(B.x + B.w / 2 - 22, B.y - 1, 44, 1, TRA[4]);
-    P.rect(B.x + 8, B.y + B.h, 3, HALL_H - B.y - B.h - 52, TRA[4]); P.rect(B.x + B.w - 11, B.y + B.h, 3, HALL_H - B.y - B.h - 52, TRA[4]);
-    // dörren med järnband
-    const D = L.door;
-    P.rect(D.x - 3, D.y - 3, D.w + 6, D.h + 3, STEN[3]); P.rect(D.x - 3, D.y - 3, D.w + 6, 1, STEN[1]);
-    P.ellips(D.x + D.w / 2, D.y + 6, D.w / 2, 8, TRA[2]); P.rect(D.x, D.y + 6, D.w, D.h - 6, TRA[2]);
-    for (let x = D.x + 5; x < D.x + D.w; x += 6) P.rect(x, D.y, 1, D.h, TRA[3]);
-    P.rect(D.x, D.y + 14, D.w, 2, STEN[3]); P.rect(D.x, D.y + 38, D.w, 2, STEN[3]); P.rect(D.x, D.y + 14, D.w, 1, STEN[2]);
-    P.ellips(D.x + D.w - 8, D.y + 28, 2, 2, GUL[2]); P.px(D.x + D.w - 9, D.y + 27, GUL[0]);
-    // hyllan över dörren och lyktor
-    const S = L.shelf;
-    P.rect(S.x, S.y, S.w, 3, TRA[2]); P.rect(S.x, S.y, S.w, 1, TRA[1]); P.rect(S.x + 3, S.y + 3, 2, 4, TRA[3]); P.rect(S.x + S.w - 5, S.y + 3, 2, 4, TRA[3]);
-    for (const lx of [F.x + F.w + 6, D.x - 12]) { P.rect(lx, 46, 6, 8, GUL[1]); P.rect(lx, 45, 6, 1, K); P.rect(lx + 2, 42, 2, 3, STEN[3]); P.rect(lx + 1, 47, 2, 4, GUL[0]); P.rect(lx, 54, 6, 1, STEN[3]); }
-    P.kontur(0, 0, w, HALL_H);
-  }, false);
-}
-// bord med pallar och muggar (ritas ovanpå, framför hjältarna)
-// s5: det man bygger syns i salen: övningsdocka (gården), brits (sjukstugan), hö och hästsko (stallet)
-export function dummySpr(lvl) {
-  return spr(`dummy:${lvl}`, 14, 24, (P) => {
-    P.rect(6, 12, 2, 11, TRA[3]); P.rect(3, 22, 8, 2, TRA[4]);
-    P.rect(2, 7, 10, 2, TRA[2]); P.rect(4, 5, 6, 9, GUL[2]); P.rect(4, 5, 6, 1, GUL[1]); P.rect(5, 8, 4, 1, GUL[3]); P.rect(4, 11, 6, 1, TRA[3]);
-    P.ellips(7, 3, 3, 3, GUL[1]); P.px(6, 2, GUL[0]); P.px(6, 3, K); P.px(8, 3, K);
-    if (lvl > 1) { P.ellips(11, 10, 3, 4, ROD[1]); P.ellips(11, 10, 1, 2, GUL[1]); P.px(10, 7, ROD[0]); }
-  });
-}
-export function cotSpr(lvl) {
-  return spr(`cot:${lvl}`, 28, 12, (P) => {
-    P.rect(1, 4, 26, 4, TRA[2]); P.rect(1, 4, 26, 1, TRA[1]); P.rect(2, 8, 2, 4, TRA[3]); P.rect(24, 8, 2, 4, TRA[3]);
-    P.rect(2, 2, 7, 3, VIT[0]); P.rect(2, 2, 7, 1, VIT[0]); P.rect(9, 3, 17, 2, lvl > 1 ? KRI[1] : ROD[1]); P.rect(9, 3, 17, 1, lvl > 1 ? KRI[0] : ROD[0]);
-    P.rect(20, 0, 5, 1, ROD[1]); P.rect(22, -2, 1, 5, ROD[1]);
-  });
-}
-export function haySpr(lvl) {
-  return spr(`hay:${lvl}`, 18, 12, (P) => {
-    P.rect(1, 3, 14, 9, GUL[2]); P.rect(1, 3, 14, 1, GUL[1]); P.rect(1, 6, 14, 1, TRA[2]); P.rect(1, 10, 14, 1, TRA[2]); for (let x = 2; x < 15; x += 3) P.px(x, 4, GUL[0]);
-    if (lvl > 1) { P.rect(9, 0, 8, 4, TRA[3]); P.rect(9, 0, 8, 1, TRA[2]); P.rect(15, 4, 1, 4, STEN[2]); }
-  });
-}
-export function shoeSpr() {
-  return spr('shoe', 10, 10, (P) => { P.rect(1, 2, 2, 7, STEN[1]); P.rect(7, 2, 2, 7, STEN[2]); P.rect(2, 1, 6, 2, STEN[1]); P.px(2, 1, STEN[0]); P.px(1, 5, K); P.px(8, 5, K); });
-}
-export function tableSpr() {
-  return spr('table', 44, 20, (P) => {
-    P.rect(2, 4, 40, 4, TRA[1]); P.rect(2, 4, 40, 1, TRA[0]); P.rect(2, 8, 40, 2, TRA[3]);
-    P.rect(5, 10, 3, 9, TRA[3]); P.rect(36, 10, 3, 9, TRA[3]);
-    P.rect(10, 0, 4, 4, STEN[1]); P.rect(10, 0, 4, 1, VIT[0]); P.rect(14, 1, 1, 2, STEN[2]);
-    P.rect(28, 1, 4, 3, TRA[2]); P.rect(28, 0, 4, 1, GUL[0]); P.rect(32, 2, 1, 2, TRA[3]);
-    P.rect(19, 2, 6, 2, GUL[1]); P.px(20, 2, GUL[0]);
+// lägrets stora lykta: fill 0–1 visar hur mycket olja som väntar
+export function campLantern(fill, f = 0) {
+  const lv = Math.round(Math.max(0, Math.min(1, fill)) * 10);
+  return spr(`cl:${lv}:${f}`, 22, 44, (P) => {
+    P.rect(10, 18, 3, 26, TRA[3]); P.rect(10, 18, 1, 26, TRA[2]); P.rect(6, 42, 11, 2, TRA[4]);
+    P.rect(9, 0, 5, 2, STEN[3]); P.rect(4, 2, 15, 3, STEN[2]); P.rect(4, 2, 15, 1, STEN[1]);
+    P.rect(5, 5, 13, 14, NATT[3]);
+    const top = 5 + 14 - Math.round(14 * lv / 10);
+    if (lv) { P.rect(5, top, 13, 19 - top, f ? LYKT[1] : LYKT[2]); P.rect(6, top, 4, 19 - top, LYKT[0]); P.rect(5, top, 13, 1, LYKT[0]); }
+    P.rect(5, 5, 1, 14, STEN[3]); P.rect(17, 5, 1, 14, STEN[3]); P.rect(11, 5, 1, 14, STEN[3]);
+    P.rect(4, 19, 15, 2, STEN[2]); P.rect(9, 21, 5, 1, STEN[3]);
   });
 }
 
-// ======================================================================= KARTAN
-export const MAP_H = 240;
-// områdenas mittpunkter och platser i normaliserade koordinater (0–1)
-export const MAP_REG = {
-  vale: { c: [0.42, 0.72], spots: [[0.22, 0.8], [0.6, 0.86], [0.3, 0.62], [0.55, 0.66], [0.18, 0.9], [0.68, 0.76]] },
-  mist: { c: [0.2, 0.32], spots: [[0.12, 0.22], [0.28, 0.18], [0.16, 0.44], [0.32, 0.36], [0.08, 0.34], [0.36, 0.26]] },
-  salt: { c: [0.8, 0.66], spots: [[0.84, 0.48], [0.9, 0.62], [0.82, 0.8], [0.74, 0.92], [0.92, 0.38], [0.78, 0.56]] },
-  ash: { c: [0.68, 0.22], spots: [[0.56, 0.14], [0.7, 0.1], [0.84, 0.2], [0.62, 0.3], [0.5, 0.24], [0.78, 0.32]] },
-  // 1.1: Frostfjällen har en egen kartsida (frostMapBg); på huvudkartan går grupperna till norra passet
-  frost: { c: [0.5, 0.42], spots: [[0.24, 0.3], [0.5, 0.18], [0.78, 0.26], [0.3, 0.58], [0.7, 0.56], [0.52, 0.72], [0.16, 0.76], [0.84, 0.78]] },
-};
-export const TOWN = [0.46, 0.5];
-export const FROST_GATE = [0.45, 0.07];      // norra passet på huvudkartan
-export const FROST_ENTRY = [0.5, 0.97];      // där passet kommer in på Frostfjällens karta
-export function mapBg(w) {
-  return spr('map:' + w, w, MAP_H, (P) => {
-    const H = MAP_H, X = (f) => Math.round(f * w), Y = (f) => Math.round(f * H);
-    // pergament med mörkare kant i steg
-    for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) {
-      const e = Math.min(x, y, w - 1 - x, H - 1 - y);
-      let col = e < 2 ? PAP[3] : e < 5 ? PAP[2] : A.hash(x >> 3, y >> 3, 1) < 0.04 ? PAP[0] : PAP[1];
-      if (e >= 5 && e < 8 && A.bayer(x, y) < 0.3) col = PAP[2];
-      P.px(x, y, col);
-    }
-    // havet (Saltkusten) längs höger kant
-    for (let y = 0; y < H; y++) { const edge = X(0.88 - 0.12 * Math.sin(y / H * 3.2) + (y > H * 0.5 ? -0.08 : 0)); for (let x = edge; x < w - 3; x++) { const col = x === edge ? 0xe8dcc0 : x === edge + 1 ? VAT[0] : (x + y * 3) % 19 === 0 ? VAT[0] : VAT[1]; P.px(x, y, col); } }
-    for (let i = 0; i < 18; i++) { const x = X(0.9 + R(i, 1) * 0.08), y = Y(0.1 + R(i, 2) * 0.85); P.rect(x, y, 3, 1, VAT[0]); }
-    // fälten i Björnbärsdalen
-    for (let i = 0; i < 16; i++) {
-      const x = X(0.12 + (i % 4) * 0.13 + R(i, 3) * 0.02), y = Y(0.6 + Math.floor(i / 4) * 0.08), fw = X(0.11), fh = Y(0.06);
-      const col = [GRAS[1], GUL[1], GRAS[2], 0xd8c070][(i * 7) % 4];
-      P.rect(x, y, fw, fh, col); P.rect(x, y, fw, 1, A.mix(col, 0xffffff, 0.3));
-      for (let yy = y + 2; yy < y + fh; yy += 3) P.rect(x + 1, yy, fw - 2, 1, A.mix(col, 0x000000, 0.12));
-    }
-    // Dimskogen: täta trädkronor
-    for (let i = 0; i < 46; i++) {
-      const x = X(0.04 + R(i, 4) * 0.4), y = Y(0.08 + R(i, 5) * 0.42);
-      P.rect(x, y + 4, 2, 3, TRA[3]); P.ellips(x + 1, y + 1, 4, 4, GRAS[3]); P.ellips(x, y, 3, 3, GRAS[2]); P.px(x - 1, y - 2, GRAS[1]);
-    }
-    for (let i = 0; i < 9; i++) { const x = X(0.06 + R(i, 6) * 0.34), y = Y(0.12 + R(i, 7) * 0.36); for (let k = 0; k < 14; k++) P.px(x + k, y + (k % 3 === 0 ? 1 : 0), VIT[0], 0.6); }
-    // Askbergen: berg med glöd
-    for (let i = 0; i < 9; i++) {
-      const cx = X(0.48 + (i % 5) * 0.09 + R(i, 8) * 0.03), base = Y(0.3 + Math.floor(i / 5) * 0.1), h = 16 + Math.round(R(i, 9) * 14);
-      for (let y = 0; y < h; y++) { const hw = Math.round(y * 0.85); for (let x = -hw; x <= hw; x++) P.px(cx + x, base - h + y, x < 0 ? (y < 4 ? STEN[0] : STEN[2]) : x === 0 ? STEN[3] : STEN[3]); }
-      if (i % 3 === 0) { P.rect(cx - 1, base - h, 3, 2, GLOD[1]); P.px(cx, base - h - 1, GUL[0]); P.px(cx + 1, base - h - 4, STEN[1]); P.px(cx, base - h - 6, STEN[1]); }
-    }
-    // stigar från staden
-    const road = (a, b) => { const n = 40; for (let i = 0; i <= n; i += 2) { const t = i / n, x = X(a[0] + (b[0] - a[0]) * t + Math.sin(t * 6) * 0.015), y = Y(a[1] + (b[1] - a[1]) * t); P.rect(x, y, 2, 1, TRA[3]); } };
-    for (const [k, r] of Object.entries(MAP_REG)) if (k !== 'frost') road(TOWN, r.c);
-    road(TOWN, FROST_GATE);
-    // norra passet: snöig klyfta med en skylt (1.1)
-    { const gx = X(FROST_GATE[0]), gy = Y(FROST_GATE[1]);
-      for (let y = 0; y < 12; y++) { const hw = 10 - Math.floor(y / 2); P.rect(gx - hw - 6, gy - 8 + y, 6, 1, y < 3 ? VIT[0] : STEN[2]); P.rect(gx + hw, gy - 8 + y, 6, 1, y < 3 ? VIT[0] : STEN[3]); }
-      P.rect(gx - 4, gy - 6, 8, 8, VIT[1]); P.rect(gx - 4, gy - 6, 8, 1, VIT[0]);
-      P.rect(gx + 8, gy - 2, 1, 9, TRA[3]); P.rect(gx + 5, gy - 4, 9, 4, TRA[1]); P.rect(gx + 5, gy - 4, 9, 1, TRA[0]); P.rect(gx + 7, gy - 3, 5, 1, BLA[2]); }
-    // fyren på kusten
-    const lx = X(0.86), ly = Y(0.44);
-    P.rect(lx, ly, 5, 14, VIT[0]); P.rect(lx, ly + 4, 5, 2, ROD[1]); P.rect(lx, ly + 9, 5, 2, ROD[1]); P.rect(lx - 1, ly - 3, 7, 3, STEN[3]); P.rect(lx + 1, ly - 2, 3, 2, GUL[0]); P.rect(lx + 4, ly + 1, 1, 13, VIT[2]);
-    // staden Lanternfolk: hus med röda tak och porten
-    const tx = X(TOWN[0]), ty = Y(TOWN[1]);
-    P.rect(tx - 18, ty - 2, 36, 14, STEN[2]); P.rect(tx - 18, ty - 2, 36, 1, STEN[1]);
-    for (let i = 0; i < 6; i++) P.rect(tx - 18 + i * 7, ty - 5, 4, 3, STEN[2]);
-    for (const [hx, hy] of [[-13, -12], [-3, -15], [7, -11]]) { P.rect(tx + hx, ty + hy + 5, 9, 8, VIT[1]); for (let k = 0; k < 5; k++) P.rect(tx + hx - 1 + k, ty + hy + 4 - k, 11 - k * 2, 1, ROD[1]); P.rect(tx + hx + 3, ty + hy + 9, 3, 4, TRA[3]); P.px(tx + hx + 1, ty + hy + 7, GUL[0]); }
-    P.rect(tx - 3, ty + 3, 6, 9, TRA[4]); P.ellips(tx, ty + 3, 3, 2, TRA[4]);
-    // kompassros
-    const kx = X(0.1), ky = Y(0.95) - 10;
-    P.linje(kx, ky - 8, kx, ky + 8, TRA[3]); P.linje(kx - 8, ky, kx + 8, ky, TRA[3]); P.rect(kx - 1, ky - 8, 3, 3, ROD[1]); P.ellips(kx, ky, 2, 2, GUL[1]);
-    P.kontur(0, 0, w, H);
-  }, false);
-}
-
-// ======================================================================= 1.1: FROSTFJÄLLEN, KURIOSA, HUSDJUR, FANOR
-const ICE = [0xeef8ff, 0xc8e4f6, 0x9cc8e8, 0x6c9cc8, 0x4a6e9c], PINE = [0x5a8a74, 0x3e6e5c, 0x2a5046];
-export function frostMapBg(w) {
-  return spr('fmap:' + w, w, MAP_H, (P) => {
-    const H = MAP_H, X = (f) => Math.round(f * w), Y = (f) => Math.round(f * H);
-    // snötäckt pergament: vitt i mitten, blåare mot kanten
-    for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) {
-      const e = Math.min(x, y, w - 1 - x, H - 1 - y);
-      let col = e < 2 ? ICE[3] : e < 5 ? ICE[2] : A.hash(x >> 3, y >> 3, 11) < 0.05 ? VIT[0] : ICE[0];
-      if (e >= 5 && e < 8 && A.bayer(x, y) < 0.3) col = ICE[1];
-      if (e >= 8 && A.hash(x >> 2, y >> 2, 12) < 0.04) col = ICE[1];
-      P.px(x, y, col);
-    }
-    // fjällen längst upp: snöiga toppar
-    for (let i = 0; i < 8; i++) {
-      const cx = X(0.08 + i * 0.12 + R(i, 21) * 0.03), base = Y(0.2 + R(i, 22) * 0.04), h = 18 + Math.round(R(i, 23) * 16);
-      for (let y = 0; y < h; y++) { const hw = Math.round(y * 0.9); for (let x = -hw; x <= hw; x++) P.px(cx + x, base - h + y, y < h * 0.35 ? (x < 0 ? VIT[0] : ICE[1]) : (x < 0 ? STEN[1] : STEN[2])); }
-    }
-    // glaciären uppe till höger
-    for (let y = Y(0.22); y < Y(0.42); y++) for (let x = X(0.66 + (y - Y(0.22)) * 0.0008); x < X(0.94); x++) P.px(x, y, (x + y) % 9 === 0 ? VIT[0] : ICE[1]);
-    // issjön till vänster
-    P.ellips(X(0.26), Y(0.6), X(0.14), Y(0.09), ICE[2]); P.ellips(X(0.26), Y(0.6), X(0.12), Y(0.07), ICE[1]);
-    for (let i = 0; i < 6; i++) P.rect(X(0.18 + R(i, 24) * 0.14), Y(0.56 + R(i, 25) * 0.08), 5, 1, VIT[0]);
-    P.rect(X(0.3), Y(0.6), 4, 2, TRA[3]); P.px(X(0.3) + 1, Y(0.6) - 1, TRA[2]);   // ett hål i isen med en fiskestol
-    // granskog med snö på grenarna
-    for (let i = 0; i < 34; i++) {
-      const x = X(0.04 + R(i, 26) * 0.92), y = Y(0.34 + R(i, 27) * 0.6);
-      if (Math.abs(x - X(0.5)) < 22 && y > Y(0.7)) continue;
-      if (Math.hypot((x - X(0.26)) / w, (y - Y(0.6)) / H) < 0.16) continue;
-      P.rect(x, y + 6, 1, 2, TRA[3]);
-      for (let k = 0; k < 7; k++) { const hw = Math.floor(k / 2) + 1; P.rect(x - hw + 1, y + k, hw * 2 - 1, 1, k % 3 === 0 ? VIT[0] : PINE[k % 2]); }
-    }
-    // det frusna tornet uppe i mitten
-    const tx = X(0.5), ty = Y(0.16);
-    P.rect(tx - 4, ty - 6, 8, 16, ICE[2]); P.rect(tx - 4, ty - 6, 2, 16, ICE[1]); P.rect(tx + 3, ty - 6, 1, 16, ICE[3]);
-    for (let k = 0; k < 4; k++) P.rect(tx - 5 + k, ty - 7 - k, 10 - k * 2, 1, BLA[2]); P.px(tx, ty - 11, GUL[0]); P.rect(tx - 1, ty, 2, 3, GUL[1]);
-    // byn Lyktholm: stugor med ljus i fönstren
-    const vx = X(0.56), vy = Y(0.46);
-    for (const [hx, hy] of [[-16, 0], [-4, -5], [8, 1], [-9, 9], [5, 11]]) {
-      P.rect(vx + hx, vy + hy + 4, 9, 6, TRA[2]); P.rect(vx + hx, vy + hy + 4, 9, 1, TRA[1]);
-      for (let k = 0; k < 4; k++) P.rect(vx + hx - 1 + k, vy + hy + 3 - k, 11 - k * 2, 1, VIT[k % 2]);
-      P.rect(vx + hx + 2, vy + hy + 6, 2, 2, GUL[0]); P.rect(vx + hx + 6, vy + hy + 7, 2, 3, TRA[4]);
-    }
-    for (let i = 0; i < 5; i++) { const lx = vx - 20 + i * 10, ly = vy + 22; P.rect(lx, ly, 1, 4, TRA[4]); P.rect(lx - 1, ly - 2, 3, 2, GUL[0]); }
-    // passet från söder och stigar till platserna
-    const road = (a, b) => { const n = 40; for (let i = 0; i <= n; i += 2) { const t = i / n, x = X(a[0] + (b[0] - a[0]) * t + Math.sin(t * 6) * 0.012), y = Y(a[1] + (b[1] - a[1]) * t); P.rect(x, y, 2, 1, ICE[3]); } };
-    for (const s of MAP_REG.frost.spots) road([0.5, 0.92], s);
-    for (let y = Y(0.9); y < H - 3; y++) { const hw = 6 + (y - Y(0.9)) * 0.5; for (let x = -hw; x <= hw; x++) P.px(X(0.5) + Math.round(x), y, Math.abs(x) > hw - 2 ? STEN[2] : ICE[1]); }
-    // norrsken i en remsa längst upp
-    for (let x = 4; x < w - 4; x++) { const y0 = 5 + Math.round(Math.sin(x / 14) * 3); P.px(x, y0, 0x9ad4cc); if (x % 2) P.px(x, y0 + 1, 0x6cb8b0); }
-    P.kontur(0, 0, w, H);
-  }, false);
-}
-
-// kuriosa (14×14), en per id i data.js CURIOS
-const CURIO_DRAW = {
-  acorn(P) { P.ellips(7, 9, 4, 4, GUL[1]); P.ellips(6, 8, 2, 2, GUL[0]); P.rect(3, 4, 9, 3, TRA[2]); P.rect(3, 4, 9, 1, TRA[1]); P.rect(7, 2, 1, 2, TRA[3]); P.px(10, 11, GUL[2]); },
-  bell(P) { P.rect(5, 3, 5, 6, GUL[1]); P.rect(4, 7, 7, 3, GUL[1]); P.rect(3, 10, 9, 1, GUL[2]); P.rect(6, 1, 3, 2, GUL[2]); P.rect(7, 11, 2, 2, TRA[3]); P.rect(5, 4, 1, 4, GUL[0]); },
-  whistle(P) { P.ellips(6, 8, 4, 4, TRA[1]); P.ellips(6, 8, 2, 2, TRA[3]); P.rect(9, 6, 4, 3, TRA[2]); P.px(4, 6, TRA[0]); P.rect(4, 3, 2, 2, TRA[2]); P.rect(7, 3, 2, 2, TRA[2]); P.px(5, 7, K); P.px(7, 7, K); },
-  glowcap(P) { P.rect(6, 7, 3, 6, VIT[1]); P.ellips(7, 6, 5, 3, KRI[1]); P.ellips(6, 5, 3, 2, KRI[0]); P.px(4, 6, VIT[0]); P.px(9, 5, VIT[0]); P.rect(3, 12, 9, 1, TRA[3]); },
-  bottle(P) { P.rect(5, 4, 5, 8, KRI[1]); P.rect(5, 4, 1, 8, KRI[0]); P.rect(6, 2, 3, 2, KRI[2]); P.rect(6, 1, 3, 1, TRA[2]); P.rect(6, 6, 3, 4, PAP[1]); P.px(7, 7, PAP[4]); P.rect(5, 12, 5, 1, KRI[3]); },
-  pearl(P) { P.ellips(7, 9, 6, 3, VIT[1]); P.ellips(7, 9, 5, 2, ROD[0]); P.ellips(7, 7, 3, 3, 0x3c2a3e); P.px(6, 6, LILA[0]); P.px(5, 7, LILA[1]); },
-  egg(P) { P.ellips(7, 8, 4, 5, GLOD[2]); P.ellips(6, 7, 2, 3, GLOD[1]); P.px(5, 5, GLOD[0]); P.linje(5, 10, 8, 8, GLOD[3]); P.rect(3, 12, 9, 1, STEN[3]); },
-  jar(P) { P.rect(4, 4, 7, 8, VIT[1]); P.rect(4, 4, 1, 8, VIT[0]); P.rect(4, 2, 7, 2, TRA[2]); P.ellips(7, 9, 2, 2, GLOD[1]); P.px(7, 8, GUL[0]); P.px(6, 10, GLOD[2]); },
-  globe(P) { P.ellips(7, 6, 5, 5, ICE[1]); P.ellips(7, 6, 4, 4, ICE[2]); P.rect(5, 6, 4, 3, VIT[0]); P.rect(6, 4, 2, 2, PINE[0]); P.px(4, 3, VIT[0]); P.px(9, 4, VIT[0]); P.rect(3, 11, 9, 2, TRA[2]); P.rect(3, 11, 9, 1, TRA[1]); },
-  horn(P) { P.linje(2, 3, 9, 9, ICE[1]); P.linje(3, 3, 10, 9, ICE[2]); P.ellips(10, 9, 3, 3, ICE[2]); P.ellips(10, 9, 2, 2, ICE[3]); P.rect(5, 5, 2, 1, GUL[1]); P.rect(7, 7, 2, 1, GUL[1]); P.px(2, 3, VIT[0]); },
-};
-export function curioSpr(id, dim = false) {
-  return spr(`cu:${id}:${dim ? 1 : 0}`, 14, 14, (P) => {
-    CURIO_DRAW[id]?.(P);
-    if (dim) for (let y = 0; y < 14; y++) for (let x = 0; x < 14; x++) { const c = P.get?.(x, y); if (c != null && c >= 0) P.px(x, y, 0x8a7c6c); }
+// ======================================================================= EFFEKTER
+export function slimeSpr() { return spr('fx:slime', 12, 6, (P) => { P.ellips(6, 3, 5, 2, MOSS[1]); P.ellips(5, 2, 3, 1, MOSS[0]); P.px(2, 5, MOSS[2]); P.px(9, 5, MOSS[2]); }); }
+export function zzzSpr() { return spr('fx:zzz', 9, 9, (P) => { P.rect(4, 0, 4, 1, VIT[0]); P.px(6, 1, VIT[0]); P.px(5, 2, VIT[0]); P.rect(4, 3, 4, 1, VIT[0]); P.rect(0, 5, 3, 1, VIT[1]); P.px(1, 6, VIT[1]); P.rect(0, 7, 3, 1, VIT[1]); }, false); }
+export function starSpr(col = 0) { const cc = [LYKT[1], VIT[0], MOSS[0]][col] || LYKT[1]; return spr('fx:star' + col, 5, 5, (P) => { P.rect(2, 0, 1, 5, cc); P.rect(0, 2, 5, 1, cc); P.px(2, 2, VIT[0]); }, false); }
+export function chestSpr(open) {
+  return spr('chest:' + (open ? 1 : 0), 20, 16, (P) => {
+    P.rect(1, 6, 18, 9, TRA[2]); P.rect(1, 6, 18, 1, TRA[1]); P.rect(1, 14, 18, 1, TRA[4]);
+    if (open) { P.rect(1, 1, 18, 4, TRA[3]); P.rect(3, 5, 14, 2, LYKT[2]); P.rect(5, 4, 4, 2, LYKT[0]); }
+    else { P.rect(1, 2, 18, 5, TRA[1]); P.rect(1, 2, 18, 1, TRA[0]); }
+    P.rect(8, 6, 4, 4, LYKT[3]); P.px(9, 7, LYKT[0]); P.rect(0, 6, 1, 9, STEN[3]); P.rect(19, 6, 1, 9, STEN[3]);
   });
 }
-
-// husdjur vid brasan (16×12, två bilder: f = blink/svans)
-const PET_DRAW = {
-  cat(P, f) { P.ellips(8, 8, 5, 3, TRA[1]); P.ellips(4, 5, 3, 3, TRA[1]); P.rect(2, 1, 2, 2, TRA[1]); P.rect(5, 1, 2, 2, TRA[1]); P.px(3, 2, ROD[0]); P.linje(12, 8, 15, 4 + f, TRA[2]); P.px(3, 5, f ? TRA[3] : K); P.px(5, 5, f ? TRA[3] : K); P.rect(6, 7, 6, 1, TRA[2]); P.rect(4, 10, 2, 1, TRA[2]); P.rect(10, 10, 2, 1, TRA[2]); },
-  hedgehog(P, f) { P.ellips(8, 8, 6, 3, TRA[3]); for (let x = 3; x < 14; x += 2) P.px(x, 4 + (x % 4 ? 0 : 1), TRA[4]); P.ellips(3, 9, 2, 2, TRA[0]); P.px(1, 9, K); P.px(3, 8, f ? TRA[1] : K); P.rect(5, 11, 1, 1, TRA[4]); P.rect(10, 11, 1, 1, TRA[4]); },
-  pup(P, f) { P.ellips(9, 8, 5, 3, VIT[0]); P.ellips(4, 5, 3, 3, VIT[0]); P.rect(1, 3, 2, 4, ICE[2]); P.rect(5, 2, 2, 3, ICE[2]); P.px(2, 6, K); P.px(4, 5, f ? VIT[2] : K); P.linje(13, 7, 15, 4 + f, VIT[1]); P.rect(5, 10, 2, 2, VIT[1]); P.rect(11, 10, 2, 2, VIT[1]); P.rect(6, 8, 3, 1, BLA[1]); },
-  fox(P, f) { P.ellips(8, 8, 5, 3, VIT[0]); P.ellips(4, 5, 3, 3, VIT[0]); P.rect(2, 1, 2, 3, VIT[0]); P.rect(5, 1, 2, 3, VIT[0]); P.px(2, 2, ICE[2]); P.px(0, 6, K); P.px(4, 5, f ? VIT[2] : K); P.ellips(14, 6 - f, 2, 4, VIT[0]); P.px(15, 3 - f, ICE[1]); P.rect(5, 10, 2, 2, VIT[1]); P.rect(10, 10, 2, 2, VIT[1]); },
-  hare(P, f) { P.ellips(8, 9, 5, 3, TRA[0]); P.ellips(4, 7, 3, 3, TRA[0]); P.rect(2, 0, 2, 5 - f, TRA[0]); P.rect(5, 1, 2, 4, TRA[0]); P.px(3, 1, ROSA[1]); P.px(6, 2, ROSA[1]); P.px(4, 6, f ? TRA[1] : K); P.px(1, 8, ROSA[2]); P.ellips(14, 8, 2, 2, VIT[0]); P.rect(5, 11, 2, 1, TRA[1]); P.rect(10, 11, 2, 1, TRA[1]); P.rect(6, 9, 4, 1, TRA[1]); },
-  owl(P, f) { P.ellips(8, 7, 5, 5, VIT[0]); P.ellips(8, 9, 3, 3, VIT[1]); P.rect(4, 1, 2, 2, VIT[0]); P.rect(10, 1, 2, 2, VIT[0]); P.ellips(6, 5, 2, 2, GUL[0]); P.ellips(10, 5, 2, 2, GUL[0]); P.px(6, 5, f ? GUL[2] : K); P.px(10, 5, f ? GUL[2] : K); P.rect(7, 7, 2, 1, GUL[2]); for (let x = 5; x < 12; x += 3) P.px(x, 9, STEN[2]); P.rect(5, 12, 2, 0, TRA[3]); },
-};
-export function petSpr(id, f = 0) { return spr(`pet:${id}:${f}`, 17, 13, (P) => PET_DRAW[id]?.(P, f)); }
-
-// fanan över spisen (samma form som den inbakade i hallBg; ritas ovanpå när en annan fana är vald)
-const BAN = {
-  teal: { c: [KRI[1], KRI[2], KRI[3]], em(P, bx, by) { P.rect(bx + 8, by + 6, 10, 12, GLOD[2]); P.rect(bx + 9, by + 5, 8, 1, GLOD[2]); P.rect(bx + 11, by + 10, 4, 8, KRI[3]); P.rect(bx + 10, by + 6, 2, 2, GLOD[1]); P.ellips(bx + 7, by + 5, 2, 2, LILA[2]); P.ellips(bx + 19, by + 5, 2, 2, LILA[2]); P.px(bx + 6, by + 4, LILA[0]); P.px(bx + 18, by + 4, LILA[0]); P.rect(bx + 4, by + 3, 18, 1, GRAS[3]); } },
-  crimson: { c: [ROD[0], ROD[1], ROD[2]], em(P, x, y) { P.ellips(x + 9, y + 9, 3, 3, LILA[2]); P.ellips(x + 15, y + 11, 3, 3, LILA[2]); P.px(x + 8, y + 8, LILA[0]); P.px(x + 14, y + 10, LILA[0]); P.rect(x + 7, y + 4, 12, 1, GRAS[3]); P.rect(x + 11, y + 14, 4, 5, GUL[1]); } },
-  frost: { c: [ICE[1], ICE[2], ICE[3]], em(P, x, y) { const c = VIT[0]; P.rect(x + 12, y + 3, 2, 15, c); P.rect(x + 5, y + 10, 16, 2, c); for (let i = 0; i < 5; i++) { P.px(x + 8 + i, y + 6 + i, c); P.px(x + 17 - i, y + 6 + i, c); P.px(x + 8 + i, y + 15 - i, c); P.px(x + 17 - i, y + 15 - i, c); } } },
-  lantern: { c: [PLUM[0], PLUM[1], PLUM[2]], em(P, x, y) { P.rect(x + 10, y + 3, 6, 2, ROD[2]); P.rect(x + 9, y + 5, 8, 10, GUL[1]); P.rect(x + 10, y + 6, 3, 8, GUL[0]); P.rect(x + 9, y + 15, 8, 2, ROD[2]); P.rect(x + 12, y + 1, 2, 2, STEN[3]); } },
-  star: { c: [BLA[2], BLA[3], 0x1e3060], em(P, x, y) { P.ellips(x + 16, y + 7, 4, 4, GUL[0]); P.ellips(x + 18, y + 6, 3, 3, BLA[3]); for (const [sx, sy] of [[6, 5], [9, 13], [14, 16], [19, 14], [7, 18]]) { P.px(x + sx, y + sy, GUL[0]); P.px(x + sx + 1, y + sy, VIT[0]); } } },
-  blossom: { c: [GRAS[1], GRAS[2], GRAS[3]], em(P, x, y) { P.linje(x + 4, y + 18, x + 20, y + 5, TRA[3]); P.linje(x + 12, y + 12, x + 9, y + 6, TRA[3]); for (const [bx, by] of [[9, 5], [17, 6], [14, 11], [6, 13], [20, 14], [11, 17]]) { P.ellips(x + bx, y + by, 2, 2, ROSA[1]); P.px(x + bx - 1, y + by - 1, ROSA[0]); P.px(x + bx, y + by, GUL[1]); } } },
-  sun: { c: [GUL[1], GLOD[1], GLOD[2]], em(P, x, y) { P.ellips(x + 13, y + 10, 5, 5, GUL[0]); P.ellips(x + 12, y + 9, 2, 2, VIT[0]); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P.rect(x + 13 + Math.round(Math.cos(a) * 8), y + 10 + Math.round(Math.sin(a) * 8), 2, 2, GUL[0]); } P.rect(x + 5, y + 19, 16, 1, GRAS[2]); P.px(x + 8, y + 18, ROSA[1]); P.px(x + 17, y + 18, ROSA[1]); } },
-  gold: { c: [GUL[0], GUL[1], GUL[2]], em(P, x, y) { P.rect(x + 8, y + 4, 10, 9, ROD[1]); P.rect(x + 9, y + 13, 8, 2, ROD[1]); P.rect(x + 11, y + 15, 4, 2, ROD[2]); P.rect(x + 8, y + 4, 10, 1, ROD[0]); P.rect(x + 12, y + 6, 2, 7, GUL[0]); P.rect(x + 10, y + 8, 6, 2, GUL[0]); } },
-};
-export function bannerSpr(id) {
-  const b = BAN[id];
-  if (!b) return null;
-  return spr('ban:' + id, 28, 30, (P) => {
-    const x = 1, y = 1;
-    P.rect(x, y, 26, 22, b.c[1]); P.rect(x, y, 2, 22, b.c[0]); P.rect(x + 24, y, 2, 22, b.c[2]);
-    for (let i = 0; i < 6; i++) P.rect(x + i + 1, y + 22 + i, 24 - i * 2, 1, b.c[1]);
-    for (let i = 0; i < 6; i++) { P.px(x + i, y + 22 + i, b.c[0]); P.px(x + 25 - i, y + 22 + i, b.c[2]); }
-    b.em(P, x, y);
-  });
-}
-// en liten fana för utseenderutan (12×14)
-export function bannerIcon(id) {
-  return spr('bani:' + id, 14, 16, (P) => {
-    const col = BAN[id].c;
-    P.rect(1, 1, 12, 10, col[1]); P.rect(1, 1, 2, 10, col[0]); P.rect(11, 1, 2, 10, col[2]);
-    for (let i = 0; i < 4; i++) P.rect(2 + i, 11 + i, 10 - i * 2, 1, col[1]);
-    const acc = { teal: GLOD[2], crimson: LILA[2], frost: VIT[0], lantern: GUL[0], star: GUL[0], gold: ROD[1], blossom: ROSA[1], sun: GUL[0] }[id];
-    P.rect(5, 4, 4, 5, acc); P.px(5, 4, VIT[0]);
-  });
-}
-// festlyktor i en girlang under takbjälken (Frostlyktefesten)
-export function garlandSpr(w, f, kind = 'lantern') {
-  if (kind === 'blossom') return spr(`garb:${w}:${f}`, w, 14, (P) => {
-    // Vårfesten: en gren med körsbärsblom som gungar lite
-    for (let x = 0; x < w; x++) P.px(x, 2 + Math.round(Math.sin(x / 16 * Math.PI) * 2 + 2), TRA[3]);
-    for (let i = 0, x = 6; x < w - 4; x += 11, i++) {
-      const y = 3 + Math.round(Math.sin(x / 16 * Math.PI) * 2 + 2) + ((i + f) % 3 === 0 ? 1 : 0), c = (i + f) % 4 === 0 ? VIT[0] : ROSA[1];
-      P.ellips(x, y + 2, 2, 2, c); P.px(x - 1, y + 1, (i % 2) ? ROSA[0] : VIT[0]); P.px(x, y + 2, GUL[1]);
-      if (i % 3 === 1) { P.px(x + 4, y + 1, GRAS[1]); P.px(x + 5, y, GRAS[2]); }
-    }
-  });
-  return spr(`gar:${w}:${f}`, w, 14, (P) => {
-    for (let x = 0; x < w; x++) P.px(x, 2 + Math.round(Math.sin(x / 16 * Math.PI) * 2 + 2), STEN[3]);
-    const cols = [ROD[1], GUL[1], KRI[1], LILA[1]];
-    for (let i = 0, x = 8; x < w - 6; x += 16, i++) {
-      const y = 3 + Math.round(Math.sin(x / 16 * Math.PI) * 2 + 2), c = cols[(i + f) % 4];
-      P.rect(x - 2, y + 1, 5, 6, c); P.rect(x - 1, y + 2, 2, 3, (i + f) % 2 ? GUL[0] : VIT[0]); P.rect(x - 2, y + 7, 5, 1, STEN[3]); P.px(x, y, STEN[3]);
-    }
-  });
-}
+export { NATT, LYKT, MOSS };

@@ -1,50 +1,45 @@
-// Prestationerna (1.1, grundregel E5 + bonus 12): samma id som i Game Center (lanternfolk.ach.<id>), samma lista i
-// spelet (rutan Prestationer). En ny prestation ger guld (poängen × 3) en gång och syns som en ruta. Topplistorna
-// (lanternfolk.lb.<id>) får gillets rykte, antal klarade uppdrag och antal storartade lyckanden.
-import { ACHS, CURIOS, FEST, FROST } from './data.js';
-import { S, persist, regionOpen, streakNow, festNotesOf } from './state.js';
+// Prestationerna (grundregel E5): samma id som i Game Center (lanternfolk.ach.<id>), samma lista i spelet (Mer →
+// Prestationer). En ny prestation ger lyktolja (poängen × 10) en gång och syns som ett meddelande. Topplistorna
+// (lanternfolk.lb.<id>) får tända byar, längsta segersviten och antal segrar.
+import { ACHS, STARTERS } from './data.js';
+import { S, persist, treeSteps } from './state.js';
 
 const DONE = {
-  first_quest: () => S.stats.quests >= 1,
-  quests_25: () => S.stats.quests >= 25,
-  quests_100: () => S.stats.quests >= 100,
-  great_10: () => S.stats.great >= 10,
-  mistwood: () => regionOpen(1),
-  saltcoast: () => regionOpen(2),
-  ashpeaks: () => regionOpen(3),
-  frostfell: () => regionOpen(FROST),
-  frost_10: () => (S.stats.frost | 0) >= 10,
-  curios_all: () => CURIOS.every((x) => S.curios[x.id]),
-  week_quest: () => S.log.some((e) => e.chainDone) || !!S.seen.weekDone,
-  hero_lv10: () => S.heroes.some((h) => h.lvl >= 10),
-  full_guild: () => S.heroes.length >= 10,
-  streak_7: () => Math.max(S.streak.best | 0, streakNow()) >= 7,
-  festival: () => festNotesOf(FEST.id) >= FEST.notes,
-  daily_all: () => (S.stats.dailyAll | 0) >= 1,
+  first_win: () => S.stats.wins >= 1,
+  combo: () => S.stats.combos >= 1,
+  village3: () => S.lit >= 3,
+  stag: () => S.lit >= 5,
+  warden: () => S.lit >= 10,
+  recruit: () => Object.keys(S.heroes).some((id) => !STARTERS.includes(id)),
+  lv10: () => Object.values(S.heroes).some((h) => h.lvl >= 10),
+  tree: () => Object.keys(S.heroes).some((id) => treeSteps(id) >= 5),
+  wins25: () => S.stats.wins >= 25,
+  wins100: () => S.stats.wins >= 100,
+  streak10: () => S.stats.bestRow >= 10,
+  daily7: () => (S.stats.giftRow | 0) >= 7,
+  giant: () => S.stats.giants >= 1,
+  gear: () => S.party.length > 0 && S.party.every((id) => S.heroes[id]?.w && S.heroes[id]?.c),
 };
-export const achDone = (id) => !!DONE[id]?.();
+export const achDone = (id) => S.ach.includes(id) || !!DONE[id]?.();
 export const achCount = () => ACHS.filter((a) => achDone(a.id)).length;
-// nya prestationer sedan förra kollen → [{ id, gold }] (guldet är redan givet)
+// nya prestationer sedan förra kollen → [{ id, oil }] (oljan är redan given)
 export function checkAch() {
   const out = [];
-  if (S.log.some((e) => e.chainDone)) S.seen.weekDone = 1;
   for (const a of ACHS) {
-    if (S.ach.includes(a.id) || !achDone(a.id)) continue;
+    if (S.ach.includes(a.id) || !DONE[a.id]?.()) continue;
     S.ach.push(a.id);
-    const gold = a.p * 3;
-    S.gold += gold;
-    out.push({ id: a.id, gold });
+    const oil = a.p * 10;
+    S.oil += oil;
+    out.push({ id: a.id, oil });
   }
   if (out.length) persist();
   return out;
 }
-export const achUnseen = () => S.ach.filter((id) => !(S.seen.ach || []).includes(id)).length;
-export function seeAch() { S.seen.ach = S.ach.slice(); persist(); }
 
 // Game Center (js/gamecenter.js)
 export const gcAchievements = () => ACHS.filter((a) => achDone(a.id)).map((a) => 'lanternfolk.ach.' + a.id);
 export const gcScores = () => ({
-  'lanternfolk.lb.reputation': S.rep | 0,
-  'lanternfolk.lb.quests': S.stats.quests | 0,
-  'lanternfolk.lb.great': S.stats.great | 0,
+  'lanternfolk.lb.villages': S.lit | 0,
+  'lanternfolk.lb.bestrow': S.stats.bestRow | 0,
+  'lanternfolk.lb.wins': S.stats.wins | 0,
 });

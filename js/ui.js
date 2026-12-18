@@ -68,18 +68,20 @@ export function scrollTo(id, off) { const s = scrolls.get(id) || { off: 0, v: 0 
 // kind: 'go' (glödorange huvudknapp), 'gold', 'teal', 'wood', 'pap' (pergament), 'red', 'dark' (låst)
 // o: { kind, icon, disabled, dot, small }
 const KINDS = {
-  go: { top: PAL.glod0, mid: PAL.glod1, low: PAL.glod2, edge: PAL.glod3, ink: PAL.vit },
+  go: { top: PAL.lykt1, mid: PAL.lykt3, low: PAL.lykt4, edge: PAL.glod3, ink: PAL.natt5 },
+  night: { top: PAL.natt1, mid: PAL.natt2, low: PAL.natt3, edge: PAL.natt5, ink: PAL.lykt1 },
+  moss: { top: PAL.gras0, mid: PAL.mossa, low: PAL.gras3, edge: PAL.gras4, ink: PAL.natt5 },
   gold: { top: PAL.gul0, mid: PAL.gul1, low: PAL.gul2, edge: PAL.gul3, ink: PAL.ink },
   teal: { top: PAL.kri0, mid: PAL.kri1, low: PAL.kri2, edge: PAL.kri3, ink: PAL.ink },
   wood: { top: PAL.tra0, mid: PAL.tra1, low: PAL.tra2, edge: PAL.tra4, ink: PAL.ink },
   pap: { top: PAL.vit, mid: PAL.pap0, low: PAL.pap2, edge: PAL.tra4, ink: PAL.ink },
   red: { top: PAL.rod0, mid: PAL.rod1, low: PAL.rod2, edge: PAL.rod3, ink: PAL.vit },
-  dark: { top: PAL.plum2, mid: PAL.plum1, low: PAL.plum0, edge: PAL.kontur, ink: PAL.sten2 },
+  dark: { top: PAL.natt2, mid: PAL.natt3, low: PAL.natt4, edge: PAL.kontur, ink: PAL.natt0 },
 };
 const kindOf = (k) => KINDS[k] || KINDS.wood;
 export function button(c, x, y, w, h, label, fn, o = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  const K = o.disabled ? KINDS.dark : kindOf(o.kind || 'wood');
+  const K = o.disabled ? KINDS.dark : kindOf(o.kind || 'night');
   const down = hit(x, y - 2, w, h + 2, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
   const lip = h >= 16 ? 2 : 1, dy = down ? lip : 0;
   rect(c, x + 1, y + h, w - 2, 1, PAL.skugga);
@@ -97,7 +99,7 @@ export function dot(c, x, y) { rect(c, x, y, 6, 6, PAL.kontur); rect(c, x + 1, y
 export function iconButton(c, x, y, name, fn, o = {}) {
   x = Math.round(x); y = Math.round(y);
   const s = o.size || 22, down = hit(x - 3, y - 3, s + 6, s + 6, fn), dy = down ? 1 : 0;
-  const K = o.on ? KINDS.go : kindOf(o.kind || 'wood');
+  const K = o.on ? KINDS.go : kindOf(o.kind || 'night');
   rect(c, x + 2, y + dy, s - 4, s - 1, K.edge); rect(c, x, y + 2 + dy, s, s - 5, K.edge); rect(c, x + 1, y + 1 + dy, s - 2, s - 3, K.edge);
   rect(c, x + 2, y + 1 + dy, s - 4, s - 3, K.mid); rect(c, x + 1, y + 2 + dy, s - 2, s - 5, K.mid);
   if (!down) rect(c, x + 2, y + s - 3, s - 4, 1, K.low);
@@ -108,15 +110,15 @@ export function iconButton(c, x, y, name, fn, o = {}) {
 }
 // mörk slöja + ett pergament i träram med rött rubrikband. → { x, y, w, h } för innehållet
 export function modal(c, w, h, title, onClose, kind = 'pap') {
-  rect(c, 0, 0, V.W, V.H, 'rgba(30,18,20,0.72)');
+  rect(c, 0, 0, V.W, V.H, 'rgba(12,16,36,0.74)');
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
   w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 20);
   const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 6 + (V.H - V.top - V.bot - h) / 2);
   hit(x, y, w, h, null, { quiet: true });
-  // träram
-  rect(c, x - 3, y - 3, w + 6, h + 6, PAL.kontur); rect(c, x - 2, y - 2, w + 4, h + 4, PAL.tra2); rect(c, x - 2, y - 2, w + 4, 1, PAL.tra1); rect(c, x - 2, y + h + 1, w + 4, 1, PAL.tra4);
-  for (const [cx, cy] of [[x - 3, y - 3], [x + w - 1, y - 3], [x - 3, y + h - 1], [x + w - 1, y + h - 1]]) { rect(c, cx, cy, 4, 4, PAL.gul2); rect(c, cx, cy, 3, 1, PAL.gul0); }
+  // lyktans järnram: nattblått järn med mässingshörn och en liten glöd i varje hörn
+  rect(c, x - 4, y - 4, w + 8, h + 8, PAL.natt5); rect(c, x - 3, y - 3, w + 6, h + 6, PAL.natt3); rect(c, x - 3, y - 3, w + 6, 1, PAL.natt1); rect(c, x - 3, y + h + 2, w + 6, 1, PAL.natt4);
+  for (const [cx, cy] of [[x - 4, y - 4], [x + w - 1, y - 4], [x - 4, y + h - 1], [x + w - 1, y + h - 1]]) { rect(c, cx, cy, 5, 5, PAL.lykt4); rect(c, cx + 1, cy + 1, 3, 3, PAL.lykt3); rect(c, cx + 1, cy + 1, 2, 1, PAL.lykt1); }
   panel(c, x, y, w, h, kind);
   if (title) ribbon(c, V.W / 2, y - 8, title);
   // ✕ hålls inne på skärmen även på en 390-telefon (u2): knappen och dess tryckyta slutar innanför kanten

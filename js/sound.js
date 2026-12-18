@@ -1,5 +1,5 @@
-// Ljudet. Effekterna i audio/sfx är inspelade CC0-ljud ur ljudbiblioteket (tools/effekter.py, valen i BESLUT.md 17 dec).
-// Musiken i audio/music görs av vår lokala AI (gpu:45). Saknas en fil (404) spelas en enkel syntton i stället, så att
+// Ljudet. Effekterna i audio/sfx är inspelade CC0-ljud ur ljudbiblioteket och lokala AI-ljud (gpu-kön).
+// Musiken i audio/music görs av den lokala AI:n (ACE-Step). Saknas en fil (404) spelas en enkel syntton i stället, så att
 // varje tryck alltid hörs. Medan en fil fortfarande laddas spelas den när den kommit, inte syntljudet.
 const KEY = 'lanternfolk.ljud';
 const S = (() => { try { return { music: true, sfx: true, amb: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true, amb: true }; } })();
@@ -8,8 +8,16 @@ export const soundOn = () => S.sfx, musicOn = () => S.music, ambOn = () => S.amb
 
 let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null, miljoBus = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['tap', 'oppna', 'stang', 'fel', 'hit', 'zap', 'arrow', 'blip', 'note_tear', 'door', 'coins', 'chest', 'depart', 'return', 'levelup', 'equip', 'fail', 'success', 'unlock', 'buy', 'gift', 'board_new', 'quill', 'heal', 'bark_knight', 'bark_witch', 'bark_thief', 'bark_archer', 'bark_priest', 'bark_smith'];
-const MUSIC = ['hall', 'vale', 'mistwood', 'saltcoast', 'ashpeaks'];
+// CC0-ljuden finns från start. Lanternfolks egna AI-ljud (gpu-kön, ai-ljud/lf_kedja.sh) läggs bredvid med egna namn;
+// saknas ett sådant spelas närmaste CC0-ljud (ALIAS) och sist en syntton.
+const SFX = ['tap', 'oppna', 'stang', 'fel', 'hit', 'zap', 'arrow', 'door', 'coins', 'chest', 'depart', 'return', 'levelup', 'equip', 'fail', 'success', 'unlock', 'buy', 'gift', 'heal',
+  'slime', 'lantern_lit', 'sword', 'thorn', 'hop', 'howl', 'moth', 'golem', 'poof', 'victory', 'defeat', 'village_lit', 'oil', 'recruit', 'crit', 'shield', 'hoot', 'frost', 'roar', 'lantern_beam', 'heal_glow'];
+const MUSIC = ['map', 'camp', 'battle', 'boss', 'village', 'frost'];
+const ALIAS = {
+  slime: 'equip', lantern_lit: 'unlock', sword: 'hit', thorn: 'hit', hop: 'tap', howl: 'door', moth: 'zap', golem: 'door', poof: 'success',
+  victory: 'success', defeat: 'fail', village_lit: 'unlock', oil: 'coins', recruit: 'levelup', crit: 'hit', shield: 'equip', hoot: 'heal',
+  frost: 'zap', roar: 'door', lantern_beam: 'zap', heal_glow: 'heal',
+};
 
 function ctxOk() {
   if (!ac) {
@@ -81,9 +89,10 @@ export function play(name, vol = 1, rate = 1) {
   if (VARIERA[name]) rate *= 1 + (Math.random() * 2 - 1) * VARIERA[name];
   const path = `audio/sfx/${name}.m4a`, b = bufs.get(path);
   if (b) { spela(b, vol, rate); return; }
-  if (missing.has(path)) { synth(name, vol); return; }
-  // filen laddas fortfarande (första trycket): spela den när den kommit, om det går fort, annars syntljudet vid 404
-  loadBuf(path).then((b2) => { if (b2) { if (performance.now() - now < 350) spela(b2, vol, rate); } else synth(name, vol); });
+  const alt = () => { const a = ALIAS[name]; if (!a) { synth(name, vol); return; } const ap = `audio/sfx/${a}.m4a`, ab = bufs.get(ap); if (ab) spela(ab, vol, rate); else if (missing.has(ap)) synth(a, vol); else loadBuf(ap).then((b3) => (b3 ? spela(b3, vol, rate) : synth(a, vol))); };
+  if (missing.has(path)) { alt(); return; }
+  // filen laddas fortfarande (första trycket): spela den när den kommit, om det går fort, annars reserven vid 404
+  loadBuf(path).then((b2) => { if (b2) { if (performance.now() - now < 350) spela(b2, vol, rate); } else alt(); });
 }
 // figurens röst när texten skrivs fram: en kort stavelse ur en röst (audio/sfx/blip.m4a) i figurens tonläge, med
 // slumpad tonhöjd så att det blir ett mjukt mummel. Syntljud bara om filen saknas.
@@ -122,8 +131,8 @@ async function setLoop(kind, name, path, alt) {
   const on = kind === 'music' ? S.music : S.sfx;
   g.gain.setTargetAtTime(on ? L.vol : 0, ac.currentTime + (kind === 'glide' ? 0.02 : 0.6), kind === 'glide' ? 0.08 : 0.5);
 }
-// en låt som inte finns än (t.ex. frostfell före AI-ljudet) spelar en närliggande
-const MUSIC_ALT = { frostfell: 'ashpeaks' };
+// en låt som inte finns än spelar en närliggande
+const MUSIC_ALT = { frost: 'map', boss: 'battle', village: 'camp' };
 export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`, MUSIC_ALT[name] && `audio/music/${MUSIC_ALT[name]}.m4a`);
 export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
 // stenens glid: en slinga som går medan stenen rör sig
@@ -139,8 +148,8 @@ export function setSfx(on) { S.sfx = !!on; persist(); miljoOnOff(); if (ac) { am
 // syntljud, som är 10–20 dB svagare). Uppmätt med tools/miljo-niva.mjs: miljön ska ligga 10–14 dB under effekterna.
 // Saknas en fil (t.ex. Sonniss-slingorna i webbläsaren, de finns bara i App Store-bygget) blir det tyst, utan syntljud.
 // Miljöljudet har en egen av-knapp (Mer → Miljöljud) och tystnar också när Ljud är av.
-export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.17, brand: 0.17 };            // 17 dec, med effektfilerna
-export const MILJO_SYNT = { brasa: 0.08, tavern: 0.04, landsbygd: 0.034, brand: 0.028 };   // 17 dec: salen −12, striden −10 dB
+export const MILJO = { brasa: 0.3, tavern: 0.15, landsbygd: 0.17, brand: 0.17, lager: 0.26 };            // 17 dec, med effektfilerna
+export const MILJO_SYNT = { brasa: 0.08, tavern: 0.04, landsbygd: 0.034, brand: 0.028, lager: 0.07 };   // 17 dec: salen −12, striden −10 dB
 const aiFx = () => bufs.has('audio/sfx/tap.m4a');
 export const miljoNiva = (n, ai = aiFx()) => (ai ? MILJO : MILJO_SYNT)[n] || 0;
 // Kandidater i tur och ordning. Sonniss-filer (s: 1) får inte ligga på webben/i självuppdateringen: de läses först ur
@@ -148,7 +157,7 @@ export const miljoNiva = (n, ai = aiFx()) => (ai ? MILJO : MILJO_SYNT)[n] || 0;
 // 1.1 bygge 4:s inbyggda paket) och annars spelas CC0-reserven, så att en självuppdatering ger CC0-ljud och inte tystnad.
 const MILJO_FIL = {
   brasa: [{ f: 'brasa_oppen_spis' }], tavern: [{ f: 'tavern_medeltid' }],
-  landsbygd: [{ f: 'landsbygd_gok', s: 1 }, { f: 'bondgard_djur' }], brand: [{ f: 'brand_stor', s: 1 }, { f: 'lagereld' }],
+  landsbygd: [{ f: 'bondgard_djur' }], brand: [{ f: 'lagereld' }], lager: [{ f: 'lagereld' }],
 };
 let miljoSokvag;   // undefined = inte frågat än, null = tillägget finns inte
 async function appFil(f) {

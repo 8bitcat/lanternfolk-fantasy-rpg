@@ -1,4 +1,4 @@
-// Ritytan och grundgrafiken för Lanternfolk. Canvas i heltalsskala, logisk bredd 216–264, stående.
+// Ritytan och grundgrafiken för Lanternfolk: Fantasy RPG. Canvas i heltalsskala, logisk bredd 216–264, stående.
 // Drömgården-stilen (grafikstilar/dromgarden): 1 bildpunkt = 1 spelpixel överallt, varma ramper, sel-out-kontur,
 // pergament i träram och knappar som plattor med en läpp. Allt ritas i koden – inga bildfiler.
 import { text, textW } from './font.js';
@@ -19,6 +19,9 @@ export const PAL = {
   bla0: '#b8d8ff', bla1: '#5a90dc', bla2: '#3d6cb8', bla3: '#284a88',
   vit: '#fff8ec', vit1: '#f0e4cc', vit2: '#d8c8ac',
   skugga: 'rgba(30,26,20,0.26)',
+  // Lanternfolk: nattens blå ramp (konceptets #141a33, #3e5a7a) och lyktans gula (#f7e7b4, #f5a623), mossgrönt #7ac74f
+  natt0: '#7c98b8', natt1: '#56749a', natt2: '#3e5a7a', natt3: '#28385c', natt4: '#1c2646', natt5: '#141a33',
+  lykt0: '#fff6d8', lykt1: '#f7e7b4', lykt2: '#f5c860', lykt3: '#f5a623', lykt4: '#c87818', mossa: '#7ac74f',
 };
 
 export const cv = document.getElementById('game');
@@ -74,9 +77,10 @@ const PANEL = {
   pap: { a: PAL.pap0, b: PAL.pap1, edge: PAL.tra4, hi: PAL.vit, lo: PAL.pap2, orn: PAL.pap3 },
   note: { a: PAL.pap1, b: PAL.pap0, edge: PAL.tra4, hi: PAL.pap0, lo: PAL.pap2, orn: 0 },
   wood: { a: PAL.tra2, b: PAL.tra3, edge: PAL.kontur, hi: PAL.tra1, lo: PAL.tra3, orn: PAL.tra0 },
-  dark: { a: PAL.plum1, b: PAL.plum0, edge: PAL.kontur, hi: PAL.plum2, lo: PAL.plum0, orn: PAL.plum2 },
+  dark: { a: PAL.natt3, b: PAL.natt4, edge: PAL.kontur, hi: PAL.natt2, lo: PAL.natt4, orn: PAL.natt2 },
+  night: { a: PAL.natt3, b: PAL.natt4, edge: PAL.natt5, hi: PAL.natt1, lo: PAL.natt4, orn: PAL.lykt3 },
   teal: { a: PAL.kri1, b: PAL.kri2, edge: PAL.kri3, hi: PAL.kri0, lo: PAL.kri2, orn: PAL.kri0 },
-  gold: { a: PAL.gul1, b: PAL.gul2, edge: PAL.gul3, hi: PAL.gul0, lo: PAL.gul2, orn: PAL.gul0 },
+  gold: { a: PAL.lykt1, b: PAL.lykt2, edge: PAL.lykt4, hi: PAL.lykt0, lo: PAL.lykt2, orn: PAL.lykt3 },
 };
 export function panel(c, x, y, w, h, kind = 'pap') {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
@@ -96,24 +100,23 @@ export function panel(c, x, y, w, h, kind = 'pap') {
 // träband (rubrik, flikrad): ett plankband med spikar
 export function band(c, x, y, w, h) {
   x = Math.round(x); y = Math.round(y);
-  rect(c, x, y, w, h, PAL.kontur);
-  rect(c, x, y + 1, w, h - 2, PAL.tra2);
-  rect(c, x, y + 1, w, 1, PAL.tra1); rect(c, x, y + h - 3, w, 2, PAL.tra3);
-  for (let i = 18; i < w - 4; i += 36) { rect(c, x + i, y + 2, 1, h - 5, PAL.tra3); }
-  for (let i = 6; i < w; i += 36) { px(c, x + i, y + 3, PAL.sten1); px(c, x + i, y + h - 5, PAL.sten1); }
+  rect(c, x, y, w, h, PAL.natt5);
+  rect(c, x, y + 1, w, h - 2, PAL.natt3);
+  rect(c, x, y + 1, w, 1, PAL.natt2); rect(c, x, y + h - 3, w, 2, PAL.natt4);
+  for (let i = 10; i < w; i += 40) { rect(c, x + i, y + 3, 2, 2, PAL.lykt4); px(c, x + i, y + 3, PAL.lykt2); rect(c, x + i, y + h - 6, 2, 2, PAL.lykt4); px(c, x + i, y + h - 6, PAL.lykt2); }
 }
 // rubrikband som ett rött bokmärke med text (modaler)
 export function ribbon(c, cx, y, label) {
   const tw = textW(label) + 16, x = Math.round(cx - tw / 2);
-  rect(c, x - 3, y + 3, 4, 9, PAL.rod3); rect(c, x + tw - 1, y + 3, 4, 9, PAL.rod3);
+  rect(c, x - 3, y + 3, 4, 9, PAL.lykt4); rect(c, x + tw - 1, y + 3, 4, 9, PAL.lykt4);
   px(c, x - 3, y + 3, PAL.kontur); px(c, x + tw + 2, y + 3, PAL.kontur);
-  rect(c, x, y, tw, 13, PAL.kontur); rect(c, x + 1, y + 1, tw - 2, 11, PAL.rod1);
-  rect(c, x + 1, y + 1, tw - 2, 1, PAL.rod0); rect(c, x + 1, y + 10, tw - 2, 2, PAL.rod2);
-  text(c, label, cx, y + 2, { align: 'c', color: PAL.vit });
+  rect(c, x, y, tw, 13, PAL.kontur); rect(c, x + 1, y + 1, tw - 2, 11, PAL.lykt3);
+  rect(c, x + 1, y + 1, tw - 2, 1, PAL.lykt1); rect(c, x + 1, y + 10, tw - 2, 2, PAL.lykt4);
+  text(c, label, cx, y + 2, { align: 'c', color: PAL.natt5 });
 }
 // framstegsmätare: ram, fyllnad i en ramp, ljus överkant
 export function meter(c, x, y, w, h, f, col = 'gul') {
-  const R = { gul: [PAL.gul0, PAL.gul1, PAL.gul2], gras: [PAL.gras0, PAL.gras1, PAL.gras3], rod: [PAL.rod0, PAL.rod1, PAL.rod2], kri: [PAL.kri0, PAL.kri1, PAL.kri2], vat: [PAL.vat0, PAL.vat1, PAL.vat3] }[col] || [PAL.gul0, PAL.gul1, PAL.gul2];
+  const R = { lykt: [PAL.lykt1, PAL.lykt3, PAL.lykt4], natt: [PAL.natt0, PAL.natt1, PAL.natt2], gul: [PAL.gul0, PAL.gul1, PAL.gul2], gras: [PAL.gras0, PAL.gras1, PAL.gras3], rod: [PAL.rod0, PAL.rod1, PAL.rod2], kri: [PAL.kri0, PAL.kri1, PAL.kri2], vat: [PAL.vat0, PAL.vat1, PAL.vat3] }[col] || [PAL.gul0, PAL.gul1, PAL.gul2];
   x = Math.round(x); y = Math.round(y);
   rect(c, x, y, w, h, PAL.kontur); rect(c, x + 1, y + 1, w - 2, h - 2, PAL.tra4);
   const fw = Math.round((w - 2) * Math.max(0, Math.min(1, f)));

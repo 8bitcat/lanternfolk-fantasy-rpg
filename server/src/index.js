@@ -20,7 +20,7 @@
 // när appen senast hördes av. Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
-const APP_ID = '0000000000'; // App Store-id (Apple ID för Lanternfolk i ASC)
+const APP_ID = '6849148148'; // App Store-id (Apple ID för Lanternfolk i ASC)
 const APPSTORE = `https://apps.apple.com/app/id${APP_ID}`;
 const TILLATNA = new Set(['capacitor://localhost', 'https://lanternfolk.8bitcat.io']);
 const LOKALT = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/; // utveckling i webbläsaren
