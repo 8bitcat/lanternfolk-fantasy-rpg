@@ -342,20 +342,23 @@ export function drawModal(c) { (M[G.modal] || (() => G.close()))(c); }
 
 // ======================================================================= GUIDEN (grundregel 1c)
 // Pekar ett steg på en knapp går guiden vidare först när spelaren trycker på just den. Resten är nedtonat.
-// Steg 0–6 före och i första striden, steg 7 förklarar, steg 8–11 efter första tända byn (lägret och uppgraderingen).
+// Guiden har sex moment (grundregel 1c: 3–6 steg), som prickarna i rutan visar: 1 Gå!, 2 Mossas slem på vargen,
+// 3 Sir Taggs taggrulle och kombinationen, 4 lägrets lykta, 5 uppgradera, 6 tillbaka till kartan. Ett moment kan ha
+// flera tryck i rad (följeslagare → förmåga → mål); indexen nedan är de som main.js och battle.js anropar tipStep med.
+const MOMENT = 6;
 const STEPS = [
-  { scr: 'map', rect: 'go', t: ['Tap Go! to lead the caravan toward Moss Glade.', 'Tryck på Gå! för att leda karavanen mot Mossgläntan.'] },
-  { scr: 'battle', rect: 'hero_groda', t: ['A Shadow Wolf! Tap Mossa, the frog witch.', 'En skuggvarg! Tryck på Mossa, grodhäxan.'] },
-  { scr: 'battle', rect: 'ab_slime', t: ['Tap Slime.', 'Tryck på Slem.'] },
-  { scr: 'battle', rect: 'foe_0', t: ['Now tap the wolf to make it slimy.', 'Tryck nu på vargen så blir den slemmig.'] },
-  { scr: 'battle', rect: 'hero_igel', t: ['Next: Sir Bristle. Tap him.', 'Nu Sir Tagg. Tryck på honom.'], wait: () => window.__sh?.B?.phase === 'pick' },
-  { scr: 'battle', rect: 'ab_roll', t: ['Tap Spike Roll: double damage on slimy enemies!', 'Tryck på Taggrulle: dubbel skada mot slemmiga fiender!'] },
-  { scr: 'battle', rect: 'foe_0', t: ['Tap the wolf!', 'Tryck på vargen!'] },
-  { scr: 'battle', explain: true, t: ['Slime + spikes = double damage! Win every battle on the road and the village lantern is lit.', 'Slem + taggar = dubbel skada! Vinn alla möten på vägen så tänds byns lykta.'] },
-  { scr: 'map', rect: 'tab_camp', need: () => S.lit >= 1, t: ['Moss Glade shines! Now tap Camp.', 'Mossgläntan lyser! Tryck nu på Lägret.'] },
-  { scr: 'camp', rect: 'lantern', t: ['The camp lantern gathers oil, even while you are away. Tap it.', 'Lägrets lykta samlar olja, även när du är borta. Tryck på den.'] },
-  { scr: 'camp', rect: 'up_igel', t: ['Spend oil to raise Sir Bristle a level. Tap here.', 'Använd oljan till att höja Sir Tagg en nivå. Tryck här.'] },
-  { scr: 'camp', rect: 'tab_map', t: ['Well done! Tap Map and walk on toward the next village.', 'Bra jobbat! Tryck på Karta och gå vidare mot nästa by.'] },
+  { del: 1, scr: 'map', rect: 'go', t: ['Tap Go! to lead the caravan toward Moss Glade.', 'Tryck på Gå! för att leda karavanen mot Mossgläntan.'] },
+  { del: 2, scr: 'battle', rect: 'hero_groda', t: ['A Shadow Wolf! Tap Mossa, the frog witch.', 'En skuggvarg! Tryck på Mossa, grodhäxan.'] },
+  { del: 2, scr: 'battle', rect: 'ab_slime', t: ['Tap Slime.', 'Tryck på Slem.'] },
+  { del: 2, scr: 'battle', rect: 'foe_0', t: ['Now tap the wolf to make it slimy.', 'Tryck nu på vargen så blir den slemmig.'] },
+  { del: 3, scr: 'battle', rect: 'hero_igel', t: ['Next: Sir Bristle. Tap him.', 'Nu Sir Tagg. Tryck på honom.'], wait: () => window.__sh?.B?.phase === 'pick' },
+  { del: 3, scr: 'battle', rect: 'ab_roll', t: ['Tap Spike Roll: double damage on slimy enemies!', 'Tryck på Taggrulle: dubbel skada mot slemmiga fiender!'] },
+  { del: 3, scr: 'battle', rect: 'foe_0', t: ['Tap the wolf!', 'Tryck på vargen!'] },
+  { del: 3, scr: 'battle', explain: true, t: ['Slime + spikes = double damage! Win every battle on the road and the village lantern is lit.', 'Slem + taggar = dubbel skada! Vinn alla möten på vägen så tänds byns lykta.'] },
+  { del: 4, scr: 'map', rect: 'tab_camp', need: () => S.lit >= 1, t: ['Moss Glade shines! Now tap Camp.', 'Mossgläntan lyser! Tryck nu på Lägret.'] },
+  { del: 4, scr: 'camp', rect: 'lantern', t: ['The camp lantern gathers oil, even while you are away. Tap it.', 'Lägrets lykta samlar olja, även när du är borta. Tryck på den.'] },
+  { del: 5, scr: 'camp', rect: 'up_igel', t: ['Spend oil to raise Sir Bristle a level. Tap here.', 'Använd oljan till att höja Sir Tagg en nivå. Tryck här.'] },
+  { del: 6, scr: 'camp', rect: 'tab_map', t: ['Well done! Tap Map and walk on toward the next village.', 'Bra jobbat! Tryck på Karta och gå vidare mot nästa by.'] },
 ];
 export const GUIDE_DONE = STEPS.length;
 export const guideOn = () => S.guide < GUIDE_DONE;
@@ -381,6 +384,8 @@ export function drawTips(c) {
   const bx = V.cx + 12;
   panel(c, bx, by, bw, bh, 'gold');
   lines.forEach((l, i) => text(c, l, bx + bw / 2, by + 6 + i * LINE, { align: 'c', color: PAL.natt5 }));
+  // sex prickar: vilket moment av sex spelaren är på
+  for (let k = 1; k <= MOMENT; k++) { const px0 = bx + bw / 2 - MOMENT * 4 + (k - 1) * 8; rect(c, px0, by - 3, 6, 6, PAL.kontur); rect(c, px0 + 1, by - 2, 4, 4, k <= st.del ? PAL.lykt1 : PAL.natt2); }
   if (r) { const ax = Math.round(r.x + r.w / 2), bob = Math.round(Math.sin(G.t * 6) * 2); if (below) { for (let i = 0; i < 4; i++) rect(c, ax - i, r.y + r.h + 6 + i + bob, i * 2 + 1, 1, PAL.lykt1); } else { for (let i = 0; i < 4; i++) rect(c, ax - i, r.y - 6 - i + bob, i * 2 + 1, 1, PAL.lykt1); } }
   const skip = { x: bx + bw - 70, y: by + bh - 19, w: 64, h: 15 };
   const rects = [skip];
