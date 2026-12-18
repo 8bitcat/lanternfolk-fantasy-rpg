@@ -1,59 +1,116 @@
-// Det gemensamma navet: vilken skärm som visas, vilken ruta som ligger överst och små meddelanden. Modulerna pratar med varandra genom G i stället för att importera varandra i cirkel.
-import { V, PAL, rect, panel } from './gfx.js';
+// Navet i Lanternfolk. Skärmar, rutor och små meddelanden går via G, så att modulerna slipper importera varandra
+// i cirkel. Rutor köas: en belöning som dyker upp medan en annan ruta är öppen väntar på sin tur.
+import { V, PAL, rect, slab, panel } from './gfx.js';
 import { text, wrap, textW, LINE } from './font.js';
 import { L } from './i18n.js';
 import { play } from './sound.js';
 
+// lägger nästa ruta ur kön överst; → true om det fanns någon (proven kan byta ut G.queue, så läs den varje gång)
+function nastaIKon() {
+  const nasta = G.queue.shift();
+  if (!nasta) return false;
+  [G.modal, G.mdata] = nasta;
+  return true;
+}
+function lagg(modal, data) { G.modal = modal; G.mdata = data; }
+
 export const G = {
-  t: 0, screen: 'guild', data: null, modal: null, mdata: null, queue: [],
-  // byter skärm: den öppna rutan stängs, och nästa ruta i kön (pris, notisfråga …) visas i stället för att försvinna
-  go(screen, data = null) { G.screen = screen; G.data = data; G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; } G.onScreen?.(screen); },
-  // rutor som ska visas efter varandra (belöning, erbjudande …): nästa visas när den förra stängs
-  show(modal, data = null) { if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; play('oppna'); } },
-  // en ruta ovanpå den öppna (Välj utrustning, Språk, Tredje bordet): den öppna visas igen när den nya stängs
-  over(modal, data = null) { if (G.modal) G.queue.unshift([G.modal, G.mdata]); G.modal = modal; G.mdata = data; play('oppna'); },
-  close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); } else play('stang', 0.6); },
-  st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
+  t: 0,
+  screen: 'guild',
+  data: null,
+  modal: null,
+  mdata: null,
+  queue: [],
+  // ny skärm: den öppna rutan stängs och nästa i kön (pris, notisfråga …) får visas i stället för att tappas
+  go(screen, data = null) {
+    G.screen = screen;
+    G.data = data;
+    lagg(null, null);
+    nastaIKon();
+    if (G.onScreen) G.onScreen(screen);
+  },
+  // visa en ruta; är en annan redan öppen ställer den sig sist i kön
+  show(modal, data = null) {
+    if (G.modal) { G.queue.push([modal, data]); return; }
+    lagg(modal, data);
+    play('oppna');
+  },
+  // en ruta ovanpå den öppna (utrustning, språk …): den öppna kommer tillbaka när den nya stängs
+  over(modal, data = null) {
+    if (G.modal) G.queue.unshift([G.modal, G.mdata]);
+    lagg(modal, data);
+    play('oppna');
+  },
+  close() {
+    lagg(null, null);
+    if (nastaIKon()) play('oppna');
+    else play('stang', 0.6);
+  },
+  // statistikhändelse till stats8 (finns den inte händer ingenting)
+  st8(h) {
+    try { window.stats8?.h(h); } catch { /* utan statistik */ }
+  },
 };
 
-// ---------- små meddelanden överst (a7: i kö, en åt gången, under överraden) ----------
-// kind: 'info' | 'bad' (svar på ett tryck, visas direkt) | 'news' (dagens uppgift, prestation: väntar tills ingen ruta är öppen)
-let toast = null;
-const toastQ = [];
+// ---- Meddelanden överst ----
+// 'info' och 'bad' svarar på ett tryck och visas direkt. 'news' (dagens uppgift, prestation …) väntar i kö
+// tills ingen ruta eller guidetips är öppet, och visas en åt gången under överraden.
+let aktuellt = null;
+const vantande = [];
 export function say1(msg, kind = 'info') {
-  if (toast && toast.msg === msg) { toast.t = G.t; return; }
-  if (toastQ.some((t) => t.msg === msg)) return;
-  if (kind === 'bad' || kind === 'info') { toast = { msg, kind, t: G.t }; return; }
-  toastQ.push({ msg, kind });
-}
-export function drawToast(c) {
-  if (toast && G.t - toast.t > (toastQ.length > 2 ? 1.8 : 2.6)) toast = null;
-  // en nyhet som visas när en ruta öppnas väntar tills rutan är stängd (läggs först i kön igen)
-  if (toast && toast.kind === 'news' && (G.modal || G.tipShown)) { toastQ.unshift({ msg: toast.msg, kind: 'news' }); toast = null; }
-  if (!toast && toastQ.length && !G.modal && !G.tipShown) toast = { ...toastQ.shift(), t: G.t };
-  if (!toast) return;
-  const age = G.t - toast.t;
-  const lines = wrap(toast.msg, V.cw - 40), w = Math.max(...lines.map((l) => textW(l))) + 16, h = lines.length * LINE + 9;
-  const y0 = G.toastY ?? V.top + 32;
-  const y = y0 + Math.round(Math.max(0, 1 - age * 8) * -12), x = Math.round(V.W / 2 - w / 2);
-  panel(c, x, y, w, h, toast.kind === 'bad' ? 'dark' : 'pap');
-  lines.forEach((l, i) => text(c, l, V.W / 2, y + 5 + i * LINE, { align: 'c', color: toast.kind === 'bad' ? PAL.rod0 : PAL.ink }));
+  if (aktuellt && aktuellt.msg === msg) { aktuellt.t = G.t; return; }   // samma sak igen: visa den lite längre
+  if (vantande.find((m) => m.msg === msg)) return;
+  if (kind === 'info' || kind === 'bad') aktuellt = { msg, kind, t: G.t };
+  else vantande.push({ msg, kind });
 }
 
-// ---------- pratbubbla från en hjälte: say(text, x, y) där (x,y) är munnen ----------
-let bubble = null;
-export function say(msg, x, y, secs = 2.4) { bubble = { msg: L(msg), x, y, t: G.t, secs }; }
-export function drawBubble(c) {
-  if (!bubble || G.tipShown) return;
-  const age = G.t - bubble.t;
-  if (age > bubble.secs) { bubble = null; return; }
-  const lines = wrap(bubble.msg, 120), w = Math.max(...lines.map((l) => textW(l))) + 10, h = lines.length * LINE + 6;
-  let x = Math.round(bubble.x - w / 2), y = Math.round(bubble.y - h - 6);
-  x = Math.max(V.cx + 2, Math.min(V.cx + V.cw - w - 2, x)); y = Math.max(V.top + 2, y);
-  rect(c, x + 1, y, w - 2, h, PAL.kontur); rect(c, x, y + 1, w, h - 2, PAL.kontur);
-  rect(c, x + 1, y + 1, w - 2, h - 2, PAL.vit);
-  const tx = Math.max(x + 4, Math.min(x + w - 6, Math.round(bubble.x)));
-  rect(c, tx, y + h - 1, 3, 2, PAL.vit); rect(c, tx + 1, y + h + 1, 1, 2, PAL.kontur); rect(c, tx - 1, y + h - 1, 1, 2, PAL.kontur); rect(c, tx + 3, y + h - 1, 1, 2, PAL.kontur);
-  lines.forEach((l, i) => text(c, l, x + 5, y + 4 + i * LINE, { color: PAL.ink }));
+export function drawToast(c) {
+  const skymd = !!(G.modal || G.tipShown);
+  if (aktuellt) {
+    const livstid = vantande.length > 2 ? 1.8 : 2.6;          // snabbare när kön växer
+    if (G.t - aktuellt.t > livstid) aktuellt = null;
+    else if (aktuellt.kind === 'news' && skymd) { vantande.unshift({ msg: aktuellt.msg, kind: 'news' }); aktuellt = null; }
+  }
+  if (!aktuellt && vantande.length && !skymd) aktuellt = Object.assign(vantande.shift(), { t: G.t });
+  if (!aktuellt) return;
+
+  const dalig = aktuellt.kind === 'bad';
+  const rader = wrap(aktuellt.msg, V.cw - 40);
+  const w = 16 + Math.max(...rader.map((r) => textW(r)));
+  const h = 9 + rader.length * LINE;
+  // glider ner de första 0,125 sekunderna
+  const glid = Math.round(-12 * Math.max(0, 1 - (G.t - aktuellt.t) * 8));
+  const y = (G.toastY ?? V.top + 32) + glid;
+  const x = Math.round(V.W / 2 - w / 2);
+  panel(c, x, y, w, h, dalig ? 'dark' : 'night');
+  const farg = dalig ? PAL.rod0 : PAL.lykt1;
+  rader.forEach((r, i) => text(c, r, V.W / 2, y + 5 + i * LINE, { align: 'c', color: farg }));
 }
-export const bubbleUp = () => !!bubble;
+
+// ---- Pratbubbla från en hjälte: say(text, x, y), där (x, y) är munnen ----
+let bubbla = null;
+export function say(msg, x, y, secs = 2.4) {
+  bubbla = { msg: L(msg), x, y, t: G.t, secs };
+}
+export const bubbleUp = () => bubbla !== null;
+
+export function drawBubble(c) {
+  if (!bubbla || G.tipShown) return;
+  if (G.t - bubbla.t > bubbla.secs) { bubbla = null; return; }
+  const rader = wrap(bubbla.msg, 120);
+  const w = 10 + Math.max(...rader.map((r) => textW(r)));
+  const h = 6 + rader.length * LINE;
+  // bubblan hålls inom innehållskolumnen och under notchen
+  const minX = V.cx + 2, maxX = V.cx + V.cw - w - 2;
+  const x = Math.max(minX, Math.min(maxX, Math.round(bubbla.x - w / 2)));
+  const y = Math.max(V.top + 2, Math.round(bubbla.y - h - 6));
+  slab(c, x, y, w, h, PAL.kontur);
+  rect(c, x + 1, y + 1, w - 2, h - 2, PAL.lykt0);           // lyktljust papper
+  // spetsen pekar mot munnen
+  const sx = Math.min(x + w - 6, Math.max(x + 4, Math.round(bubbla.x)));
+  rect(c, sx, y + h - 1, 3, 2, PAL.lykt0);
+  rect(c, sx - 1, y + h - 1, 1, 2, PAL.kontur);
+  rect(c, sx + 3, y + h - 1, 1, 2, PAL.kontur);
+  rect(c, sx + 1, y + h + 1, 1, 2, PAL.kontur);
+  rader.forEach((r, i) => text(c, r, x + 5, y + 4 + i * LINE, { color: PAL.ink }));
+}
