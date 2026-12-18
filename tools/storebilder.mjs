@@ -1,9 +1,8 @@
 // Skärmbilder till App Store ur riktigt spel (aldrig startbilden, APPLE-FEL B 2.3.3), stående, utan rubriker.
 //   node tools/storebilder.mjs [en|sv|de,fr,…] [iphone69|iphone65|ipad]   (utan språk: alla 15)
 //   → app/store/skarmbilder/<språk>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
-//   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
-// Bilderna (1.2): 1 striden, 2 gillesalen med två grupper ute, 3 lappen med en vald grupp och chansen, 4 kistan och
-// berättelsen, 5 kartan med grupper på väg, 6 hjältarna med utrustning.
+// Bilderna (1.0): 1 striden med en kombination, 2 nattkartan med tända byar, 3 lägret med lyktan, 4 en by tänds,
+// 5 Skuggälgen (boss), 6 en följeslagare med färdighetsträdet.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,12 +10,11 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 9100 + Math.floor(Math.random() * 300);
-const IAP = process.argv[2] === 'iap';
 const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
-const SPRAK = IAP ? ['en'] : process.argv[2] ? process.argv[2].split(',') : ALLA;
-const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 }, iap: { vp: [414, 736], dpr: 3 } };
-const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'iphone65', 'ipad'];
-const DAG = '2026-12-14';
+const SPRAK = process.argv[2] ? process.argv[2].split(',') : ALLA;
+const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 } };
+const ENHETER = process.argv[3] ? [process.argv[3]] : ['iphone69', 'iphone65', 'ipad'];
+const DAG = '2026-12-18';
 const fel = [];
 const srv = await startServer(PORT);
 const br = await chromium.launch();
@@ -27,63 +25,65 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
   await pg.route('**/lanternfolk.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
-  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=${DAG}${enh.startsWith('iphone') || IAP ? '&notch' : ''}`);
+  // en spelare en bit in: fyra byar tända, sex följeslagare med utrustning, gåvan tagen, guiden klar
+  await pg.addInitScript((DAG) => {
+    const h = (lvl, w, c) => ({ lvl, w, c, got: 1 });
+    localStorage.setItem('lanternfolk.save', JSON.stringify({
+      v: 1, oil: 1840, potions: 3, lit: 4, guide: 99, news: '1.0', sessions: 6, days: [DAG],
+      heroes: { igel: h(9, 'w2', 'c1'), groda: h(9, 'w1', 'c2'), skramma: h(8, 'w2', 'c1'), ekorre: h(7, 'w1', ''), rav: h(6, '', 'c1') },
+      party: ['igel', 'groda', 'skramma'], inv: ['w1', 'c0'], gift: { i: 3, last: DAG }, camp: { t: Date.now() - 3.2 * 3600e3 },
+      seen: { auto: false, speed: 1, campFull: 1 }, offers: { startkaravan: 1, lyktsmed: 1, frostpaket: 1 },
+      ach: ['first_win', 'combo', 'village3', 'stag', 'warden', 'recruit', 'lv10', 'tree', 'wins25', 'wins100', 'streak10', 'daily7', 'giant', 'gear'], stats: { wins: 31, losses: 2, row: 9, bestRow: 12, combos: 14, giants: 0, giftRow: 3 },
+    }));
+  }, DAG);
+  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=${DAG}${enh.startsWith('iphone') ? '&notch' : ''}`);
   await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 20000 });
   const ev = (f, a) => pg.evaluate(f, a);
-  // en spelare en bit in: sex hjältar med utrustning, Dimskogen och Saltkusten öppna, sex dagar i rad, gåvan tagen
-  await ev((DAG) => {
-    const { S, ST, G } = window.__sh;
-    S.heroes = []; S.nextId = 1; S.parties = []; S.log = [];
-    const mk = (cls, lvl, name, skin, hair, gear) => { const h = ST.addHero(cls, lvl, name, { skin, hair }); h.seenLvl = lvl; h.xp = Math.floor(ST.xpNeed(lvl) * 0.6); Object.assign(h.gear, gear); h.done = lvl * 3; return h; };
-    mk('knight', 6, 'Sir Bramwell', 0, 1, { w: 'w1a', a: 'a1b', t: 't0b' });
-    mk('witch', 5, 'Mopsy', 1, 5, { w: 'w1b', a: 'a0a', t: 't1a' });
-    mk('thief', 5, 'Nettle', 2, 2, { w: 'w0c', a: 'a1a', t: 't0c' });
-    mk('archer', 4, 'Wren', 3, 0, { w: 'w1c', a: 'a0c', t: '' });
-    mk('priest', 3, 'Orla', 4, 4, { w: '', a: 'a2a', t: 't2a' });
-    mk('knight', 2, 'Tobin', 2, 3, { w: 'w0b', a: '', t: '' });
-    Object.assign(S, { gold: 1240, rep: 74, potions: 3, horses: 0, inv: ['t1b', 'w2a'], trophies: ['beast', 'ghost', 'sneak', 'sea', 'fetch'], up: { board: 1, stable: 1, yard: 1, infirmary: 0, barracks: 0 } });
-    Object.assign(S, { gift: { i: 5, last: DAG }, streak: { n: 6, last: DAG, best: 6, freeze: '' }, days: [DAG], sessions: 9, seen: { guide: 99, barTip: 1, mapTab: 1, shop11: 1, shop12: 1 }, offer: 1, hardWin: true, nick: 'Merry Badger' });
-    S.stats = { quests: 23, great: 9, fails: 2, today: { d: DAG, n: 2 } };
-    S.board = { day: '', notes: [], refill: [] }; S.qn = 3;
-    ST.refreshBoard();
-    // två grupper ute: Dimskogen och Saltkusten
-    const qs = S.board.notes.slice().sort((a, b) => b.r - a.r);
-    const q1 = qs.find((q) => q.r === 2) || qs[0], q2 = qs.find((q) => q.r === 1 && q !== q1) || qs[1];
-    ST.send(q1, [4, 5, 6]);
-    S.parties[0].t1 = ST.now() + 47 * 60e3; S.parties[0].t0 = ST.now() - 30 * 60e3; void q2;
-    S.board.refill = []; ST.refreshBoard();
-    ST.persist(); G.go('guild');
-  }, DAG);
-  await pg.waitForTimeout(IAP ? 900 : 5000);   // prestationsnotiserna hinner gå förbi innan första bilden
-  const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
-  fs.mkdirSync(mapp, { recursive: true });
-  if (IAP) {
-    await ev(() => { const t = window.__sh; t.G.modal = null; t.G.go('shop'); });
-    await pg.waitForTimeout(900); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
-    console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
-  }
+  const dir = path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
+  fs.mkdirSync(dir, { recursive: true });
   let n = 0;
-  const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
-  // 1. striden (1.2, apprapporten p4: första bilden visar striden): riddaren, häxan och tjuven mitt i en strid i Saltkusten
-  await ev(() => { const { S, ST, G } = window.__sh; const q = S.board.notes.filter((x) => !x.chain && !x.fest && !x.exp).sort((a, b) => b.r * 10 + b.d - a.r * 10 - a.d)[0]; const t = ST.now(); const p = { id: 'b1', q, heroes: [1, 2, 3], guest: null, t0: t - 4 * 60e3, t1: t + 6 * 60e3, res: 'great', seed: 777 }; S.parties.push(p); G.watch(p, 'guild'); });
-  await bild(2600);
-  // 2. gillesalen (två grupper ute)
-  await ev(() => { const { G, S } = window.__sh; S.parties = S.parties.filter((x) => x.id !== 'b1'); G.go('guild'); });
-  await bild(1500);
-  // 2. lappen: riddaren, häxan och tjuven valda mot ett svårare uppdrag
-  await ev(() => { const { S, G } = window.__sh; const q = S.board.notes.filter((x) => !x.chain).sort((a, b) => b.d * 10 + b.r - a.d * 10 - a.r)[0]; G.show('quest', { q, ids: [1, 2, 3], guest: null }); });
-  await bild(600);
-  // 3. kistan och berättelsen
-  await ev(() => { const { S, ST, G } = window.__sh; G.close(); const q = S.board.notes.find((x) => x.r === 1) || S.board.notes[0]; const p = { id: 'x1', q, heroes: [1, 2, 3], guest: null, t0: ST.now() - 6e5, t1: ST.now() - 1, res: 'great', seed: 4242 }; S.parties.push(p); G.openHome(p); });
-  await bild(3800);
-  // 4. kartan
-  await ev(() => { const { G, S } = window.__sh; G.modal = null; G.queue.length = 0; G.bark = null; G.go('map'); });
-  await bild(1200);
-  // 5. hjältarna
-  await ev(() => { const { G } = window.__sh; G.go('heroes'); });
-  await bild(700);
-  console.log(`✓ ${lang} ${enh}: ${n} bilder`);
+  const shot = async () => { await pg.waitForTimeout(450); await pg.screenshot({ path: path.join(dir, `${enh}-${++n}.png`) }); };
+  const stilla = () => ev(() => { window.__fart = 0.0001; });
+  const gang = () => ev(() => { window.__fart = 1; });
+
+  // 1 striden: vägen till Svampkullen… (by 5 är bossen, här by 4) med slem på vargen och en kombination
+  await ev(() => { const { G } = window.__sh; G.goRoad(); });
+  await pg.waitForTimeout(700);
+  await ev(() => {
+    const { B } = window.__sh; const [x, y] = [0, 0]; void x; void y;
+    B.foes[0].st.slime = 2; B.foes[0].hp = Math.round(B.foes[0].max * 0.35);
+    if (B.foes[1]) B.foes[1].hp = Math.round(B.foes[1].max * 0.7);
+    B.heroes[2].hp = Math.round(B.heroes[2].max * 0.62); B.heroes[0].acted = true; B.heroes[1].acted = true;
+    B.sel = 2; B.phase = 'pick'; B.combos = 1;
+  });
+  await pg.waitForTimeout(300);
+  await ev(() => {
+    const { B, G } = window.__sh; const r = G.rects.foe_0;
+    B.fx.push({ txt: 'COMBO ×2', x: r.x + r.w / 2, y: r.y - 6, t: B.t, col: '#f5c860', big: true });
+    B.fx.push({ txt: '38', x: r.x + r.w / 2 + 4, y: r.y + 10, t: B.t, col: '#fff6d8', big: true });
+  });
+  await pg.waitForTimeout(120); await stilla(); await shot(); await gang();
+  await ev(() => { window.__sh.G.go('map'); window.__sh.S.road = null; });
+
+  // 2 nattkartan
+  await shot();
+  // 3 lägret
+  await ev(() => window.__sh.G.go('camp')); await shot();
+  // 4 en by tänds
+  await ev(() => { const { G } = window.__sh; G.go('map'); G.show('lit', { k: 4, light: 360 }); });
+  await pg.waitForTimeout(1600); await shot();
+  await ev(() => { const { G } = window.__sh; G.modal = null; G.queue = []; });
+  // 5 Skuggälgen: sista mötet på vägen till Älgfallet
+  await ev(() => { const { S, ST, G } = window.__sh; ST.startRoad(5, false); S.road.fight = 4; G.goRoad(); });
+  await pg.waitForTimeout(900);
+  await ev(() => { const { B } = window.__sh; B.foes[0].hp = Math.round(B.foes[0].max * 0.55); B.foes[0].st.burn = 2; B.heroes[1].hp = Math.round(B.heroes[1].max * 0.5); });
+  await pg.waitForTimeout(300); await stilla(); await shot(); await gang();
+  await ev(() => { const { S, G } = window.__sh; S.road = null; G.go('camp'); });
+  // 6 en följeslagare: Sir Bristle med träd och utrustning
+  await ev(() => window.__sh.G.show('hero', { id: 'igel' })); await shot();
   await pg.close();
+  console.log(`✓ ${lang} ${enh}: ${n} bilder`);
 }
 await br.close(); srv.close();
-console.log(fel.length ? fel.join('\n') : 'inga fel');
+console.log(fel.length ? 'FEL:\n' + fel.join('\n') : 'inga fel');
+process.exit(fel.length ? 1 : 0);
