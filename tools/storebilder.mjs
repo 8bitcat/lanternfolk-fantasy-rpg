@@ -56,7 +56,8 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     B.heroes[2].hp = Math.round(B.heroes[2].max * 0.62); B.heroes[0].acted = true; B.heroes[1].acted = true;
     B.sel = 2; B.phase = 'pick'; B.combos = 1;
   });
-  await pg.waitForTimeout(300);
+  try { await pg.waitForFunction(() => window.__sh.G.rects.foe_0, null, { timeout: 6000 }); }
+  catch { await pg.screenshot({ path: path.join(ROOT, 'shots', `fel-${lang}-${enh}.png`) }); console.log('DBG', JSON.stringify(await ev(() => ({ s: window.__sh.G.screen, m: window.__sh.G.modal && (window.__sh.G.modal.id || window.__sh.G.modal.kind || Object.keys(window.__sh.G.modal)), r: Object.keys(window.__sh.G.rects) })))); throw new Error('ingen foe_0'); }
   await ev(() => {
     const { B, G } = window.__sh; const r = G.rects.foe_0;
     B.fx.push({ txt: 'COMBO ×2', x: r.x + r.w / 2, y: r.y - 6, t: B.t, col: '#f5c860', big: true });
