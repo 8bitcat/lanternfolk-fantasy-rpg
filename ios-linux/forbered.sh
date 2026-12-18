@@ -56,7 +56,7 @@ mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
 # Sonniss-slingorna (ljud-app/amb, gitignored) → res/miljo; de får aldrig ligga i public (webbpaketet)
 mkdir -p "$UT/res/miljo"
-for f in landsbygd_gok brand_stor; do
+for f in; do   # Lanternfolk har inga Sonniss-slingor
   if [ -f "$REPO/ljud-app/amb/$f.m4a" ]; then cp "$REPO/ljud-app/amb/$f.m4a" "$UT/res/miljo/"; else echo "VARNING: saknar ljud-app/amb/$f.m4a (CC0-reserven spelas)"; fi
 done
 rm -rf "$UT/res/public/audio/amb/landsbygd_gok.m4a" "$UT/res/public/audio/amb/brand_stor.m4a"

@@ -13,17 +13,8 @@ for (const f of ['index.html', 'js', 'img', 'audio', 'assets']) {
   if (!fs.existsSync(path.join(ROOT, f))) { if (f === 'audio' || f === 'img') continue; throw new Error(`saknas i spelet: ${f}`); }
   fs.cpSync(path.join(ROOT, f), path.join(WWW, f), { recursive: true, filter: (src) => !/README\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) && !/manifest-(a|b)\.json\.bak$/.test(src) });
 }
-// Miljöljudet med Sonniss-licens (ljud-app/amb/, inte i git) följer bara med App Store-bygget. Licensen förbjuder
-// vidarespridning, så självuppdateringen (app/paket.mjs kör build.mjs --ota, paketet läggs på GitHub Pages) tar
-// aldrig med dem (BESLUT.md 2026-12-17). Saknas mappen görs den från ljudbiblioteket med tools/miljoljud.mjs.
-const OTA = process.argv.includes('--ota');
-const { SLINGOR, SONNISS, mal, gorMiljoljud } = await import(new URL('../tools/miljoljud.mjs', import.meta.url));
-if (!OTA) {
-  if (SLINGOR.some((s) => !fs.existsSync(mal(s)))) { try { gorMiljoljud({ tyst: true }); } catch (e) { console.warn(`⚠ miljöljudet kunde inte göras: ${e.message}`); } }
-  // 1.2: Sonniss-slingorna läggs i appskalet (ios-linux/forbered.sh → res/miljo, tillägget Miljo), aldrig i www
-  for (const s of SLINGOR.filter((x) => x.sonniss)) if (!fs.existsSync(mal(s))) console.warn(`⚠ App Store-bygget saknar miljöljudet ${s.namn} (kör node tools/miljoljud.mjs)`);
-}
-for (const n of SONNISS) fs.rmSync(path.join(WWW, 'audio', 'amb', `${n}.m4a`), { force: true });
+// Miljöljudet: Lanternfolk har bara CC0-slingor (audio/amb/, lägerelden), så de följer med både App Store-bygget och
+// självuppdateringen. Inga Sonniss-filer används.
 if (fs.existsSync(path.join(ROOT, 'privacy.html'))) fs.copyFileSync(path.join(ROOT, 'privacy.html'), path.join(WWW, 'privacy.html'));
 
 // appikonen och startbilden (assets/ui/, renderade av tools/ikon.mjs, RGB utan alfa) in i Xcode-katalogen
@@ -53,6 +44,7 @@ const cdn = [];
 })(path.join(WWW, 'js'));
 if (cdn.length) console.warn(`⚠ spelkoden hämtar från CDN (fungerar inte utan nät):\n  ${cdn.join('\n  ')}`);
 
+const OTA = process.argv.includes('--ota');
 const antal = (function n(d) { let k = 0; for (const e of fs.readdirSync(d, { withFileTypes: true })) k += e.isDirectory() ? n(path.join(d, e.name)) : 1; return k; })(WWW);
 const ver = fs.readFileSync(path.join(ROOT, 'js', 'config.js'), 'utf8').match(/VERSION = '([^']+)'/)?.[1];
-console.log(`✓ app/www byggd${OTA ? ' (självuppdatering, utan Sonniss-ljud)' : ''}: ${antal} filer, spelversion ${ver}`);
+console.log(`✓ app/www byggd${OTA ? ' (självuppdatering)' : ''}: ${antal} filer, spelversion ${ver}`);
