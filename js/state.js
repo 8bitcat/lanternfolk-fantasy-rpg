@@ -291,3 +291,12 @@ export function doBuild(k) {
   if (!S.build) S.build = {};
   S.oil -= c; S.build[k] = buildLv(k) + 1; persist(); return S.build[k];
 }
+
+// ---------- s1: Lykttornet – en ny våning varje dag man klarar en ----------
+export const TOWER_LIT = 3;
+export function tower() { if (!S.tower) S.tower = { floor: 0, day: '' }; return S.tower; }
+export const towerOpen = () => S.lit >= TOWER_LIT;
+export const towerReady = () => towerOpen() && tower().day !== today();
+export const towerLevel = (f) => 4 + f;
+export const towerOil = (f) => 80 + 40 * f;
+export function towerWin() { const t = tower(); t.floor++; t.day = today(); persist(); return t.floor; }

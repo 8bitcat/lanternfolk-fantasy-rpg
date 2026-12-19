@@ -9,7 +9,7 @@ import * as A from './art.js';
 import { HEROES, VILLAGES, REGIONS, PRODUCTS, SHOP_ORDER, LAST_VILLAGE, fightsOn } from './data.js';
 import {
   S, persist, ownedHeroes, stat, power, upCost, upgrade, treeSteps, campOil, campCap, campRate, campFull, campFullAt, collectCamp, now,
-  giftReady, dailyOpen, dailyRoad, giantOpen, giantState, owns, offerLeft, nick, today, canUpgradeAny, partySize, allLit, festOn, fest, festRoadOpen, onExped, expedLeft, expedHome, anyExpedHome, exped, buildLv, buildOpen, canBuildAny,
+  giftReady, dailyOpen, dailyRoad, giantOpen, giantState, owns, offerLeft, nick, today, canUpgradeAny, partySize, allLit, festOn, fest, festRoadOpen, onExped, expedLeft, expedHome, anyExpedHome, exped, buildLv, buildOpen, canBuildAny, towerOpen, towerReady, tower,
 } from './state.js';
 import { drawBattle } from './battle.js';
 import { buy, restore, priceText, hasProduct } from './shop.js';
@@ -113,7 +113,7 @@ SCR.map = (c) => {
     button(c, a.x + 4 + i * (tw + 4), a.y + 2, tw, 24, fit(L(r.name), tw - (lock ? 26 : 8)), () => { if (lock) { say1(L(['Light Stagfall to open the road to Frostvale.', 'Tänd Älgfallet så öppnas vägen till Frostdalen.']), 'bad'); return; } G.mapPage = i; G.onMapPage?.(i); }, { kind: lock ? 'dark' : on ? 'go' : 'night', icon: lock ? 'lock' : null });
     R('region_' + i, a.x + 4 + i * (tw + 4), a.y + 2, tw, 24);
   });
-  const y0 = mapY(), mapH = Math.min(A.MAP_H, a.y + a.h - y0 - 74);
+  const row3 = (festOn() && S.lit >= 1) || towerOpen(), y0 = mapY(), mapH = Math.min(A.MAP_H, a.y + a.h - y0 - 74 - (row3 ? 28 : 0));
   c.save(); c.beginPath(); c.rect(V.cx, y0, a.w, mapH); c.clip();
   const scrollY = Math.max(0, Math.min(A.MAP_H - mapH, (villageXY(Math.min(LAST_VILLAGE, S.lit + 1), a.w, 0)[1]) - mapH / 2));
   const oy = y0 - (pg === VILLAGES[Math.min(LAST_VILLAGE, S.lit + 1)].r ? scrollY : 0);
@@ -193,11 +193,17 @@ SCR.map = (c) => {
   button(c, a.x + 4, y, bw, 22, L(['Daily road', 'Dagens väg']), () => { if (!S.seen.tipDaily) { S.seen.tipDaily = 1; persist(); } G.show('daily'); }, { kind: dOpen ? 'moss' : 'night', icon: 'sun', dot: dOpen, disabled: S.lit < 1, onDisabled: () => say1(L(['Light your first village to open the daily road.', 'Tänd din första by så öppnas dagens väg.']), 'bad') });
   button(c, a.x + 8 + bw, y, bw, 22, L(['Night Giant', 'Nattjätten']), () => G.show('giant'), { kind: gOpen ? 'red' : 'night', icon: 'giant', dot: gOpen, disabled: S.lit < 2, onDisabled: () => say1(L(['Light two villages to meet the weekly Night Giant.', 'Tänd två byar så möter du veckans Nattjätte.']), 'bad') });
   R('daily', a.x + 4, y, bw, 22);
-  // s6: Midvinterfesten
-  if (festOn() && S.lit >= 1) {
-    const f = fest(), lab = fit(`${L(['Midwinter Festival', 'Midvinterfesten'])} · ${f.lyktor}`, a.w - 40);
-    button(c, a.x + 4, y + 26, a.w - 8, 24, lab, () => G.show('fest'), { kind: 'gold', icon: 'lantern', dot: festRoadOpen() || f.lyktor > 0 && f.hung.length < S.lit });
-    R('fest', a.x + 4, y + 26, a.w - 8, 24);
+  // s6: Midvinterfesten och s1: Lykttornet delar den tredje raden
+  const fOn = festOn() && S.lit >= 1, tOn = towerOpen(), w3 = fOn && tOn ? bw : a.w - 8;
+  if (fOn) {
+    const f = fest(), lab = fit(fOn && tOn ? `${L(['Festival', 'Festen'])} · ${f.lyktor}` : `${L(['Midwinter Festival', 'Midvinterfesten'])} · ${f.lyktor}`, w3 - 26);
+    button(c, a.x + 4, y + 26, w3, 24, lab, () => G.show('fest'), { kind: 'gold', icon: 'lantern', dot: festRoadOpen() || f.lyktor > 0 && f.hung.length < S.lit });
+    R('fest', a.x + 4, y + 26, w3, 24);
+  }
+  if (tOn) {
+    const tx = fOn ? a.x + 8 + bw : a.x + 4, lab = fit(`${L(['Tower', 'Tornet'])} · ${tower().floor}`, w3 - 26);
+    button(c, tx, y + 26, w3, 24, fOn ? lab : fit(`${L(['Lantern Tower', 'Lykttornet'])} · ${L(['floor {0}', 'våning {0}'], tower().floor)}`, w3 - 26), () => { G.st8('torn_oppnat'); G.show('tower'); }, { kind: towerReady() ? 'moss' : 'night', icon: 'trophy', dot: towerReady() });
+    R('tower', tx, y + 26, w3, 24);
   }
   if (note) mapNote(c, note);
   void dailyRoad; void giantState;

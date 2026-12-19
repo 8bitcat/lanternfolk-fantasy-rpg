@@ -8,7 +8,7 @@ import * as ST from './state.js';
 import {
   S, isNew, persist, markDay, markSession, touch, owns, today, ensureStart, nick, skip, now, pending, startRoad, roadWin, roadLose,
   nextVillage, allLit, countWin, countLoss, randomDrop, collectCamp, campFull, upgrade, dailyRoad, dailyOpen, dailyLevel, dailyWin,
-  giantOpen, giantLevel, giantTry, giantWin, offerDue, markOffer, dayNum, treeSteps, partySize, festOn, fest, festRoadOpen, onExped, expedLeft,
+  giantOpen, giantLevel, giantTry, giantWin, offerDue, markOffer, dayNum, treeSteps, partySize, festOn, fest, festRoadOpen, onExped, expedLeft, tower, towerReady, towerLevel, towerOil, towerWin,
 } from './state.js';
 import { HEROES, VILLAGES, ACHS, DAILY_FOES, fightsOn, ITEM } from './data.js';
 import { checkAch } from './mal.js';
@@ -156,6 +156,26 @@ G.goFest = () => {
       countWin(res.combos); const f = fest(); f.lyktor += 3; f.day = today(); persist(); report();
       G.go('map'); play('gift'); G.st8('fest_vag_klar');
       G.show('reward', { icon: 'lantern', title: L(['Midwinter road done!', 'Festvägen klar!']), body: L(['+3 festival lanterns. Tap Midwinter Festival on the map to hang them in the villages.', '+3 festlyktor. Tryck på Midvinterfesten på kartan för att hänga dem i byarna.']) });
+    },
+    onLose: () => { countLoss(); G.show('lost', { fled: !!B?.fled }); },
+  });
+};
+// s1: Lykttornet. Var femte våning har en boss, och efter våning 10 kommer frostens varelser.
+G.goTower = () => {
+  if (!towerReady()) return;
+  const f = tower().floor + 1, lv = towerLevel(f), boss = f % 5 === 0, frost = f > 10;
+  const keys = frost ? ['frostvarg', 'isfjaril', 'snogolem', 'isspoke'] : ['varg', 'fjaril', 'golem', 'irrbloss', 'fladder'];
+  const foes = boss ? [_battle.makeFoe(frost ? 'vaktare' : 'alg', lv, 0), _battle.makeFoe(keys[f % keys.length], lv - 1, 1)]
+    : Array.from({ length: 3 }, (_, i) => _battle.makeFoe(keys[(f + i) % keys.length], lv, i));
+  G.st8('torn_start');
+  startBattle({
+    kind: 'tower', k: Math.max(1, S.lit), n: 0, total: 1, region: frost ? 1 : 0, boss, title: L(['Lantern Tower · floor {0}', 'Lykttornet · våning {0}'], f), foes, hp: null,
+    onWin: (res) => {
+      countWin(res.combos); const fl = towerWin(), oil = towerOil(fl);
+      const drop = fl % 5 === 0 ? randomDrop(Math.max(1, S.lit) + 1) : null;
+      S.oil += oil; if (drop) S.inv.push(drop); persist(); report();
+      G.go('map'); play('victory'); G.st8('torn_vaning'); G.st8('torn_' + Math.min(fl, 30));
+      G.show('reward', { icon: 'trophy', title: L(['Floor {0} cleared!', 'Våning {0} klar!'], fl), body: L(['+{0} oil', '+{0} olja'], oil) + (drop ? ' · ' + L(ITEM[drop].n) : '') + '. ' + L(['The next floor opens tomorrow.', 'Nästa våning öppnar i morgon.']) });
     },
     onLose: () => { countLoss(); G.show('lost', { fled: !!B?.fled }); },
   });

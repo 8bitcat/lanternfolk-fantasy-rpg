@@ -10,7 +10,7 @@ import * as A from './art.js';
 import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, fightsOn, CAMP, COMBOS, COMBO_OIL, BUILD, BUILD_ORDER, BUILD_COST, BUILD_LIT } from './data.js';
 import {
   S, persist, stat, power, upCost, treeSteps, setParty, partySize, equip, unequip, autoEquip, buyItem, giftReady, giftDay, takeGift,
-  dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate, fest, festRoadOpen, hangLantern, FEST, EXPED, exped, onExped, expedLeft, expedHome, expedOil, canExped, sendExped, takeExped, ownedHeroes, buildLv, buildCost, buildOpen, doBuild,
+  dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate, fest, festRoadOpen, hangLantern, FEST, EXPED, exped, onExped, expedLeft, expedHome, expedOil, canExped, sendExped, takeExped, ownedHeroes, buildLv, buildCost, buildOpen, doBuild, tower, towerReady, towerLevel, towerOil,
 } from './state.js';
 import { achDone, achCount } from './mal.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
@@ -421,6 +421,34 @@ M.daily = (c) => {
   para(c, L(['A new road with random night creatures every day. Win all 3 battles for a bonus: 300 oil, a potion and maybe gear.', 'En ny väg med slumpade nattvarelser varje dag. Vinn alla 3 möten för en bonus: 300 olja, en dryck och kanske utrustning.']), r.x, r.y + 22, r.w, { color: PAL.lykt1, align: 'c' });
   text(c, d.done ? L(['Done today. A new road opens at midnight.', 'Klar i dag. En ny väg öppnar vid midnatt.']) : L(['Battle {0} of 3', 'Möte {0} av 3'], d.fight + 1), r.x + r.w / 2, r.y + 90, { align: 'c', color: d.done ? PAL.mossa : PAL.natt0 });
   button(c, r.x + 20, r.y + r.h - 24, r.w - 40, 22, d.fight ? L(['Go on', 'Fortsätt']) : L(['Go!', 'Gå!']), () => { close(); G.goDaily?.(); }, { kind: 'go', icon: 'road', disabled: !dailyOpen(), quiet: !dailyOpen() });
+};
+// ---------- s1: Lykttornet ----------
+M.tower = (c) => {
+  const t = tower(), next = t.floor + 1, ready = towerReady();
+  const r = modal(c, 214, 300, L(['Lantern Tower', 'Lykttornet']), close, 'night');
+  // tornet: våningar staplade uppåt, den klarade lyser och nästa blinkar
+  const tw = 46, fh = 12, show = 7, base = Math.max(1, next - 3), tx = r.x + 8, ty = r.y + 4;
+  for (let i = 0; i < show; i++) {
+    const fl = base + i, fy = ty + (show - 1 - i) * fh, done = fl <= t.floor, cur = fl === next;
+    rect(c, tx, fy, tw, fh - 1, done ? PAL.sten1 : PAL.natt3); rect(c, tx, fy, tw, 1, done ? PAL.sten0 : PAL.natt2);
+    rect(c, tx + 6, fy + 3, 5, 5, done ? PAL.lykt2 : cur && Math.floor(G.t * 3) % 2 ? PAL.lykt3 : PAL.natt5);
+    rect(c, tx + tw - 11, fy + 3, 5, 5, done ? PAL.lykt2 : PAL.natt5);
+    text(c, String(fl), tx + tw / 2, fy + 2, { align: 'c', color: done ? PAL.natt5 : cur ? PAL.lykt1 : PAL.natt1 });
+  }
+  for (let i = 0; i < 6; i++) rect(c, tx - 2 + i, ty - 6 + i, tw + 4 - i * 2, 1, PAL.rod2);
+  const px = tx + tw + 8, pw = r.w - tw - 16;
+  text(c, L(['Highest floor', 'Högsta våningen']), px, r.y + 6, { color: PAL.natt0 });
+  text(c, String(t.floor), px, r.y + 17, { color: PAL.lykt1, scale: 2 });
+  para(c, L(['A new floor every day you clear one. Every fifth floor has a boss and gear. Game Center counts the highest floor.', 'En ny våning varje dag du klarar en. Var femte våning har en boss och utrustning. Game Center räknar den högsta våningen.']), px, r.y + 40, pw, { color: PAL.natt0 });
+  let y = ty + show * fh + 8;
+  panel(c, r.x, y, r.w, 34, 'dark');
+  text(c, fit(L(['Floor {0} · level {1}', 'Våning {0} · nivå {1}'], next, towerLevel(next)) + (next % 5 === 0 ? ' · ' + L(['boss!', 'boss!']) : ''), r.w - 10), r.x + 6, y + 5, { color: next % 5 === 0 ? PAL.rod0 : PAL.lykt1 });
+  text(c, fit(L(['Reward: +{0} oil', 'Belöning: +{0} olja'], towerOil(next)) + (next % 5 === 0 ? ' + ' + L(['gear', 'utrustning']) : ''), r.w - 10), r.x + 6, y + 18, { color: PAL.natt0 });
+  y += 40;
+  button(c, r.x + 10, y, r.w - 20, 26, ready ? L(['Climb to floor {0}', 'Klättra till våning {0}'], next) : L(['The next floor opens tomorrow', 'Nästa våning öppnar i morgon']), () => { close(); G.goTower?.(); }, { kind: 'moss', icon: 'up', disabled: !ready });
+  G.rects.towerGo = { x: r.x + 10, y, w: r.w - 20, h: 26 };
+  if (gcAvailable()) button(c, r.x + 10, y + 30, r.w - 20, 22, L(['Leaderboard', 'Topplista']), async () => { const res = await gcShow(); if (res === 'login') say1(L(['Sign in to Game Center in Settings.', 'Logga in i Game Center under Inställningar.']), 'bad'); }, { kind: 'night', icon: 'trophy' });
+  button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 22, 'OK', close, { kind: 'go' });
 };
 M.giant = (c) => {
   const g = giantState();

@@ -51,3 +51,8 @@ Varje öppen fråga fick det rekommenderade valet (startfilen: «fråga aldrig C
   - s3 Fem nya kombinationer: Väckarklockan (Vaggvisa → Mitt i prick), Eldstormen (Glödvåg → Svärm), Ringande hammaren (Skräm → Hammare), Ångmolnet (Glödvåg → Snöboll) och Klibbig ton (Slem → Lutslag). Kombinationsboken i Mer fylls i, och varje ny kombination ger +100 olja. Knapparna visar «×2 mot sovande/brinnande/yr/slem», och Auto använder kombinationerna.
   - s5 Lägret växer (från 2 tända byar): Smedja (+5 % skada per nivå), Kök (+6 % liv) och Utkikstorn (+10 % olja från striderna). Var och en har tre nivåer för 600/2 000/5 000 olja. Byggnaderna syns i lägret med rök och ånga. Knappen Bygg finns i lägret, och Mer olja visas när oljan inte räcker.
   - Översättningar: 30 nya texter på 13 språk (i18n-koll utan fel, tyska bilderna kollade).
+
+- **2026-12-19 · 1.0.4 (självuppdatering) – Lykttornet (s1).**
+  - Från 3 tända byar: en ny våning varje dag man klarar en. Nivån är 4 + våningen, och belöningen är 80 + 40 × våningen i olja. Var femte våning har en boss (Älgen, efter våning 10 Väktaren) och utrustning, och efter våning 10 kommer frostens varelser. Knappen Lykttornet ligger på kartan och delar raden med Midvinterfesten när festen pågår.
+  - Game Center: poängen skickas till topplistan lanternfolk.lb.tower. Rekommenderat val: topplistan skapas i App Store Connect och skickas med i 1.1. Fram till dess misslyckas skickandet tyst, och tornet fungerar ändå.
+  - Översättningar: 15 nya texter på 13 språk.

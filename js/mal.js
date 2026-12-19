@@ -42,4 +42,5 @@ export const gcScores = () => ({
   'lanternfolk.lb.villages': S.lit | 0,
   'lanternfolk.lb.bestrow': S.stats.bestRow | 0,
   'lanternfolk.lb.wins': S.stats.wins | 0,
+  'lanternfolk.lb.tower': S.tower?.floor | 0,   // s1: Lykttornets högsta våning
 });
