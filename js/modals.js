@@ -42,25 +42,35 @@ M.hero = (c) => {
   text(c, `${L(['HP', 'Liv'])} ${s.hp} · ${L(['ATK', 'Anf'])} ${s.atk} · ${L(['DEF', 'Förs'])} ${s.def}`, r.x + 38, y + 23, { color: PAL.natt0 });
   y += 38;
   const cost = upCost(h.lvl), bw = Math.floor((r.w - 6) / 2);
-  button(c, r.x, y, bw, 22, h.lvl >= MAX_LV ? L(['Max level', 'Högsta nivån']) : fmtN(cost), () => G.upgrade?.(id), { kind: 'go', icon: h.lvl >= MAX_LV ? null : 'oil', disabled: h.lvl >= MAX_LV || S.oil < cost, onDisabled: () => { if (h.lvl < MAX_LV) say1(L(['Not enough oil.', 'Inte tillräckligt med olja.']), 'bad'); } });
-  G.rects.heroUp = { x: r.x, y, w: bw, h: 22 };
-  button(c, r.x + bw + 6, y, bw, 22, inP ? L(['In the party', 'I gruppen']) : L(['Take along', 'Ta med']), () => {
+  // u4: knappen säger vad den gör: «Höj till nivå 8» och priset under
+  const upMax = h.lvl >= MAX_LV, upOk = !upMax && S.oil >= cost;
+  button(c, r.x, y, bw, 30, '', () => G.upgrade?.(id), { kind: 'go', disabled: upMax || S.oil < cost, onDisabled: () => { if (!upMax) say1(L(['Not enough oil.', 'Inte tillräckligt med olja.']), 'bad'); } });
+  if (upMax) text(c, L(['Max level', 'Högsta nivån']), r.x + bw / 2, y + 11, { align: 'c', color: PAL.sten2 });
+  else { text(c, fit(L(['Raise to level {0}', 'Höj till nivå {0}'], h.lvl + 1), bw - 6), r.x + bw / 2, y + 5, { align: 'c', color: upOk ? PAL.natt5 : PAL.sten2 }); text(c, `${fmtN(cost)} ${L(['oil', 'olja'])}`, r.x + bw / 2, y + 16, { align: 'c', color: upOk ? PAL.ink2 : PAL.natt1 }); }
+  G.rects.heroUp = { x: r.x, y, w: bw, h: 30 };
+  button(c, r.x + bw + 6, y, bw, 30, inP ? L(['In the party', 'I gruppen']) : L(['Take along', 'Ta med']), () => {
     if (!inP && S.party.length >= partySize()) { G.over('swap', { id }); return; }
     if (!setParty(id)) say1(L(['The party needs at least one companion.', 'Gruppen behöver minst en följeslagare.']), 'bad');
     else play('equip');
   }, { kind: inP ? 'moss' : 'night' });
-  y += 28;
+  y += 36;
   // utrustning
-  text(c, L(['Gear', 'Utrustning']), r.x, y, { color: PAL.lykt1 });
-  button(c, r.x + r.w - 60, y - 3, 60, 15, L(['Best', 'Bäst']), () => { const n = autoEquip(id); if (n) { play('equip'); say1(L(['Equipped the best gear.', 'Tog på den bästa utrustningen.'])); } else say1(L(['Nothing better in the bag.', 'Inget bättre i packningen.'])); }, { kind: 'night' });
-  y += 13;
+  text(c, L(['Gear', 'Utrustning']), r.x, y + 6, { color: PAL.lykt1 });
+  const bestL = fit(L(['Equip best', 'Ta på bästa']), 90), bestW = textW(bestL) + 14;
+  G.rects.bestGear = { x: r.x + r.w - bestW, y: y - 2, w: bestW, h: 22 };
+  button(c, r.x + r.w - bestW, y - 2, bestW, 22, bestL, () => { const n = autoEquip(id); if (n) { play('equip'); say1(L(['Equipped the best gear.', 'Tog på den bästa utrustningen.'])); } else say1(L(['Nothing better in the bag.', 'Inget bättre i packningen.'])); }, { kind: 'night' });
+  y += 24;
   for (const slot of ['w', 'c']) {
     const cur = h[slot] && ITEM[h[slot]];
-    panel(c, r.x, y, r.w, 22, 'dark');
-    A.icon(c, A.SLOT_ICON[slot], r.x + 3, y + 3);
-    text(c, fit(cur ? `${itemName(cur.id)} (${itemBonus(cur)})` : `${slotName(slot)}: ${L(['empty', 'tomt'])}`, r.w - 26), r.x + 22, y + 7, { color: cur ? PAL.lykt1 : PAL.natt0 });
-    hit(r.x, y, r.w, 22, () => G.over('items', { id, slot }));
-    y += 25;
+    panel(c, r.x, y, r.w, 26, 'dark');
+    A.icon(c, A.SLOT_ICON[slot], r.x + 3, y + 5);
+    // u4: raden ser ut som en knapp: «Byt →» i högerkanten
+    const sw = L(['Change', 'Byt']) + ' →', swW = textW(sw);
+    text(c, fit(cur ? `${itemName(cur.id)} (${itemBonus(cur)})` : `${slotName(slot)}: ${L(['empty', 'tomt'])}`, r.w - 34 - swW), r.x + 22, y + 9, { color: cur ? PAL.lykt1 : PAL.natt0 });
+    text(c, sw, r.x + r.w - 5, y + 9, { align: 'r', color: PAL.lykt2 });
+    hit(r.x, y, r.w, 26, () => G.over('items', { id, slot }));
+    G.rects['gear_' + slot] = { x: r.x, y, w: r.w, h: 26 };
+    y += 29;
   }
   y += 3;
   // förmågorna
@@ -97,14 +107,14 @@ M.items = (c) => {
   text(c, cur ? L(['Now: {0}', 'Nu: {0}'], `${itemName(cur.id)} ${itemBonus(cur)}`) : L(['Nothing equipped', 'Inget på']), r.x, y, { color: PAL.natt0 });
   y += 14;
   if (!list.length) para(c, L(['Nothing in the bag. Buy gear in a lit village, or win it in battle.', 'Inget i packningen. Köp utrustning i en tänd by, eller vinn den i strid.']), r.x, y + 6, r.w, { color: PAL.lykt1, align: 'c' });
-  const off = scroll(c, 'items', r.x - 2, y, r.w + 4, r.h - 54, list.length * 26);
+  const off = scroll(c, 'items', r.x - 2, y, r.w + 4, r.h - 54, list.length * 30);
   list.sort((a, b) => ITEM[b].p - ITEM[a].p).forEach((x, i) => {
-    const it = ITEM[x], yy = y + i * 26 - off, better = !cur || it.p > cur.p;
-    panel(c, r.x, yy, r.w, 23, better ? 'gold' : 'dark');
+    const it = ITEM[x], yy = y + i * 30 - off, better = !cur || it.p > cur.p;
+    panel(c, r.x, yy, r.w, 27, better ? 'gold' : 'dark');
     A.icon(c, A.SLOT_ICON[slot], r.x + 3, yy + 3);
     text(c, fit(itemName(x), r.w - 90), r.x + 22, yy + 3, { color: better ? PAL.natt5 : PAL.lykt1 });
     text(c, itemBonus(it), r.x + 22, yy + 12, { color: better ? PAL.ink2 : PAL.natt0 });
-    button(c, r.x + r.w - 48, yy + 3, 44, 17, L(['Equip', 'Ta på']), () => { if (equip(id, x)) { play('equip'); close(); } }, { kind: 'go' });
+    button(c, r.x + r.w - 52, yy + 2, 48, 23, L(['Equip', 'Ta på']), () => { if (equip(id, x)) { play('equip'); close(); } }, { kind: 'go' });
   });
   endScroll(c);
   if (cur) button(c, r.x, r.y + r.h - 24, 80, 22, L(['Take off', 'Ta av']), () => { unequip(id, slot); play('equip'); }, { kind: 'night' });

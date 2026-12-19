@@ -80,7 +80,8 @@ export function drawToast(c) {
   const h = 9 + rader.length * LINE;
   // glider ner de första 0,125 sekunderna
   const glid = Math.round(-12 * Math.max(0, 1 - (G.t - aktuellt.t) * 8));
-  const y = (G.toastY ?? V.top + 32) + glid;
+  // u4: när en ruta är öppen hamnar meddelandet längst ner, så att rutans rubrik och ✕ syns
+  const y = G.modal ? V.H - V.bot - h - 4 - glid : (G.toastY ?? V.top + 32) + glid;
   const x = Math.round(V.W / 2 - w / 2);
   panel(c, x, y, w, h, dalig ? 'dark' : 'night');
   const farg = dalig ? PAL.rod0 : PAL.lykt1;
