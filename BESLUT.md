@@ -64,3 +64,11 @@ Varje öppen fråga fick det rekommenderade valet (startfilen: «fråga aldrig C
   - Rekommenderat val: Glödkusten spelar kartans låt. Ingen ny AI-låt, så att släppet inte väntar på grafikkortets kö.
   - Lykttornet: efter våning 20 kommer kustens varelser och Tidvattenormen som boss.
   - Översättningar: 17 nya texter på 13 språk (i18n-koll utan fel; bilderna kollade på svenska och portugisiska). Spelprovet gav «inga fel» med guiden 12.
+
+- **2026-12-20 · 1.0.6 (självuppdatering) och bygget 1.1 – Säck och Tunna lyktolja (p5) och karavanens utseenden (p6).**
+  - p5: Säck lyktolja (5 000 olja, 2,99 $) och Tunna lyktolja (12 000 olja, 5,99 $) som nya förbrukningsköp, direkt efter Kruka i butiken. Kruka och de fyra andra köpen som är ute är orörda (pris och innehåll).
+  - p6: karavanen har nu en vagn som rullar bakom ledaren på kartan och står framför tältet i Lägret. Lyktvagnen är gratis. Frostvagnen (0,99 $), Glödvagnen (0,99 $) och Guldvagnen (1,99 $) är bara utseende. Tryck på vagnen i Lägret för rutan Karavanens utseende (byt, köp). En lapp pekar på vagnen en gång.
+  - Rekommenderat val: tre vagnar (två för 0,99 $ och en för 1,99 $) i stället för fler, så att butiken inte blir lång. De nya köpen ingår inte i Stora karavanen, eftersom dess innehåll redan är ute.
+  - De nya köpen visas i appen först när App Store har dem (hasProduct), så 1.0.6 visar bara den gratis vagnen. Koden gick ut som självuppdatering 1.0.6 för att bygget 1.1 och självuppdateringen ska ha samma spelversion.
+  - App Store Connect: de fem köpen skapade (READY_TO_SUBMIT, 15 språk, 174 länder utan Kina, granskningsbilder olja11.jpg och vagn.jpg, granskningsnoter). Topplistan lanternfolk.lb.tower skapad på 15 språk och kopplad till 1.1. Version 1.1 skapad med Nyheter på 15 språk, «femton byar i tre regioner» i beskrivningen och AFTER_APPROVAL.
+  - Checklistan: NAMNVAL nämner inte Lanternfolk, så namnet behålls. Likhetskollen gav 12 % mot Bramblegate och 11 % mot Pixel Heroes (gränsen 30 %). Guiden är oförändrad, och vagnlappen finns på alla 14 språk. Översättningar: 24 nya texter på 13 språk (i18n-koll utan fel).
