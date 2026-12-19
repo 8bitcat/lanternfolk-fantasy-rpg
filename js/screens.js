@@ -236,7 +236,13 @@ SCR.camp = (c) => {
   panel(c, a.x + 4, y, a.w - 8, 30, 'night');
   A.icon(c, 'lantern', a.x + 8, y + 7);
   text(c, L(['Camp lantern {0}/{1}', 'Lägrets lykta {0}/{1}'], fmtN(oil), fmtN(cap)), a.x + 27, y + 5, { color: PAL.lykt1 });
-  text(c, oil >= cap ? L(['Full! Collect the oil.', 'Full! Samla oljan.']) : L(['{0} oil per hour · full in {1}', '{0} olja i timmen · full om {1}'], campRate(), fmtTime(campFullAt() - now())), a.x + 27, y + 16, { color: oil >= cap ? PAL.lykt2 : PAL.natt0 });
+  // p4: en full lykta påminner om Lyktsmedens förråd varje gång, tills det är köpt
+  if (oil >= cap && !owns('lyktsmed')) {
+    const lab = fit(L(['Full! ×2 with the Lanternsmith →', 'Full! ×2 med Lyktsmeden →']), a.w - 106);
+    text(c, lab, a.x + 27, y + 16, { color: PAL.lykt2 });
+    hit(a.x + 25, y + 12, textW(lab) + 6, 18, () => { G.st8('lykta_smed'); G.show('offer', { k: 'lyktsmed', from: 'lykta' }); });
+    R('smedHint', a.x + 25, y + 12, textW(lab) + 6, 18);
+  } else text(c, oil >= cap ? L(['Full! Collect the oil.', 'Full! Samla oljan.']) : L(['{0} oil per hour · full in {1}', '{0} olja i timmen · full om {1}'], campRate(), fmtTime(campFullAt() - now())), a.x + 27, y + 16, { color: oil >= cap ? PAL.lykt2 : PAL.natt0 });
   button(c, a.x + a.w - 66, y + 5, 58, 20, L(['Collect', 'Samla']), () => G.collect?.(), { kind: oil > 0 ? 'go' : 'dark', disabled: oil <= 0, onDisabled: () => say1(L(['The lantern is still filling up.', 'Lyktan fylls fortfarande på.'])) });
   R('collect', a.x + a.w - 66, y + 5, 58, 20);
   y += 34;
@@ -266,7 +272,7 @@ SCR.camp = (c) => {
       R('swap_' + id, sx, yy + 3, swW, 30);
     }
     const cost = upCost(h.lvl), max = h.lvl >= MAX_LV, can = S.oil >= cost && !max, bx = x + w - upW - 2;
-    button(c, bx, yy + 3, upW, 30, '', () => G.upgrade?.(id), { kind: can ? 'go' : 'dark', disabled: max || S.oil < cost, onDisabled: () => { if (!max) { say1(L(['Not enough oil. Collect the lantern or walk a road.', 'Inte tillräckligt med olja. Samla lyktan eller vandra en väg.']), 'bad'); } } });
+    button(c, bx, yy + 3, upW, 30, '', () => G.upgrade?.(id), { kind: can ? 'go' : 'dark', disabled: max || S.oil < cost, onDisabled: () => { if (!max) G.show('needOil', { need: cost, from: 'lagret' }); } });
     const c1 = can ? PAL.natt5 : PAL.sten2;
     if (max) text(c, L(['Max', 'Max']), bx + upW / 2, yy + 13, { align: 'c', color: c1 });
     else { text(c, `→ ${L(['Lv {0}', 'Nv {0}'], h.lvl + 1)}`, bx + upW / 2, yy + 7, { align: 'c', color: c1 }); text(c, `${fmtN(cost)} ${L(['oil', 'olja'])}`, bx + upW / 2, yy + 18, { align: 'c', color: can ? PAL.ink2 : PAL.natt1 }); }
