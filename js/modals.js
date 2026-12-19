@@ -226,14 +226,23 @@ M.lit = (c) => {
 };
 M.recruit = (c) => {
   const id = G.mdata.id;
-  const r = modal(c, 206, 214, L(['New companion!', 'Ny följeslagare!']), null, 'night');
+  const abH = HEROES[id].ab.reduce((t, a) => t + wrap(`${L(a.n)}: ${L(a.d)}`, 190).length * LINE, 0);
+  const r = modal(c, 206, 138 + abH, L(['New companion!', 'Ny följeslagare!']), null, 'night');
   rect(c, r.x + r.w / 2 - 20, r.y + 2, 40, 36, PAL.natt4);
   shadow(c, r.x + r.w / 2, r.y + 34, 8, 1); blit(c, A.heroSpr(id, Math.floor(G.t * 2) % 2), r.x + r.w / 2 - 10, r.y + 10);
   text(c, `${heroName(id)}, ${L(HEROES[id].role)}`, r.x + r.w / 2, r.y + 44, { align: 'c', color: PAL.lykt1 });
   let y = r.y + 58;
-  for (const a of HEROES[id].ab) { text(c, fit(`${L(a.n)}: ${L(a.d)}`, r.w), r.x, y, { color: PAL.natt0 }); y += 11; }
-  para(c, S.party.includes(id) ? L(['Joined the party.', 'Gick med i gruppen.']) : L(['Waits at camp. Swap them into the party in the Camp.', 'Väntar i lägret. Byt in hen i gruppen i Lägret.']), r.x, y + 4, r.w, { color: PAL.mossa, align: 'c' });
-  button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, L(['Welcome!', 'Välkommen!']), close, { kind: 'go' });
+  for (const a of HEROES[id].ab) { y += para(c, `${L(a.n)}: ${L(a.d)}`, r.x, y, r.w, { color: PAL.natt0 }) * LINE; }
+  const inP = S.party.includes(id);
+  para(c, inP ? L(['Joined the party.', 'Gick med i gruppen.']) : L(['Waits at camp, or take them along now.', 'Väntar i lägret, eller ta med hen nu.']), r.x, y + 4, r.w, { color: PAL.mossa, align: 'c' });
+  // m6: ta med direkt – rutan frågar vem som går till lägret när gruppen är full
+  if (inP) button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, L(['Welcome!', 'Välkommen!']), close, { kind: 'go' });
+  else {
+    const bw = Math.floor((r.w - 6) / 2);
+    button(c, r.x, r.y + r.h - 24, bw, 22, L(['Later', 'Senare']), close, { kind: 'night' });
+    button(c, r.x + bw + 6, r.y + r.h - 24, bw, 22, L(['Take along', 'Ta med']), () => G.swapIn?.(id), { kind: 'go' });
+    G.rects.recruitTake = { x: r.x + bw + 6, y: r.y + r.h - 24, w: bw, h: 22 };
+  }
 };
 M.lost = (c) => {
   const r = modal(c, 206, 176, L(['Retreat', 'Reträtt']), null, 'night');

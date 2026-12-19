@@ -92,6 +92,7 @@ const SCEN = {
   async kartalast() { const { pg } = await mitt(); await shot(pg, 'karta-last'); },
   async lagret() { const { pg } = await mitt(); await go(pg, 'camp'); await close(pg); await shot(pg, 'lagret'); },
   async swap() { const { pg } = await mitt(); await go(pg, 'camp'); await close(pg); await drag(pg, 60); await shot(pg, 'lagret-rullad'); await tapRect(pg, 'swap_ekorre'); await shot(pg, 'byt-in'); await tapRect(pg, 'swapout_skramma'); await shot(pg, 'efter-byte'); console.log(await ev(pg, () => window.__sh.S.party.join(','))); },
+  async rekryt() { const { pg } = await mitt(); await show(pg, 'recruit', { id: 'gravling' }); await ev(pg, () => window.__sh.ST.addHero('gravling')); await shot(pg, 'rekryt'); await tapRect(pg, 'recruitTake'); await shot(pg, 'rekryt-byt'); await tapRect(pg, 'swapout_skramma'); await shot(pg, 'rekryt-klar'); console.log(await ev(pg, () => window.__sh.S.party.join(',') + ' modal=' + window.__sh.G.modal)); },
   async hjalte() { const { pg } = await mitt(); await go(pg, 'camp'); await close(pg); await show(pg, 'hero', { id: 'igel' }); await shot(pg, 'hjalte'); },
   async butikny() { const { pg } = await ctx(); await ev(pg, () => { const { S, GUIDE_DONE } = window.__sh; S.guide = GUIDE_DONE; }); await go(pg, 'shop'); await shot(pg, 'butik-ny'); },
   async smed() { const { pg } = await mitt(); await show(pg, 'offer', { k: 'lyktsmed' }); await shot(pg, 'erbj-smed'); await close(pg); await show(pg, 'offer', { k: 'startkaravan' }); await shot(pg, 'erbj-start'); },
