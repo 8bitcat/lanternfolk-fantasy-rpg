@@ -416,7 +416,7 @@ const STEPS = [
   { del: 3, scr: 'battle', rect: 'hero_igel', t: ['Next: Sir Bristle. Tap him.', 'Nu Sir Tagg. Tryck på honom.'], wait: () => window.__sh?.B?.phase === 'pick' },
   { del: 3, scr: 'battle', rect: 'ab_roll', t: ['Tap Spike Roll: double damage on slimy enemies!', 'Tryck på Taggrulle: dubbel skada mot slemmiga fiender!'] },
   { del: 3, scr: 'battle', rect: 'foe_0', t: ['Tap the wolf!', 'Tryck på vargen!'] },
-  { del: 3, scr: 'battle', explain: true, t: ['Slime + spikes = double damage! Win every battle on the road and the village lantern is lit.', 'Slem + taggar = dubbel skada! Vinn alla möten på vägen så tänds byns lykta.'] },
+  { del: 3, scr: 'battle', explain: true, wait: () => { const B = window.__sh?.B; return !!B && !B.anim && (B.phase !== 'won' || B.t - B.endT > 0.6); }, t: ['Slime + spikes = double damage! Win every battle on the road and the village lantern is lit.', 'Slem + taggar = dubbel skada! Vinn alla möten på vägen så tänds byns lykta.'] },
   { del: 4, scr: 'map', rect: 'tab_camp', need: () => S.lit >= 1, t: ['Moss Glade shines! Now tap Camp.', 'Mossgläntan lyser! Tryck nu på Lägret.'] },
   { del: 4, scr: 'camp', rect: 'lantern', t: ['The camp lantern gathers oil, even while you are away. Tap it.', 'Lägrets lykta samlar olja, även när du är borta. Tryck på den.'] },
   { del: 5, scr: 'camp', rect: 'up_igel', t: ['Spend oil to raise Sir Bristle a level. Tap here.', 'Använd oljan till att höja Sir Tagg en nivå. Tryck här.'] },
@@ -438,11 +438,12 @@ export function drawTips(c) {
   const dim = 'rgba(10,14,32,0.66)';
   if (r) { rect(c, 0, 0, V.W, r.y - 2, dim); rect(c, 0, r.y + r.h + 2, V.W, V.H, dim); rect(c, 0, r.y - 2, r.x - 2, r.h + 4, dim); rect(c, r.x + r.w + 2, r.y - 2, V.W, r.h + 4, dim);
     const p = Math.floor(G.t * 4) % 2; rect(c, r.x - 3 - p, r.y - 3 - p, r.w + 6 + p * 2, 1, PAL.lykt1); rect(c, r.x - 3 - p, r.y + r.h + 2 + p, r.w + 6 + p * 2, 1, PAL.lykt1); rect(c, r.x - 3 - p, r.y - 3 - p, 1, r.h + 6 + p * 2, PAL.lykt1); rect(c, r.x + r.w + 2 + p, r.y - 3 - p, 1, r.h + 6 + p * 2, PAL.lykt1);
-  } else rect(c, 0, 0, V.W, V.H, dim);
+  } else rect(c, 0, 0, V.W, V.H, st.scr === 'battle' ? 'rgba(10,14,32,0.35)' : dim);
   // texten ovanför eller under
   const lines = wrap(L(st.t), V.cw - 40), bh = lines.length * LINE + 38, bw = V.cw - 24;
   const below = !r || r.y < V.H / 2;
-  const by = r ? (below ? Math.min(V.H - V.bot - bh - 8, r.y + r.h + 14) : Math.max(V.top + 4, r.y - bh - 14)) : V.H / 2 - bh / 2;
+  // m1: en förklaring i striden ligger ovanför scenen, så att den aldrig täcker figurerna
+  const by = r ? (below ? Math.min(V.H - V.bot - bh - 8, r.y + r.h + 14) : Math.max(V.top + 4, r.y - bh - 14)) : st.scr === 'battle' ? V.top + 28 : V.H / 2 - bh / 2;
   const bx = V.cx + 12;
   panel(c, bx, by, bw, bh, 'gold');
   lines.forEach((l, i) => text(c, l, bx + bw / 2, by + 6 + i * LINE, { align: 'c', color: PAL.natt5 }));

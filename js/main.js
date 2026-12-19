@@ -198,6 +198,7 @@ G.onScreen = (s) => {
   if (s === 'map') { tipStep(11); }
   if (s === 'friends') G.st8('vanner_oppnad');
 };
+G.holdEnd = () => S.guide === 7;   // m1: segern väntar tills spelaren har läst förklaringen om kombinationen
 G.onMapPage = (pg) => { music(pg === 1 ? 'frost' : 'map'); if (pg === 1) G.st8('frost_kartsida'); };
 G.onBattleTip = (kind, val) => {
   const g = S.guide;

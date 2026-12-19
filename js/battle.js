@@ -31,7 +31,8 @@ function makeFoe(key, lv, i) {
 export function foesFor(k, n, last, seed) {
   const v = VILLAGES[k], r = rng(seed), lv = v.lv + (last ? 1 : 0);
   if (last && v.boss) return [makeFoe(v.boss, lv, 0), makeFoe(v.foes[0], lv - 1, 1)];
-  if (k === 1 && n === 0) return [makeFoe('varg', lv, 0)];   // guidens första möte: en skuggvarg
+  // guidens första möte: en skuggvarg som slemmet och taggrullen fäller tillsammans (m1)
+  if (k === 1 && n === 0) { const f = makeFoe('varg', lv, 0); f.hp = f.max = 18; return [f]; }
   const count = k === 1 && n === 0 ? 1 : k <= 2 ? 2 : Math.min(3, 2 + (r() < 0.45 + n * 0.1 ? 1 : 0));
   return Array.from({ length: count }, (_, i) => makeFoe(v.foes[Math.floor(r() * v.foes.length)], lv, i));
 }
@@ -211,7 +212,7 @@ function tick(dt) {
     if (B.t - a.t >= a.d) { B.anim = null; if (check()) return; if (B.phase === 'enemy') { B.ei++; B.wait = B.t + 0.12; } else nextHero(); }
     return;
   }
-  if (B.phase === 'won' || B.phase === 'lost') { if (B.t - B.endT > 1.1 && !B.ended) { B.ended = true; finish(); } return; }
+  if (B.phase === 'won' || B.phase === 'lost') { if (B.t - B.endT > 1.1 && !B.ended && !G.holdEnd?.()) { B.ended = true; finish(); } return; }
   if (B.phase === 'enemy') {
     if (B.t < B.wait) return;
     while (B.ei < B.foes.length && (B.foes[B.ei].down || B.foes[B.ei].st.stun > 0 || B.foes[B.ei].st.sleep > 0)) {
