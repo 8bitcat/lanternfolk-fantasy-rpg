@@ -87,7 +87,7 @@ export function setParty(id) {    // byt in/ut i gruppen
   if (!S.heroes[id]) return false;
   const i = S.party.indexOf(id);
   if (i >= 0) { if (S.party.length <= 1) return false; S.party.splice(i, 1); }
-  else { if (S.party.length >= partySize()) return false; S.party.push(id); }
+  else { if (S.party.length >= partySize() || onExped(id)) return false; S.party.push(id); }
   persist(); return true;
 }
 export const treeSteps = (id) => TREE_LV.filter((l) => (S.heroes[id]?.lvl || 0) >= l).length;
@@ -246,3 +246,35 @@ export function ensureStart() {
 }
 export const usePotion = () => { if (S.potions <= 0) return false; S.potions--; persist(); return true; };
 export { MIN, H, DAY, ITEMS, itemCost };
+
+// ---------- s6: Midvinterfesten 20 dec–6 jan: festlyktor från vägarna och festvägen, häng dem i byarna ----------
+export const FEST = { from: '2026-12-20', to: '2027-01-06', goal: 5 };
+export const festOn = () => { const t = today(); return t >= FEST.from && t <= FEST.to; };
+export function fest() { if (!S.fest) S.fest = { lyktor: 0, hung: [], day: '', red: false }; return S.fest; }
+export const festRoadOpen = () => festOn() && fest().day !== today() && S.lit >= 1;
+export function hangLantern(k) {
+  const f = fest();
+  if (f.lyktor < 1 || f.hung.includes(k) || k < 0 || k > S.lit) return false;
+  f.lyktor--; f.hung.push(k);
+  if (f.hung.length >= FEST.goal && !f.red) { f.red = true; S.oil += 500; }
+  persist(); return true;
+}
+
+// ---------- s2: expeditioner för följeslagare som stannar i lägret ----------
+export const EXPED = [{ h: 1, mul: 1 }, { h: 4, mul: 3.4 }, { h: 8, mul: 6 }];
+export function exped() { if (!S.exped) S.exped = {}; return S.exped; }
+export const onExped = (id) => !!exped()[id];
+export const expedLeft = (id) => { const e = exped()[id]; return e ? Math.max(0, e.t0 + e.h * H - now()) : 0; };
+export const expedHome = (id) => onExped(id) && expedLeft(id) <= 0;
+export const anyExpedHome = () => Object.keys(exped()).some(expedHome);
+export const expedOil = (id, h) => Math.round((40 + 8 * (S.heroes[id]?.lvl || 1)) * (EXPED.find((e) => e.h === h)?.mul || 1));
+export const canExped = (id) => !!S.heroes[id] && !S.party.includes(id) && !onExped(id);
+export function sendExped(id, h) { if (!canExped(id)) return false; exped()[id] = { t0: now(), h }; persist(); return true; }
+export function takeExped(id) {
+  if (!expedHome(id)) return null;
+  const e = exped()[id]; delete S.exped[id];
+  const oil = expedOil(id, e.h); S.oil += oil;
+  const drop = e.h >= 4 ? randomDrop(Math.max(1, S.lit) + (e.h >= 8 ? 1 : 0)) : null;
+  if (drop) S.inv.push(drop);
+  persist(); return { oil, drop, h: e.h };
+}

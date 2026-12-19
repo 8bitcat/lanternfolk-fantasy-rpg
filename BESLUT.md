@@ -38,3 +38,11 @@ Varje öppen fråga fick det rekommenderade valet (startfilen: «fråga aldrig C
   - m7 Efter guiden pekar en lapp i taget på Gåva och Dagens väg.
   - a1 Närstrid springer fram till målet och tillbaka; a2 träffen studsar 3 punkter och blinkar vitt, scenen skakar vid tunga slag, kombinationen fryser 0,15 s; a3 tal staplas och KOMBO hålls innanför kanten; a4 bossen främst, hjälparna bakom, kallade fiender springer in med stjärnor; a5 karavanen vandrar 0,8 s på kartan och striden tonas in i tre steg; a6 olja flyger till räknaren och till segertalet, nivåer får hopp och stjärnor; a7 egna projektiler (slem, pil, fjäder, snöboll, ekollon); a8 byn tänds på kartan med växande sken.
   - Översättningar: 86 nya texter på 13 språk (i18n-koll utan fel). Push: repot tillhör 8bitcat, gh står på carlpalsson – pushat med 8bitcats nyckel utan att byta konto.
+
+- **2026-12-19 · 1.0.2 (självuppdatering) – Midvinterfesten, expeditioner, köpflödet mäts, kortare väg efter reträtt.**
+  - p1 Mätning: kop_start, kop_avbrutet, kop_fel, kop_vantar, varifrån butiken öppnas (butik_fran_flik/olja) och varifrån köpet görs (kop_fran_butik/erbjudande/retratt/lykta/lagret).
+  - p3 Reträtten visar den svagaste i gruppen och «Höj X till nivå Y» när oljan räcker. Annars visas Kruka och Startkaravanen. «Inte tillräckligt med olja» är nu rutan «Mer olja» med «Vandra en väg» och Kruka.
+  - p4 En full lykta i Lägret visar «Full! ×2 med Lyktsmeden →» tills förrådet är köpt.
+  - s6 Midvinterfesten 20 dec–6 jan: varje seger på en väg ger en festlykta och festvägen ger tre (ett möte om dagen). Häng 5 i byarna, så bär karavanen en röd lykta och får 500 olja. Rekommenderat val: inget nytt köp till festen.
+  - s2 Expeditioner: följeslagare utanför gruppen går ut i 1, 4 eller 8 timmar och får (40 + 8 × nivå) olja per timmes takt. Med 4 och 8 timmar följer utrustning med. En prick på Lägret visar när någon är hemma. Rekommenderat val: guiden ändras inte, eftersom rutorna förklarar sig själva och har en prick.
+  - Översättningar: 33 nya texter på 13 språk (i18n-koll utan fel; tyska bilderna kollade).

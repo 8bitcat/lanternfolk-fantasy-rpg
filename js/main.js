@@ -8,12 +8,12 @@ import * as ST from './state.js';
 import {
   S, isNew, persist, markDay, markSession, touch, owns, today, ensureStart, nick, skip, now, pending, startRoad, roadWin, roadLose,
   nextVillage, allLit, countWin, countLoss, randomDrop, collectCamp, campFull, upgrade, dailyRoad, dailyOpen, dailyLevel, dailyWin,
-  giantOpen, giantLevel, giantTry, giantWin, offerDue, markOffer, dayNum, treeSteps, partySize,
+  giantOpen, giantLevel, giantTry, giantWin, offerDue, markOffer, dayNum, treeSteps, partySize, festOn, fest, festRoadOpen, onExped, expedLeft,
 } from './state.js';
 import { HEROES, VILLAGES, ACHS, DAILY_FOES, fightsOn, ITEM } from './data.js';
 import { checkAch } from './mal.js';
 import { gcStart, gcCheck } from './gamecenter.js';
-import { drawScreen, productName, vName, heroName } from './screens.js';
+import { drawScreen, productName, vName, heroName, fmtTime } from './screens.js';
 import { drawModal, drawTips, tipStep, guideOn, GUIDE_DONE } from './modals.js';
 import { startBattle, foesFor, endBattle, B, _battle } from './battle.js';
 import { unlock, music, play, miljo } from './sound.js';
@@ -80,6 +80,7 @@ function roadFight0() {
       countWin(res.combos);
       if (res.combos) G.st8('kombination');
       const out = roadWin(res.hp, oil, drop);
+      if (festOn()) { fest().lyktor++; persist(); }   // s6: varje seger på en väg ger en festlykta under festen
       afterGuideWin();
       if (first) { G.st8('forsta_vinst'); }
       report();
@@ -143,6 +144,22 @@ G.goDaily = () => {
     onLose: () => { countLoss(); dailyHp = null; G.show('lost', { fled: !!B?.fled }); },
   });
 };
+// s6: festvägen, ett möte om dagen under Midvinterfesten, ger tre festlyktor
+G.goFest = () => {
+  if (!festRoadOpen()) return;
+  const lv = dailyLevel() + 1, keys = S.lit >= 6 ? ['frostvarg', 'isfjaril', 'isspoke'] : ['varg', 'fjaril', 'fladder'];
+  G.st8('fest_vag');
+  startBattle({
+    kind: 'fest', k: Math.max(1, S.lit), n: 0, total: 1, region: S.lit >= 6 ? 1 : 0, title: L(['Midwinter road', 'Festvägen']),
+    foes: keys.map((key, i) => _battle.makeFoe(key, lv, i)), hp: null,
+    onWin: (res) => {
+      countWin(res.combos); const f = fest(); f.lyktor += 3; f.day = today(); persist(); report();
+      G.go('map'); play('gift'); G.st8('fest_vag_klar');
+      G.show('reward', { icon: 'lantern', title: L(['Midwinter road done!', 'Festvägen klar!']), body: L(['+3 festival lanterns. Tap Midwinter Festival on the map to hang them in the villages.', '+3 festlyktor. Tryck på Midvinterfesten på kartan för att hänga dem i byarna.']) });
+    },
+    onLose: () => { countLoss(); G.show('lost', { fled: !!B?.fled }); },
+  });
+};
 G.goGiant = () => {
   if (!giantOpen()) return;
   giantTry(); G.st8('jatte_forsok');
@@ -177,6 +194,7 @@ G.upgrade = (id) => {
 // u3/m6: ta med direkt om det finns plats, annars välja vem som går till lägret
 G.swapIn = (id) => {
   if (S.party.includes(id)) return;
+  if (onExped(id)) { say1(L(['{0} is on an expedition. Back in {1}.', '{0} är på expedition. Hemma om {1}.'], heroName(id), fmtTime(expedLeft(id))), 'bad'); return; }
   if (S.party.length < partySize()) { S.party.push(id); persist(); play('equip'); say1(L(['{0} joined the party.', '{0} gick med i gruppen.'], heroName(id))); return; }
   if (G.modal) G.over('swap', { id }); else G.show('swap', { id });
 };

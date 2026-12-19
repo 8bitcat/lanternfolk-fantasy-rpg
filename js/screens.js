@@ -9,7 +9,7 @@ import * as A from './art.js';
 import { HEROES, VILLAGES, REGIONS, PRODUCTS, SHOP_ORDER, LAST_VILLAGE, fightsOn } from './data.js';
 import {
   S, persist, ownedHeroes, stat, power, upCost, upgrade, treeSteps, campOil, campCap, campRate, campFull, campFullAt, collectCamp, now,
-  giftReady, dailyOpen, dailyRoad, giantOpen, giantState, owns, offerLeft, nick, today, canUpgradeAny, partySize, allLit,
+  giftReady, dailyOpen, dailyRoad, giantOpen, giantState, owns, offerLeft, nick, today, canUpgradeAny, partySize, allLit, festOn, fest, festRoadOpen, onExped, expedLeft, expedHome, anyExpedHome, exped,
 } from './state.js';
 import { drawBattle } from './battle.js';
 import { buy, restore, priceText, hasProduct } from './shop.js';
@@ -93,7 +93,7 @@ export function drawTabs(c) {
     A.icon(c, ic, x + tw / 2 - 8, y + 6 + (down ? 1 : 0));
     text(c, fit(L(name), tw - 4), x + tw / 2, y + 23, { align: 'c', color: on ? PAL.natt5 : PAL.lykt1 });
     R('tab_' + id, x, y, tw, TABS);
-    const d = (id === 'camp' && (campFull() || (S.lit > 0 && canUpgradeAny()))) || (id === 'shop' && ['startkaravan', 'lyktsmed', 'frostpaket'].some((k) => offerLeft(k) > 0 && !owns(k)));
+    const d = (id === 'camp' && (campFull() || anyExpedHome() || (S.lit > 0 && canUpgradeAny()))) || (id === 'shop' && ['startkaravan', 'lyktsmed', 'frostpaket'].some((k) => offerLeft(k) > 0 && !owns(k)));
     if (d) dot(c, x + tw - 12, y + 6);
   });
 }
@@ -140,6 +140,7 @@ SCR.map = (c) => {
     if (on) { const gr = la < 1.2 ? Math.max(6, Math.round(6 + (la - 0.4) * 20)) : 22; blit(c, A.glowSpr(gr, fr), x - gr - 1, y - 8); }
     blit(c, A.villageSpr(lit && la > 0.4, false, fr), x - 15, y - 20);
     if (la > 0.4 && la < 1.8) for (let s2 = 0; s2 < 5; s2++) { const an = G.t * 2 + s2 * 1.26; blit(c, A.starSpr(s2 % 2), x + Math.cos(an) * 20 - 2, y - 10 + Math.sin(an) * 10); }
+    if (S.fest?.hung?.includes(k)) festLantern(c, x + 11, y - 22 + Math.round(Math.sin(G.t * 2 + k) * 1));
     const lab = vName(k), lw = textW(lab);
     text(c, lab, x - lw / 2, y + 7, { color: lit ? PAL.lykt1 : next ? PAL.vit : PAL.natt0, outline: PAL.natt5 });
     if (VILLAGES[k].boss && !lit) A.icon(c, 'skull', x + 8, y - 26);
@@ -159,6 +160,7 @@ SCR.map = (c) => {
     }
     shadow(c, cx + 2, cy + 2, 6, 1);
     blit(c, A.heroSpr(S.party[0] || 'igel', G.walk ? Math.floor(G.t * 8) % 2 : fr), cx - 10, cy - 22 - (G.walk ? Math.floor(G.t * 8) % 2 : 0));
+    if (S.fest?.red) festLantern(c, cx + 8, cy - 26);
   }
   c.restore();
   // m7: efter guiden pekar en lapp i taget på dagens gåva och dagens väg, sedan på byarnas affär (u2)
@@ -191,9 +193,22 @@ SCR.map = (c) => {
   button(c, a.x + 4, y, bw, 22, L(['Daily road', 'Dagens väg']), () => { if (!S.seen.tipDaily) { S.seen.tipDaily = 1; persist(); } G.show('daily'); }, { kind: dOpen ? 'moss' : 'night', icon: 'sun', dot: dOpen, disabled: S.lit < 1, onDisabled: () => say1(L(['Light your first village to open the daily road.', 'Tänd din första by så öppnas dagens väg.']), 'bad') });
   button(c, a.x + 8 + bw, y, bw, 22, L(['Night Giant', 'Nattjätten']), () => G.show('giant'), { kind: gOpen ? 'red' : 'night', icon: 'giant', dot: gOpen, disabled: S.lit < 2, onDisabled: () => say1(L(['Light two villages to meet the weekly Night Giant.', 'Tänd två byar så möter du veckans Nattjätte.']), 'bad') });
   R('daily', a.x + 4, y, bw, 22);
+  // s6: Midvinterfesten
+  if (festOn() && S.lit >= 1) {
+    const f = fest(), lab = fit(`${L(['Midwinter Festival', 'Midvinterfesten'])} · ${f.lyktor}`, a.w - 40);
+    button(c, a.x + 4, y + 26, a.w - 8, 24, lab, () => G.show('fest'), { kind: 'gold', icon: 'lantern', dot: festRoadOpen() || f.lyktor > 0 && f.hung.length < S.lit });
+    R('fest', a.x + 4, y + 26, a.w - 8, 24);
+  }
   if (note) mapNote(c, note);
   void dailyRoad; void giantState;
 };
+
+// s6: en röd festlykta, 5×7 bildpunkter, med ett guldsken
+export function festLantern(c, x, y) {
+  rect(c, x + 2, y - 2, 1, 2, PAL.kontur);
+  rect(c, x, y, 5, 7, PAL.rod3); rect(c, x + 1, y + 1, 3, 5, PAL.rod1); rect(c, x + 1, y + 1, 1, 4, PAL.rod0);
+  rect(c, x + 2, y + 3, 1, 1, PAL.lykt1); rect(c, x + 1, y + 7, 3, 1, PAL.lykt4);
+}
 
 const NOTE = {
   gift: ['A gift waits every day. Tap Gift!', 'En gåva väntar varje dag. Tryck på Gåva!'],
@@ -247,8 +262,14 @@ SCR.camp = (c) => {
   R('collect', a.x + a.w - 66, y + 5, 58, 20);
   y += 34;
   // följeslagarna
-  text(c, L(['Companions · party {0}/{1}', 'Följeslagare · gruppen {0}/{1}'], S.party.length, partySize()), a.x + 6, y, { color: PAL.lykt1 });
-  y += 11;
+  text(c, L(['Companions · party {0}/{1}', 'Följeslagare · gruppen {0}/{1}'], S.party.length, partySize()), a.x + 6, y + 6, { color: PAL.lykt1 });
+  // s2: expeditionerna, för dem som stannar i lägret
+  if (ownedHeroes().length > S.party.length || Object.keys(exped()).length) {
+    const nOut = Object.keys(exped()).length, home = anyExpedHome(), ew = 92;
+    button(c, a.x + a.w - ew - 4, y, ew, 20, fit(home ? L(['Back home!', 'Hemma!']) : nOut ? L(['Expeditions · {0}', 'Expeditioner · {0}'], nOut) : L(['Expeditions', 'Expeditioner']), ew - 22), () => { G.st8('exped_oppnad'); G.show('exped'); }, { kind: home ? 'go' : 'night', icon: 'map', dot: home });
+    R('exped', a.x + a.w - ew - 4, y, ew, 20);
+  }
+  y += 23;
   const list = ownedHeroes(), rowH = 38;
   const off = scroll(c, 'camp', a.x, y, a.w, a.y + a.h - y, list.length * rowH + 4);
   list.forEach((id, i) => {
@@ -266,7 +287,13 @@ SCR.camp = (c) => {
     if (inP) text(c, fit(`✓ ${L(['In the party', 'I gruppen'])}`, txtW - 32), x + 58, yy + 24, { color: PAL.gras4 });
     hit(x, yy, w - upW - swW - 6, rowH - 3, () => G.show('hero', { id }));
     R('herocard_' + id, x, yy, w - upW - swW - 6, rowH - 3);
-    if (!inP) {
+    if (!inP && onExped(id)) {
+      const sx = x + w - upW - swW - 4, back = expedHome(id);
+      button(c, sx, yy + 3, swW, 30, '', () => G.show('exped'), { kind: back ? 'go' : 'dark' });
+      text(c, back ? L(['Home!', 'Hemma!']) : L(['Away', 'Borta']), sx + swW / 2, yy + 7, { align: 'c', color: back ? PAL.natt5 : PAL.lykt1 });
+      if (!back) text(c, fmtTime(expedLeft(id)), sx + swW / 2, yy + 18, { align: 'c', color: PAL.natt0 });
+      R('swap_' + id, sx, yy + 3, swW, 30);
+    } else if (!inP) {
       const sx = x + w - upW - swW - 4;
       button(c, sx, yy + 3, swW, 30, fit(S.party.length < partySize() ? L(['Take', 'Ta med']) : L(['Swap in', 'Byt in']), swW - 6), () => G.swapIn?.(id), { kind: 'night' });
       R('swap_' + id, sx, yy + 3, swW, 30);

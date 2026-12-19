@@ -10,11 +10,11 @@ import * as A from './art.js';
 import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, fightsOn, CAMP } from './data.js';
 import {
   S, persist, stat, power, upCost, treeSteps, setParty, partySize, equip, unequip, autoEquip, buyItem, giftReady, giftDay, takeGift,
-  dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate,
+  dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate, fest, festRoadOpen, hangLantern, FEST, EXPED, exped, onExped, expedLeft, expedHome, expedOil, canExped, sendExped, takeExped, ownedHeroes,
 } from './state.js';
 import { achDone, achCount } from './mal.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
-import { fmtTime, fmtN, fit, vName, heroName, productName, productDesc, doBuy, shopChips, chipRows, chip } from './screens.js';
+import { fmtTime, fmtN, fit, vName, heroName, productName, productDesc, doBuy, shopChips, chipRows, chip, festLantern } from './screens.js';
 import { priceText, restore } from './shop.js';
 import { notisOn, setNotis, askOnce, declineAsk } from './notify.js';
 import { soundOn, musicOn, setSfx, setMusic, play } from './sound.js';
@@ -51,6 +51,7 @@ M.hero = (c) => {
   else { text(c, fit(L(['Raise to level {0}', 'Höj till nivå {0}'], h.lvl + 1), bw - 6), r.x + bw / 2, y + 5, { align: 'c', color: upOk ? PAL.natt5 : PAL.sten2 }); text(c, `${fmtN(cost)} ${L(['oil', 'olja'])}`, r.x + bw / 2, y + 16, { align: 'c', color: upOk ? PAL.ink2 : PAL.natt1 }); }
   G.rects.heroUp = { x: r.x, y, w: bw, h: 30 };
   button(c, r.x + bw + 6, y, bw, 30, inP ? L(['In the party', 'I gruppen']) : L(['Take along', 'Ta med']), () => {
+    if (!inP && onExped(id)) { say1(L(['{0} is on an expedition. Back in {1}.', '{0} är på expedition. Hemma om {1}.'], heroName(id), fmtTime(expedLeft(id))), 'bad'); return; }
     if (!inP && S.party.length >= partySize()) { G.over('swap', { id }); return; }
     if (!setParty(id)) say1(L(['The party needs at least one companion.', 'Gruppen behöver minst en följeslagare.']), 'bad');
     else play('equip');
@@ -287,6 +288,78 @@ M.needOil = (c) => {
   button(c, r.x + bw + 6, r.y + r.h - 54, bw, 26, fit(`${productName('olja')} ${priceText('olja')}`, bw - 6), async () => { if ((await doBuy('olja', d.from || 'olja_saknas')) === 'ok') close(); }, { kind: 'go' });
   button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 22, 'OK', close, { kind: 'night' });
   G.rects.needOilBuy = { x: r.x + bw + 6, y: r.y + r.h - 54, w: bw, h: 26 };
+};
+
+// ---------- s2: expeditioner ----------
+M.exped = (c) => {
+  const ids = ownedHeroes().filter((id) => !S.party.includes(id) || onExped(id));
+  const r = modal(c, 222, 400, L(['Expeditions', 'Expeditioner']), close, 'night');
+  let y = r.y + 2;
+  y += para(c, L(['Companions who stay in camp can go out. 4 and 8 hours also bring back gear.', 'Följeslagare som stannar i lägret kan gå ut. 4 och 8 timmar ger också utrustning.']), r.x, y, r.w, { color: PAL.natt0, align: 'c' }) * LINE + 4;
+  if (!ids.length) para(c, L(['Everyone is in the party. Companions you leave in camp can go on expeditions.', 'Alla är med i gruppen. Följeslagare du lämnar i lägret kan gå på expedition.']), r.x, y + 10, r.w, { color: PAL.lykt1, align: 'c' });
+  const rowH = 52, off = scroll(c, 'exped', r.x - 2, y, r.w + 4, r.y + r.h - 28 - y, ids.length * rowH);
+  ids.forEach((id, i) => {
+    const yy = y + i * rowH - off, e = exped()[id], back = expedHome(id);
+    panel(c, r.x, yy, r.w, rowH - 4, back ? 'gold' : 'dark');
+    A.heroFace(c, id, r.x + 3, yy + 4);
+    const ink = back ? PAL.natt5 : PAL.lykt1;
+    text(c, fit(`${heroName(id)} · ${L(['Lv {0}', 'Nv {0}'], S.heroes[id].lvl)}`, r.w - 30), r.x + 25, yy + 4, { color: ink });
+    if (e && back) {
+      text(c, fit(L(['Back with {0} oil!', 'Hemma med {0} olja!'], fmtN(expedOil(id, e.h))) + (e.h >= 4 ? ' + ' + L(['gear', 'utrustning']) : ''), r.w - 30), r.x + 25, yy + 14, { color: PAL.ink2 });
+      button(c, r.x + 6, yy + 24, r.w - 12, 22, L(['Collect', 'Hämta']), () => {
+        const res = takeExped(id); if (!res) return;
+        play('oil'); G.oilFly = { t0: G.t, n: res.oil }; G.st8('exped_hemma');
+        say1(L(['+{0} lantern oil', '+{0} lyktolja'], fmtN(res.oil)) + (res.drop ? ' · ' + L(ITEM[res.drop].n) : ''));
+      }, { kind: 'go', icon: 'oil' });
+      G.rects['expTake_' + id] = { x: r.x + 6, y: yy + 24, w: r.w - 12, h: 22 };
+    } else if (e) {
+      text(c, fit(L(['Out for {0} h · back in {1}', 'Ute i {0} tim · hemma om {1}'], e.h, fmtTime(expedLeft(id))), r.w - 30), r.x + 25, yy + 14, { color: PAL.natt0 });
+      const p = 1 - expedLeft(id) / (e.h * 3600e3);
+      rect(c, r.x + 6, yy + 31, r.w - 12, 6, PAL.natt4); rect(c, r.x + 6, yy + 31, Math.round((r.w - 12) * p), 6, PAL.lykt2);
+      const wx = r.x + 6 + Math.round((r.w - 20) * p);
+      blit(c, A.heroSpr(id, Math.floor(G.t * 4) % 2), wx - 6, yy + 18);
+    } else {
+      text(c, fit(L(['Choose how long:', 'Välj hur länge:']), r.w - 30), r.x + 25, yy + 14, { color: PAL.natt0 });
+      const bw = Math.floor((r.w - 12 - 8) / 3);
+      EXPED.forEach((o, j) => {
+        const bx = r.x + 6 + j * (bw + 4);
+        button(c, bx, yy + 24, bw, 22, '', () => { if (sendExped(id, o.h)) { play('equip'); G.st8('exped_' + o.h + 'h'); say1(L(['{0} set out.', '{0} gav sig av.'], heroName(id))); } }, { kind: 'night' });
+        text(c, `${o.h} ${L(['h', 'tim'])}`, bx + bw / 2, yy + 26, { align: 'c', color: PAL.lykt1 });
+        text(c, `+${fmtN(expedOil(id, o.h))}`, bx + bw / 2, yy + 36, { align: 'c', color: PAL.lykt2 });
+        G.rects[`expGo_${id}_${o.h}`] = { x: bx, y: yy + 24, w: bw, h: 22 };
+      });
+    }
+  });
+  endScroll(c);
+  button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 22, 'OK', close, { kind: 'go' });
+};
+
+// ---------- s6: Midvinterfesten ----------
+M.fest = (c) => {
+  const f = fest(), ks = Array.from({ length: S.lit + 1 }, (_, i) => i);
+  const r = modal(c, 220, 380, L(['Midwinter Festival', 'Midvinterfesten']), close, 'night');
+  let y = r.y + 2;
+  y += para(c, L(['Until 6 January. Every road win gives a festival lantern, and the Midwinter road gives three. Hang {0} in the villages and the caravan gets a red lantern and 500 oil.', 'Till 6 januari. Varje seger på en väg ger en festlykta, och festvägen ger tre. Häng {0} i byarna så får karavanen en röd lykta och 500 olja.'], FEST.goal), r.x, y, r.w, { color: PAL.natt0, align: 'c' }) * LINE + 4;
+  const cnt = fit(L(['{0} to hang · {1}/{2} hung', '{0} att hänga · {1}/{2} hängda'], f.lyktor, Math.min(f.hung.length, FEST.goal), FEST.goal), r.w - 12), cx0 = r.x + Math.round((r.w - textW(cnt) - 8) / 2);
+  festLantern(c, cx0, y + 2);
+  text(c, cnt, cx0 + 8, y + 2, { color: PAL.lykt1 });
+  y += 14;
+  if (f.red) { text(c, L(['The caravan carries the red lantern!', 'Karavanen bär den röda lyktan!']), r.x + r.w / 2, y, { align: 'c', color: PAL.lykt2 }); y += 12; }
+  const open = festRoadOpen();
+  button(c, r.x + 10, y, r.w - 20, 26, open ? L(['Midwinter road (+3)', 'Festvägen (+3)']) : L(['Midwinter road: again tomorrow', 'Festvägen: igen i morgon']), () => { close(); G.goFest?.(); }, { kind: 'red', icon: 'road', disabled: !open });
+  G.rects.festRoad = { x: r.x + 10, y, w: r.w - 20, h: 26 };
+  y += 32;
+  const off = scroll(c, 'fest', r.x - 2, y, r.w + 4, r.y + r.h - 28 - y, ks.length * 26);
+  ks.forEach((k, i) => {
+    const yy = y + i * 26 - off, hung = f.hung.includes(k);
+    panel(c, r.x, yy, r.w, 23, hung ? 'gold' : 'dark');
+    if (hung) festLantern(c, r.x + 6, yy + 7);
+    text(c, fit(vName(k), r.w - 90), r.x + 18, yy + 7, { color: hung ? PAL.natt5 : PAL.lykt1 });
+    if (!hung) button(c, r.x + r.w - 62, yy + 2, 58, 19, L(['Hang', 'Häng']), () => { if (hangLantern(k)) { play('village_lit'); G.st8('fest_hangd'); if (fest().red && fest().hung.length === FEST.goal) say1(L(['The red lantern is yours! +500 oil', 'Den röda lyktan är din! +500 olja'])); } }, { kind: 'go', disabled: f.lyktor < 1, onDisabled: () => say1(L(['Win on a road or take the Midwinter road for more lanterns.', 'Vinn på en väg eller ta festvägen för fler lyktor.']), 'bad') });
+    G.rects['hang_' + k] = { x: r.x + r.w - 62, y: yy + 2, w: 58, h: 19 };
+  });
+  endScroll(c);
+  button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 22, 'OK', close, { kind: 'go' });
 };
 
 // ---------- dagens gåva (sju kort) ----------
