@@ -274,6 +274,52 @@ function statusIcons(c, u, x, y) {
   if (u.st.guard) put(PAL.sten1, '#'); if (u.st.cheer) put(PAL.lykt2, '+'); if (u.st.ward) put(PAL.vat0, 'o'); if (u.st.brk) put(PAL.rod1, 'x'); if (u.st.howl) put(PAL.rod0, '!');
 }
 
+// u1: vad nattvarelserna gör, kort, så att himlen över scenen berättar något
+const FOE_TIP = {
+  howl: ['howls, grows stronger', 'ylar sig starkare'], dust: ['puts one to sleep', 'söver en'], slam: ['hits everyone', 'slår alla'],
+  drain: ['drains life', 'suger liv'], freeze: ['freezes one', 'fryser en'], hit: ['quick', 'snabb'],
+  stag: ['hits all, calls wolves', 'slår alla, kallar vargar'], warden: ['hits all, freezes', 'slår alla, fryser'], giant: ['hits all, calls bats', 'slår alla, kallar fladdermöss'],
+};
+export function foeTip(f) { const t = f.boss ? FOE_TIP[f.kind] || FOE_TIP.giant : FOE_TIP[f.ai] || FOE_TIP.hit; return L(t) + (f.tag === 'shadow' ? L([', weak to light', ', svag mot ljus']) : ''); }
+// turordningen: den som står på tur först, sedan resten av gruppen, sedan nattvarelserna
+function turnOrder() {
+  const q = [], act = B.phase === 'pick' || B.phase === 'target';
+  if (act && B.sel >= 0) q.push(['h', B.sel]);
+  if (act) B.heroes.forEach((u, i) => { if (i !== B.sel && canAct(u)) q.push(['h', i]); });
+  B.foes.forEach((f, i) => { if (!f.down && (B.phase !== 'enemy' || i >= B.ei)) q.push(['f', i]); });
+  if (B.phase === 'enemy') B.heroes.forEach((u, i) => { if (!u.down) q.push(['h', i]); });
+  return q;
+}
+function skyInfo(c, x0, y0, w, h) {
+  if (h < 26) return;
+  const y = y0 + 3;
+  panel(c, x0 + 3, y, w - 6, 21, 'night');
+  const lab = L(['Turn', 'Tur']);
+  text(c, lab, x0 + 8, y + 6, { color: PAL.natt0 });
+  let x = x0 + 13 + textW(lab);
+  turnOrder().forEach(([side, i], k) => {
+    if (x + 20 > x0 + w - 6) return;
+    rect(c, x, y + 2, 20, 17, k === 0 ? PAL.lykt2 : side === 'f' ? PAL.rod2 : PAL.natt1);
+    rect(c, x + 1, y + 3, 18, 15, PAL.natt4);
+    if (side === 'h') A.heroFace(c, B.heroes[i].id, x, y + 3);
+    else { const f = B.foes[i], im = A.foeSpr(f.kind, 0), [fw, fh] = A.foeSize(f.kind); c.drawImage(im, Math.max(0, Math.round(fw / 2 - 9)), Math.max(0, Math.round(fh * 0.12)), 18, 15, x + 1, y + 3, 18, 15); }
+    x += 22;
+  });
+  G.rects.turnOrder = { x: x0 + 3, y, w: w - 6, h: 21 };
+  if (h < 62) return;
+  const seen = new Set();
+  let ly = y + 26;
+  for (const f of B.foes) {
+    if (f.down || seen.has(f.key) || ly > y0 + h - 11) continue;
+    seen.add(f.key);
+    const nm = `${L(f.name)} ${L(['lv', 'nv'])} ${f.lv}`;
+    text(c, nm, x0 + 8, ly, { color: f.boss ? PAL.lykt2 : PAL.lykt1, outline: PAL.natt5 });
+    const rest = wrap(foeTip(f), w - 18 - textW(nm))[0] || '';
+    text(c, rest, x0 + 12 + textW(nm), ly, { color: PAL.natt0, outline: PAL.natt5 });
+    ly += 11;
+  }
+}
+
 // ---------------------------------------------------------------- ritning
 export function drawBattle(c, dt) {
   if (!B) { G.go('map'); return; }
@@ -281,10 +327,11 @@ export function drawBattle(c, dt) {
   if (!B || G.screen !== 'battle') return;
   const top = V.top, W = V.W, cw = V.cw, cx = V.cx;
   // höga skärmar: scenen flyttas ned och himlen fyller ovanför, så att panelen inte får ett tomt hål
-  const extra = Math.max(0, Math.min(150, V.H - V.bot - top - 22 - SCN - 150));
+  // u1: panelen får 178 punkter (större knappar), himlen ovanför scenen visar turordningen och nattvarelserna
+  const extra = Math.max(0, Math.min(150, V.H - V.bot - top - 22 - SCN - 178));
   LAY = { y0: top + 22 + extra, w: cw, x0: cx };
   rect(c, 0, 0, W, V.H, PAL.natt5);
-  if (extra) c.drawImage(A.skySpr(cw, extra, B.foes.some((f) => f.boss)), cx, top + 22);
+  if (extra) { c.drawImage(A.skySpr(cw, extra, B.foes.some((f) => f.boss)), cx, top + 22); skyInfo(c, cx, top + 22, cw, extra); }
   // överraden: vägen och mötet
   rect(c, 0, top, W, 22, PAL.natt4); rect(c, 0, top + 21, W, 1, PAL.natt5);
   text(c, B.title, cx + 6, top + 6, { color: PAL.lykt1 });
@@ -314,8 +361,9 @@ export function drawBattle(c, dt) {
     statusIcons(c, f, x - bw / 2, by - 9);
     const tgt = B.phase === 'target' && abOf(B.heroes[B.sel], B.ab)?.t === 'enemy';
     if (tgt) { const ay = by - 12 + Math.round(Math.sin(B.t * 6) * 2); rect(c, x - 2, ay, 5, 2, PAL.lykt2); rect(c, x - 1, ay + 2, 3, 2, PAL.lykt2); rect(c, x, ay + 4, 1, 1, PAL.lykt2); }
-    hit(x - fw / 2 - 4, y - fh - 12 + fly, fw + 8, fh + 16, () => chooseTarget('f', i), { quiet: !tgt });
-    G.rects['foe_' + i] = { x: x - fw / 2 - 4, y: y - fh - 12 + fly, w: fw + 8, h: fh + 16 };
+    const hw2 = Math.max(fw + 8, 30);
+    hit(x - hw2 / 2, y - fh - 12 + fly, hw2, fh + 16, () => chooseTarget('f', i), { quiet: !tgt });
+    G.rects['foe_' + i] = { x: x - hw2 / 2, y: y - fh - 12 + fly, w: hw2, h: fh + 16 };
   });
   // hjältar (ritas uppifrån och ned så att de längre fram hamnar överst)
   const order = B.heroes.map((h, i) => i).sort((a, b) => heroPos(a)[1] - heroPos(b)[1]);
@@ -354,8 +402,11 @@ export function drawBattle(c, dt) {
   drawPanel(c);
 }
 
+const AB_KIND = { enemy: ['one enemy', 'en fiende'], all: ['all enemies', 'alla fiender'], ally: ['one friend', 'en vän'], party: ['the party', 'gruppen'], self: ['self', 'sig själv'] };
+let BIG = false;
 function drawPanel(c) {
   const y0 = LAY.y0 + SCN, cx = V.cx, cw = V.cw, bot = V.H - V.bot;
+  BIG = bot - y0 >= 176;
   rect(c, 0, y0, V.W, bot - y0 + V.bot, PAL.natt4); rect(c, 0, y0, V.W, 2, PAL.natt5); rect(c, 0, y0 + 2, V.W, 1, PAL.natt2);
   // hjältekorten
   const n = B.heroes.length, gap = 3, cwid = Math.floor((cw - 8 - gap * (n - 1)) / n);
@@ -379,18 +430,24 @@ function drawPanel(c) {
     const prompt = B.phase === 'target' ? (abOf(h, B.ab).t === 'ally' ? L(['Tap a friend to help', 'Tryck på en vän att hjälpa']) : L(['Tap an enemy', 'Tryck på en fiende'])) : L(['{0}: choose an ability', '{0}: välj en förmåga'], L(HEROES[h.id].name));
     text(c, prompt, cx + 6, y, { color: PAL.lykt1 });
     y += 12;
-    const bw = Math.floor((cw - 16) / 3);
+    const bw = Math.floor((cw - 16) / 3), bh = BIG ? 34 : 26;
     ab.forEach((a, i) => {
       const x = cx + 4 + i * (bw + 4), cd = h.cd[i], sel = B.ab === i && B.phase === 'target';
-      button(c, x, y, bw, 26, '', () => chooseAb(i), { kind: sel ? 'go' : cd > 0 ? 'dark' : i === 2 ? 'moss' : 'night' });
+      button(c, x, y, bw, bh, '', () => chooseAb(i), { kind: sel ? 'go' : cd > 0 ? 'dark' : i === 2 ? 'moss' : 'night' });
       const nm = L(a.n), col = sel ? PAL.natt5 : cd > 0 ? PAL.natt0 : i === 2 ? PAL.natt5 : PAL.lykt1;
       const lines = wrap(nm, bw - 6);
-      lines.slice(0, 2).forEach((l, k) => text(c, l, x + bw / 2, y + (lines.length > 1 ? 3 : 8) + k * 10, { align: 'c', color: col }));
+      if (BIG) {
+        // u1: en rad om vad förmågan gör under namnet
+        const sub = cd > 0 ? L(['wait {0}', 'väntar {0}'], cd) : a.combo ? L(['×2 vs slime', '×2 mot slem']) : L(AB_KIND[a.t] || AB_KIND.enemy);
+        const nl = lines.slice(0, 2), y1 = y + (nl.length > 1 ? 3 : 6);
+        nl.forEach((l, k) => text(c, l, x + bw / 2, y1 + k * 10, { align: 'c', color: col }));
+        text(c, wrap(sub, bw - 6)[0] || '', x + bw / 2, y1 + nl.length * 10 + 1, { align: 'c', color: sel ? PAL.ink2 : cd > 0 ? PAL.natt1 : i === 2 ? PAL.gras4 : PAL.natt0 });
+      } else lines.slice(0, 2).forEach((l, k) => text(c, l, x + bw / 2, y + (lines.length > 1 ? 3 : 8) + k * 10, { align: 'c', color: col }));
       if (cd > 0) { rect(c, x + bw - 11, y - 3, 11, 10, PAL.kontur); text(c, String(cd), x + bw - 6, y - 2, { align: 'c', color: PAL.lykt1 }); }
-      G.rects['ab_' + i] = { x, y, w: bw, h: 26 };
-      G.rects['ab_' + a.id] = { x, y, w: bw, h: 26 };
+      G.rects['ab_' + i] = { x, y, w: bw, h: bh };
+      G.rects['ab_' + a.id] = { x, y, w: bw, h: bh };
     });
-    y += 30;
+    y += bh + 4;
     const a = B.ab >= 0 ? abOf(h, B.ab) : ab.find((q, i) => h.cd[i] <= 0) || ab[0];
     const dl = wrap(L(a.d), cw - 12);
     dl.slice(0, 2).forEach((l, k) => text(c, l, cx + 6, y + k * LINE, { color: PAL.natt0 }));
@@ -398,12 +455,17 @@ function drawPanel(c) {
     text(c, B.phase === 'enemy' ? L(['The night creatures attack!', 'Nattvarelserna anfaller!']) : '', V.W / 2, y + 12, { align: 'c', color: PAL.natt0 });
   }
   // kontroller längst ner: dryck, auto, fart, fly
-  const by = bot - 26, bw = Math.floor((cw - 20) / 4);
-  button(c, cx + 4, by, bw, 22, `${S.potions}`, drinkPotion, { kind: 'night', icon: 'potion', disabled: S.potions <= 0 || !h, quiet: S.potions <= 0 });
-  button(c, cx + 8 + bw, by, bw, 22, L(['Auto', 'Auto']), () => { B.auto = !B.auto; S.seen.auto = B.auto; persist(); G.st8(B.auto ? 'auto_pa' : 'auto_av'); }, { kind: B.auto ? 'go' : 'night' });
-  G.rects.auto = { x: cx + 8 + bw, y: by, w: bw, h: 22 };
-  button(c, cx + 12 + bw * 2, by, bw, 22, `${B.speed}×`, () => { B.speed = B.speed === 1 ? 2 : 1; S.seen.speed = B.speed; persist(); }, { kind: B.speed > 1 ? 'go' : 'night', icon: 'speed' });
-  button(c, cx + 16 + bw * 3, by, bw, 22, L(['Flee', 'Fly']), () => { if (B.phase === 'won' || B.phase === 'lost') return; if (!B.sure) { B.sure = B.t; say1(L(['Tap again to flee. The road starts over.', 'Tryck igen för att fly. Vägen börjar om.'])); return; } if (B.t - B.sure > 3) { B.sure = B.t; return; } B.phase = 'lost'; B.fled = true; B.endT = B.t - 1; }, { kind: 'red' });
+  const ch = BIG ? 26 : 22, by = bot - ch - 4, bw = Math.floor((cw - 20) / 4);
+  // u1: «Dryck 3» när det får plats, annars bara siffran
+  const potL = `${L(['Potion', 'Dryck'])} ${S.potions}`, potLab = textW(potL) + 22 <= bw ? potL : `${S.potions}`;
+  button(c, cx + 4, by, bw, ch, potLab, drinkPotion, { kind: 'night', icon: 'potion', disabled: S.potions <= 0 || !h, quiet: S.potions <= 0 });
+  G.rects.potion = { x: cx + 4, y: by, w: bw, h: ch };
+  button(c, cx + 8 + bw, by, bw, ch, L(['Auto', 'Auto']), () => { B.auto = !B.auto; S.seen.auto = B.auto; persist(); G.st8(B.auto ? 'auto_pa' : 'auto_av'); G.onBattleTip?.('auto'); }, { kind: B.auto ? 'go' : 'night' });
+  G.rects.auto = { x: cx + 8 + bw, y: by, w: bw, h: ch };
+  G.rects.speed = { x: cx + 12 + bw * 2, y: by, w: bw, h: ch };
+  G.rects.flee = { x: cx + 16 + bw * 3, y: by, w: bw, h: ch };
+  button(c, cx + 12 + bw * 2, by, bw, ch, `${B.speed}×`, () => { B.speed = B.speed === 1 ? 2 : 1; S.seen.speed = B.speed; persist(); }, { kind: B.speed > 1 ? 'go' : 'night', icon: 'speed' });
+  button(c, cx + 16 + bw * 3, by, bw, ch, L(['Flee', 'Fly']), () => { if (B.phase === 'won' || B.phase === 'lost') return; if (!B.sure) { B.sure = B.t; say1(L(['Tap again to flee. The road starts over.', 'Tryck igen för att fly. Vägen börjar om.'])); return; } if (B.t - B.sure > 3) { B.sure = B.t; return; } B.phase = 'lost'; B.fled = true; B.endT = B.t - 1; }, { kind: 'red' });
 }
 export const battleOn = () => !!B && G.screen === 'battle';
 export function endBattle() { B = null; }

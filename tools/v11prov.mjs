@@ -1,0 +1,101 @@
+// Provbilder för 1.1 (förslagen från apprapporten). node tools/v11prov.mjs [bredd höjd] scen1 scen2 …
+// → prov-v11/<scen>.jpg (git ignorerar mappen). Scener: se SCEN nedan.
+import fs from 'node:fs';
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+const args = process.argv.slice(2);
+const W = /^\d+$/.test(args[0]) ? +args.shift() : 390, H = /^\d+$/.test(args[0]) ? +args.shift() : 844;
+const OUT = 'prov-v11/'; fs.mkdirSync(OUT, { recursive: true });
+const PORT = 9600 + Math.floor(Math.random() * 300);
+const srv = await startServer(PORT);
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const errs = [];
+const VANNER = '{"ok":true,"kod":"482915","vanner":[{"kod":"222333","namn":"Mossy Owl","rang":6,"streak":4,"inne":true}]}';
+async function ctx() {
+  const c = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  await c.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+  await c.route('**/lanternfolk.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: VANNER }));
+  await c.addInitScript(() => { window.__prov = 1; window.__tl = {}; });
+  const pg = await c.newPage();
+  pg.on('pageerror', (e) => errs.push(e.message));
+  await pg.goto(`http://127.0.0.1:${PORT}/index.html?lang=${process.env.LANG8 || 'sv'}&dag=2026-12-19&notch&testkop`);
+  await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 20000 });
+  await pg.waitForTimeout(500);
+  return { c, pg };
+}
+async function shot(pg, name, o = {}) { await pg.waitForTimeout(o.wait ?? 350); await pg.screenshot({ path: `${OUT}${name}.jpg`, type: 'jpeg', quality: 80, scale: 'css' }); console.log('bild', name); }
+const ev = (pg, f, a) => pg.evaluate(f, a);
+// tryck mitt i en namngiven yta (G.rects) med ett riktigt tryck
+async function tapRect(pg, name, tries = 30) {
+  for (let i = 0; i < tries; i++) {
+    const p = await ev(pg, (nm) => { const { G, V } = window.__sh; const r = G.rects[nm]; if (!r) return null; const b = document.getElementById('game').getBoundingClientRect(); return [b.left + (r.x + r.w / 2) * b.width / V.W, b.top + (r.y + r.h / 2) * b.height / V.H]; }, name);
+    if (p) { await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(250); return true; }
+    await pg.waitForTimeout(150);
+  }
+  errs.push('saknar yta ' + name); return false;
+}
+async function tapL(pg, lx, ly) {
+  const p = await ev(pg, ([x, y]) => { const v = window.__sh.V, r = document.getElementById('game').getBoundingClientRect(); return [r.left + x * r.width / v.W, r.top + y * r.height / v.H]; }, [lx, ly]);
+  await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(200);
+}
+const show = (pg, m, d) => ev(pg, ([m, d]) => { const { G } = window.__sh; G.modal = null; G.queue = []; G.show(m, d || null); }, [m, d]);
+const close = (pg) => ev(pg, () => { const { G } = window.__sh; G.modal = null; G.mdata = null; G.queue = []; });
+const go = (pg, s) => ev(pg, (s) => window.__sh.G.go(s), s);
+const waitFor = (pg, f, ms = 30000) => pg.waitForFunction(f, null, { timeout: ms }).catch(() => errs.push('tidsgräns: ' + f.toString().slice(0, 80)));
+const drag = async (pg, dy) => { const b = await ev(pg, () => { const r = document.getElementById('game').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.62]; }); await pg.mouse.move(b[0], b[1]); await pg.mouse.down(); for (let i = 1; i <= 10; i++) await pg.mouse.move(b[0], b[1] - dy * i / 10); await pg.mouse.up(); await pg.waitForTimeout(900); };
+// en spelare som har kommit en bit
+const PROFIL = {
+  mitt: () => {
+    const { S, ST, G, GUIDE_DONE } = window.__sh;
+    S.guide = GUIDE_DONE; S.lit = 4; S.oil = 940; S.potions = 3; S.road = null;
+    S.heroes.igel.lvl = 7; S.heroes.groda.lvl = 7; S.heroes.skramma.lvl = 6;
+    ST.addHero('ekorre'); ST.addHero('rav'); S.heroes.ekorre.lvl = 5; S.heroes.rav.lvl = 4;
+    S.heroes.igel.w = 'w1'; S.heroes.igel.c = 'c1'; S.heroes.groda.w = 'w1'; S.heroes.skramma.c = 'c0';
+    S.inv = ['w2', 'c1', 'w0'];
+    S.stats = { ...S.stats, wins: 19, losses: 2, row: 6, bestRow: 9, combos: 11 };
+    S.days = ['2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19']; S.sessions = 6;
+    S.gift = { i: 3, last: '2026-12-18' }; S.stats.giftRow = 3;
+    S.ach = ['first_win', 'combo', 'village3', 'recruit', 'wins25'].slice(0, 4);
+    S.camp.t = ST.now() - 2.2 * 3600e3; S.seen.campFull = 1; S.offers.startkaravan = ST.now() - 20 * 3600e3; S.offers.lyktsmed = ST.now() - 90 * 3600e3;
+    ST.fillParty(); window.__sh.persist(); G.modal = null; G.queue = [];
+    return { lit: S.lit, party: S.party, heroes: Object.keys(S.heroes) };
+  },
+  frost: () => {
+    const { S, ST, G, GUIDE_DONE } = window.__sh;
+    S.guide = GUIDE_DONE; S.lit = 8; S.oil = 3210; S.potions = 5; S.road = null;
+    for (const id of ['ekorre', 'rav', 'gravling']) ST.addHero(id);
+    for (const [id, l] of [['igel', 15], ['groda', 15], ['skramma', 13], ['ekorre', 14], ['rav', 12], ['gravling', 11]]) S.heroes[id].lvl = l;
+    window.__sh.ST.kop.own.startkaravan = true; ST.addHero('uggla'); S.heroes.uggla.lvl = 14;
+    for (const id of Object.keys(S.heroes)) { S.heroes[id].w = 'w3'; S.heroes[id].c = 'c3'; }
+    S.inv = ['w4', 'c4', 'w3'];
+    S.party = ['igel', 'groda', 'skramma', 'uggla'];
+    S.stats = { ...S.stats, wins: 64, losses: 6, row: 11, bestRow: 14, combos: 40, giants: 1 };
+    S.days = Array.from({ length: 8 }, (_, i) => `2026-12-${String(12 + i).padStart(2, '0')}`); S.sessions = 19;
+    S.gift = { i: 7, last: '2026-12-18' };
+    S.camp.t = ST.now() - 0.5 * 3600e3; S.seen.campFull = 1; S.offers.startkaravan = ST.now() - 9 * 86400e3; S.offers.lyktsmed = ST.now() - 4 * 86400e3;
+    G.mapPage = 1;
+    window.__sh.persist(); G.modal = null; G.queue = [];
+    return { lit: S.lit, party: S.party };
+  },
+};
+
+
+const mitt = async () => { const x = await ctx(); await ev(x.pg, PROFIL.mitt); return x; };
+const frost = async () => { const x = await ctx(); await ev(x.pg, PROFIL.frost); return x; };
+const SCEN = {
+  async strid() { const { pg } = await mitt(); await ev(pg, () => window.__sh.G.goRoad()); await waitFor(pg, () => window.__sh.B?.phase === 'pick'); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'strid', { wait: 500 }); await tapRect(pg, 'ab_0'); await shot(pg, 'strid-mal'); },
+  async boss() { const { pg } = await mitt(); await ev(pg, () => { const { S, G } = window.__sh; S.road = { k: 5, fight: 4, hp: {}, replay: false, oil: 0, drops: [] }; G.goRoad(); }); await waitFor(pg, () => window.__sh.B?.phase === 'pick'); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'boss', { wait: 600 }); },
+  async stridfrost() { const { pg } = await frost(); await ev(pg, () => window.__sh.G.goRoad()); await waitFor(pg, () => window.__sh.B?.phase === 'pick'); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'stridfrost', { wait: 500 }); },
+  async guide() { const { pg } = await ctx(); await tapRect(pg, 'go'); await tapRect(pg, 'hero_groda'); await tapRect(pg, 'ab_slime'); await shot(pg, 'guide-slem'); await tapRect(pg, 'foe_0'); await waitFor(pg, () => window.__sh.B?.phase === 'pick' && window.__sh.G.rects.hero_igel); await tapRect(pg, 'hero_igel'); await tapRect(pg, 'ab_roll'); await tapRect(pg, 'foe_0'); await shot(pg, 'guide-kombo', { wait: 300 }); await shot(pg, 'guide-kombo2', { wait: 500 }); await waitFor(pg, () => !!window.__sh.G.rects.tipNext || !!window.__sh.G.modal, 15000); await shot(pg, 'guide-forklaring', { wait: 300 }); },
+  async karta() { const { pg } = await mitt(); await shot(pg, 'karta'); await ev(pg, () => { window.__sh.S.lit = 4; }); },
+  async kartalast() { const { pg } = await mitt(); await shot(pg, 'karta-last'); },
+  async lagret() { const { pg } = await mitt(); await go(pg, 'camp'); await close(pg); await shot(pg, 'lagret'); },
+  async hjalte() { const { pg } = await mitt(); await go(pg, 'camp'); await close(pg); await show(pg, 'hero', { id: 'igel' }); await shot(pg, 'hjalte'); },
+  async butikny() { const { pg } = await ctx(); await ev(pg, () => { const { S, GUIDE_DONE } = window.__sh; S.guide = GUIDE_DONE; }); await go(pg, 'shop'); await shot(pg, 'butik-ny'); },
+  async smed() { const { pg } = await mitt(); await show(pg, 'offer', { k: 'lyktsmed' }); await shot(pg, 'erbj-smed'); await close(pg); await show(pg, 'offer', { k: 'startkaravan' }); await shot(pg, 'erbj-start'); },
+  async mer() { const { pg } = await mitt(); await show(pg, 'more'); await shot(pg, 'mer'); },
+  async seger() { const { pg } = await mitt(); await ev(pg, () => { const { G } = window.__sh; G.go('map'); G.show('win', { oil: 63, drop: 'w2', combos: 2, left: 2, next: () => {} }); }); await shot(pg, 'seger'); await ev(pg, () => { const { G } = window.__sh; G.modal = null; G.show('lost', { fled: false }); }); await shot(pg, 'retratt'); },
+};
+for (const s of args) { try { await SCEN[s](); } catch (e) { errs.push(s + ': ' + e.message); } }
+console.log(errs.length ? 'FEL: ' + [...new Set(errs)].join(' | ') : 'inga fel');
+await br.close(); srv.close(); process.exit(0);
