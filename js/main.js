@@ -153,7 +153,7 @@ G.goGiant = () => {
 G.collect = () => {
   const n = collectCamp();
   tipStep(9);
-  if (n > 0) { play('oil'); say1(L(['+{0} lantern oil', '+{0} lyktolja'], n)); G.st8('lagret_samlat'); }
+  if (n > 0) { play('oil'); say1(L(['+{0} lantern oil', '+{0} lyktolja'], n)); G.st8('lagret_samlat'); if (!G.modal && offerDue() === 'lyktsmed') setTimeout(() => { if (!G.modal) maybeOffer(); }, 1200); }
   else say1(L(['The lantern is still filling up.', 'Lyktan fylls fortfarande på.']));
 };
 G.upgrade = (id) => {
@@ -194,7 +194,7 @@ G.onScreen = (s) => {
   music(musicFor(s));
   miljo(s === 'camp' ? { lager: 1 } : {});
   if (s === 'shop') G.st8('butik_oppnad');
-  if (s === 'camp') { tipStep(8); G.st8('lagret_oppnat'); if (campFull() && !S.seen.campFull) { S.seen.campFull = 1; persist(); } if (!G.modal) maybeOffer(); }
+  if (s === 'camp') { tipStep(8); G.st8('lagret_oppnat'); if (campFull() && !S.seen.campFull) { S.seen.campFull = 1; persist(); } if (!G.modal && offerDue() !== 'lyktsmed') maybeOffer(); }
   if (s === 'map') { tipStep(11); }
   if (s === 'friends') G.st8('vanner_oppnad');
 };

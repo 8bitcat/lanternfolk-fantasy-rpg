@@ -7,14 +7,14 @@ import { hit, button, iconButton, modal, scroll, endScroll, focusOnly } from './
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import * as A from './art.js';
-import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, fightsOn } from './data.js';
+import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, fightsOn, CAMP } from './data.js';
 import {
   S, persist, stat, power, upCost, treeSteps, setParty, partySize, equip, unequip, autoEquip, buyItem, giftReady, giftDay, takeGift,
-  dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp,
+  dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate,
 } from './state.js';
 import { achDone, achCount } from './mal.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
-import { fmtTime, fmtN, fit, vName, heroName, productName, productDesc, doBuy } from './screens.js';
+import { fmtTime, fmtN, fit, vName, heroName, productName, productDesc, doBuy, shopChips, chipRows, chip } from './screens.js';
 import { priceText, restore } from './shop.js';
 import { notisOn, setNotis, askOnce, declineAsk } from './notify.js';
 import { soundOn, musicOn, setSfx, setMusic, play } from './sound.js';
@@ -268,16 +268,46 @@ M.giant = (c) => {
 const SHOP_ICON = { startkaravan: 'owl', lyktsmed: 'lantern', frostpaket: 'snow', allt: 'crown', olja: 'oil' };
 M.offer = (c) => {
   const k = G.mdata.k;
-  const r = modal(c, 214, 236, productName(k), close, 'gold');
-  rect(c, r.x + r.w / 2 - 15, r.y + 2, 30, 30, PAL.natt5); rect(c, r.x + r.w / 2 - 14, r.y + 3, 28, 28, PAL.natt3); A.icon(c, SHOP_ICON[k] || 'star', r.x + r.w / 2 - 8, r.y + 9);
-  const body = k === 'startkaravan' ? L(['Two villages lit! Luna the Moon Owl heals the whole party, and a 4th place in the party makes the roads easier.', 'Två byar tända! Månugglan Luna läker hela gruppen, och en fjärde plats i gruppen gör vägarna lättare.'])
-    : k === 'lyktsmed' ? L(['The camp lantern is full. With the Lanternsmith\u2019s Store it gathers double oil and holds twice as much, forever.', 'Lägrets lykta är full. Med Lyktsmedens förråd samlar den dubbelt så mycket olja och rymmer dubbelt så mycket, för alltid.'])
-      : L(['The Winter Warden waits ahead. Tuva and Vinja, and the Snowstar gear, are ready to help.', 'Vinterväktaren väntar längre fram. Tuva och Vinja, och Snöstjärnans utrustning, är redo att hjälpa.']);
-  para(c, body, r.x, r.y + 38, r.w, { color: PAL.natt5, align: 'c' });
-  para(c, productDesc(k), r.x, r.y + 92, r.w, { color: PAL.ink2, align: 'c' });
-  if (offerLeft(k) > 0) text(c, L(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], fmtTime(offerLeft(k))), r.x + r.w / 2, r.y + r.h - 62, { align: 'c', color: PAL.rod2 });
-  button(c, r.x + 10, r.y + r.h - 50, r.w - 20, 22, `${productName(k)}  ${priceText(k)}`, async () => { const res = await doBuy(k); if (res === 'ok') G.close(); }, { kind: 'go' });
-  button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 20, L(['Not now', 'Inte nu']), close, { kind: 'night' });
+  const r = modal(c, 214, 232, productName(k), close, 'gold');
+  // u6: visa vad man får i stället för samma mening två gånger
+  const fr = Math.floor(G.t * 2) % 2, mid = r.x + r.w / 2;
+  let y = r.y + 2;
+  rect(c, r.x, y, r.w, 62, PAL.natt4); rect(c, r.x, y, r.w, 1, PAL.natt5);
+  if (k === 'lyktsmed') {
+    const cap = campCap(), capW = cap + CAMP.cap, rate = campRate();
+    blit(c, A.campLantern(1, fr), mid - 62, y + 6);
+    text(c, '→', mid - 4, y + 24, { color: PAL.lykt1, scale: 2 });
+    blit(c, A.campLantern(1, fr), mid + 18, y + 6); blit(c, A.campLantern(1, 1 - fr), mid + 40, y + 6);
+    text(c, fmtN(cap), mid - 50, y + 52, { align: 'c', color: PAL.natt0 });
+    text(c, fmtN(capW), mid + 40, y + 52, { align: 'c', color: PAL.lykt2 });
+    y += 68;
+    text(c, L(['The camp lantern is full!', 'Lägrets lykta är full!']), mid, y, { align: 'c', color: PAL.natt5 });
+    y += 12;
+    text(c, L(['{0} → {1} oil per hour', '{0} → {1} olja i timmen'], rate, rate * 2), mid, y, { align: 'c', color: PAL.ink2 });
+  } else {
+    if (k === 'startkaravan') {
+      // gruppen i dag + Luna på den fjärde platsen
+      const row = S.party.slice(0, 3), x0 = mid - (row.length * 24 + 34) / 2;
+      row.forEach((pid, i) => { shadow(c, x0 + i * 24 + 10, y + 47, 7, 1); blit(c, A.heroSpr(pid, (fr + i) % 2), x0 + i * 24, y + 24); });
+      const lx = x0 + row.length * 24 + 12;
+      text(c, '+', lx - 9, y + 32, { color: PAL.lykt1 });
+      rect(c, lx - 2, y + 20, 24, 32, PAL.lykt4); rect(c, lx - 1, y + 21, 22, 30, PAL.natt3);
+      shadow(c, lx + 10, y + 47, 7, 1); blit(c, A.heroSpr('uggla', fr), lx, y + 24);
+      text(c, L(['4th place', 'plats 4']), lx + 10, y + 7, { align: 'c', color: PAL.lykt2 });
+    } else {
+      ['isbjorn', 'snohare'].forEach((id, i) => { const x = mid - 30 + i * 40; shadow(c, x + 10, y + 50, 8, 1); blit(c, A.heroSpr(id, (fr + i) % 2), x, y + 26); });
+    }
+    y += 68;
+    text(c, k === 'startkaravan' ? L(['Luna heals the whole party.', 'Luna läker hela gruppen.']) : L(['The Winter Warden waits ahead.', 'Vinterväktaren väntar längre fram.']), mid, y, { align: 'c', color: PAL.natt5 });
+    y += 12;
+  }
+  y += 14;
+  const rows = chipRows(shopChips(k), r.w);
+  rows.forEach((row) => { const tw = row.reduce((t, ch) => t + ch.w + 3, -3); let x = mid - tw / 2; for (const ch of row) { chip(c, x, y, ch, true); x += ch.w + 3; } y += 21; });
+  if (offerLeft(k) > 0) text(c, L(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], fmtTime(offerLeft(k))), mid, r.y + r.h - 62, { align: 'c', color: PAL.rod2 });
+  button(c, r.x + 10, r.y + r.h - 52, r.w - 20, 26, L(['Buy for {0}', 'Köp för {0}'], priceText(k)), async () => { const res = await doBuy(k); if (res === 'ok') G.close(); }, { kind: 'go' });
+  G.rects.offerBuy = { x: r.x + 10, y: r.y + r.h - 52, w: r.w - 20, h: 26 };
+  button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 22, L(['Not now', 'Inte nu']), close, { kind: 'night' });
 };
 M.reward = (c) => {
   const d = G.mdata;
