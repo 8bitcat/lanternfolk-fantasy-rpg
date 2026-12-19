@@ -20,7 +20,8 @@ import { MAX_LV } from './data.js';
 export const SCR = {};
 export const TOP = 26, TABS = 34;
 export const area = () => ({ x: V.cx, y: V.top + TOP, w: V.cw, h: V.H - V.bot - TABS - V.top - TOP });
-const R = (name, x, y, w, h) => { G.rects[name] = { x, y, w, h }; };
+const PREV = {};   // förra bildrutans ytor (överraden ritas efter skärmen)
+const R = (name, x, y, w, h) => { G.rects[name] = PREV[name] = { x, y, w, h }; };
 export function fmtTime(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); if (s >= 3600) return `${Math.floor(s / 3600)}${L(['h', 'h'])} ${Math.floor((s % 3600) / 60)}${L(['m', 'm'])}`; if (s >= 60) return `${Math.floor(s / 60)}${L(['m', 'm'])} ${s % 60}${L(['s', 's'])}`; return `${s}${L(['s', 's'])}`; }
 export const fmtN = (n) => { const s = String(Math.round(n)); return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : s; };
 // u5: köpens innehåll som märken
@@ -70,7 +71,7 @@ export function drawTop(c) {
   text(c, `${S.lit}/${LAST_VILLAGE}`, lx + 18, y + 3, { color: PAL.lykt1, shadow: PAL.natt5 });
   const gl = fit(L(['Gift', 'Gåva']), 40), ml = fit(L(['More', 'Mer']), 40);
   const mw = textW(ml) + 26, gw = textW(gl) + 26, mx = V.cx + V.cw - 3 - mw, gx = mx - 3 - gw;
-  button(c, gx, V.top + 2, gw, 21, gl, () => G.show('gift'), { kind: giftReady() ? 'go' : 'night', icon: 'gift', dot: giftReady() });
+  button(c, gx, V.top + 2, gw, 21, gl, () => { if (!S.seen.tipGift) { S.seen.tipGift = 1; persist(); } G.show('gift'); }, { kind: giftReady() ? 'go' : 'night', icon: 'gift', dot: giftReady() });
   R('gift', gx, V.top + 2, gw, 21);
   button(c, mx, V.top + 2, mw, 21, ml, () => G.show('more'), { kind: 'night', icon: 'gear' });
   R('more', mx, V.top + 2, mw, 21);
@@ -148,8 +149,9 @@ SCR.map = (c) => {
     blit(c, A.heroSpr(S.party[0] || 'igel', fr), cx - 10, cy - 22);
   }
   c.restore();
-  // u2: en lapp första gångerna efter guiden – tända byar har en affär och kan vandras igen
-  if (!G.guideOn?.() && S.lit >= 1 && !S.seen.vilTip && !S.road && pg === 0) {
+  // m7: efter guiden pekar en lapp i taget på dagens gåva och dagens väg, sedan på byarnas affär (u2)
+  const note = G.guideOn?.() || S.lit < 1 || G.modal ? null : !S.seen.tipGift && giftReady() ? 'gift' : !S.seen.tipDaily && dailyOpen() ? 'daily' : null;
+  if (!note && !G.guideOn?.() && S.lit >= 1 && !S.seen.vilTip && !S.road && pg === 0) {
     const tw2 = Math.min(a.w - 40, 170), lines = wrap(L(['Tap a lit village to shop there or walk its road again.', 'Tryck på en tänd by för att handla i byns affär eller vandra vägen igen.']), tw2 - 12), th = lines.length * LINE + 8;
     const tx = a.x + Math.round((a.w - tw2) / 2), ty = y0 + 4;
     panel(c, tx, ty, tw2, th, 'pap');
@@ -174,11 +176,29 @@ SCR.map = (c) => {
   }
   y += 44;
   const bw = Math.floor((a.w - 12) / 2), dOpen = dailyOpen(), gOpen = giantOpen();
-  button(c, a.x + 4, y, bw, 22, L(['Daily road', 'Dagens väg']), () => G.show('daily'), { kind: dOpen ? 'moss' : 'night', icon: 'sun', dot: dOpen, disabled: S.lit < 1, onDisabled: () => say1(L(['Light your first village to open the daily road.', 'Tänd din första by så öppnas dagens väg.']), 'bad') });
+  button(c, a.x + 4, y, bw, 22, L(['Daily road', 'Dagens väg']), () => { if (!S.seen.tipDaily) { S.seen.tipDaily = 1; persist(); } G.show('daily'); }, { kind: dOpen ? 'moss' : 'night', icon: 'sun', dot: dOpen, disabled: S.lit < 1, onDisabled: () => say1(L(['Light your first village to open the daily road.', 'Tänd din första by så öppnas dagens väg.']), 'bad') });
   button(c, a.x + 8 + bw, y, bw, 22, L(['Night Giant', 'Nattjätten']), () => G.show('giant'), { kind: gOpen ? 'red' : 'night', icon: 'giant', dot: gOpen, disabled: S.lit < 2, onDisabled: () => say1(L(['Light two villages to meet the weekly Night Giant.', 'Tänd två byar så möter du veckans Nattjätte.']), 'bad') });
   R('daily', a.x + 4, y, bw, 22);
+  if (note) mapNote(c, note);
   void dailyRoad; void giantState;
 };
+
+const NOTE = {
+  gift: ['A gift waits every day. Tap Gift!', 'En gåva väntar varje dag. Tryck på Gåva!'],
+  daily: ['The daily road: three battles with extra oil, once a day.', 'Dagens väg: tre möten med extra olja, en gång om dagen.'],
+};
+function mapNote(c, k) {
+  const r = G.rects[k] || PREV[k]; if (!r) return;
+  const w = Math.min(V.cw - 20, 170), lines = wrap(L(NOTE[k]), w - 12), h = lines.length * LINE + 8;
+  const x = Math.max(V.cx + 6, Math.min(V.cx + V.cw - w - 6, Math.round(r.x + r.w / 2 - w / 2)));
+  const up = k === 'daily', y = up ? r.y - h - 8 : r.y + r.h + 8, bob = Math.round(Math.sin(G.t * 5) * 1.5);
+  panel(c, x, y + bob, w, h, 'pap');
+  lines.forEach((l, i) => text(c, l, x + 6, y + bob + 4 + i * LINE, { color: PAL.ink }));
+  const ax = Math.round(r.x + r.w / 2);
+  for (let i = 0; i < 4; i++) rect(c, ax - 3 + i, up ? y + bob + h + i : y + bob - 1 - i, 7 - i * 2, 1, PAL.pap2);
+  hit(x, y + bob, w, h, () => { S.seen[k === 'gift' ? 'tipGift' : 'tipDaily'] = 1; persist(); }, { quiet: true });
+  R('note_' + k, x, y + bob, w, h);
+}
 
 // ======================================================================= LÄGRET
 SCR.camp = (c) => {
