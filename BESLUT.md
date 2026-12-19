@@ -21,3 +21,20 @@ Varje öppen fråga fick det rekommenderade valet (startfilen: «fråga aldrig C
 - 2026-12-18 Guiden visar sina sex moment med prickar (Gå!, slemmet, taggrullen, lyktan, uppgradera, kartan), så att den följer grundregeln om 3–6 steg. Därför byggdes bygge 2.
 - 2026-12-18 Inskickad: 1.0 bygge 2, inskick 8b90c70f-9cb1-48ef-bac4-f4c322d4b4d7, AFTER_APPROVAL, med alla fem köpen och Game Center (3 topplistor, 14 prestationer). Rekommenderade val: gratis app, priserna ur spelets butik (0,99–19,99 USD), 174 länder utan Kina, åldersgräns med mild fantasivåld.
 - 2026-12-19 Apprapporten (UX, Spelmoment, Animationer, Utbyggnad, Försäljning) klar: https://kingensdator.taildec823.ts.net/rapport/lanternfolk-fantasy-rpg/ – 33 förslag (7 UX, 7 spelmoment, 8 animationer, 6 utbyggnader, 5 försäljning). Största fynden: striden liten med tom himmel, guiden döljer kombinationen, anfallen når inte fram, köpflödet mäts inte. Alla byggs in i 1.1 enligt Carls «genomför allt den kommer fram till»; nya köp (p5, p6) och priser på de fem som är ute ändras inte.
+- 2026-12-19 1.0.1 (självuppdatering, commit 541c320) med rapportens förslag u1–u7, m1–m7 och a1–a8:
+  - u1 Striden: turordning och nattvarelsernas namn med vad de gör i himlen, förmågor med en rad text, 26 punkter höga knappar längst ner, «Dryck 3». Rekommenderat val: figurerna ritas inte om i större format (handritade 20×24, flera dagar); tryckytorna blev större i stället.
+  - u2 Kartan: «Gåva» och «Mer» med text, regionflikar 24 höga med låset bredvid namnet, lapp om att tända byar har en affär.
+  - u3 Lägret: «→ Nv 8 · 562 olja», «✓ I gruppen», «Byt in» med rutan «Vem stannar i lägret?».
+  - u4 Följeslagaren: meddelanden längst ner när en ruta är öppen, «Höj till nivå 8», «Ta på bästa», «Byt →» på utrustningen.
+  - u5 Butiken: Startkaravan först, Stora karavanen sist som «Bäst värde», innehållet som märken, köpta sist. Samma priser.
+  - u6 Erbjudandena visar lyktan före/efter, gruppen + Luna, Tuva och Vinja; Lyktsmeden visas efter Samla i stället för när Lägret öppnas.
+  - u7 Alla knappars tryckyta minst 26 punkter (43 pt), guidens knappar 24 höga, av/på i Mer syns på färgen.
+  - m1 Guidens varg har 18 liv så att kombinationen fäller den; förklaringen kommer efter träffen, ovanför scenen, och segern väntar på «Nästa».
+  - m2 Slemklump som flyger, slemmet droppar, tryck på en fiende visar namn, vad den gör och märkena.
+  - m3 Lappar om Auto, 2× och drycken, en per strid efter guiden.
+  - m4 «Ge till Sir Tagg» i segerrutan när fyndet är bättre än det någon i gruppen har.
+  - m5 Segerrutan visar gruppens liv och «Livet fylls på i nästa by» (första gången: «Livet följer med!»).
+  - m6 «Ta med» i rutan Ny följeslagare, med samma bytesruta som i Lägret.
+  - m7 Efter guiden pekar en lapp i taget på Gåva och Dagens väg.
+  - a1 Närstrid springer fram till målet och tillbaka; a2 träffen studsar 3 punkter och blinkar vitt, scenen skakar vid tunga slag, kombinationen fryser 0,15 s; a3 tal staplas och KOMBO hålls innanför kanten; a4 bossen främst, hjälparna bakom, kallade fiender springer in med stjärnor; a5 karavanen vandrar 0,8 s på kartan och striden tonas in i tre steg; a6 olja flyger till räknaren och till segertalet, nivåer får hopp och stjärnor; a7 egna projektiler (slem, pil, fjäder, snöboll, ekollon); a8 byn tänds på kartan med växande sken.
+  - Översättningar: 86 nya texter på 13 språk (i18n-koll utan fel). Push: repot tillhör 8bitcat, gh står på carlpalsson – pushat med 8bitcats nyckel utan att byta konto.
