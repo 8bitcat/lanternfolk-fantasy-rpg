@@ -33,7 +33,7 @@ KARAKTERİ OLAN YOL ARKADAŞLARI
 Her yol arkadaşının üç yeteneği, bir silah ve bir tılsım için ekipman yuvası ve seviye atladıkça açılan beş basamaklı bir yetenek ağacı vardır.
 
 KARANLIK KÖYLER HARİTASI
-Her yolda üç ila beş savaş vardır ve canın savaştan savaşa taşınır. Son savaşı kazandığında köyün feneri yanar: köylüler dükkânlarını açar ve bazı köyler yeni bir yol arkadaşı gönderir. İki bölgede on köy – Kasvetli Orman ve karlı Ayaz Vadisi – Gölge Geyik ve Kış Bekçisi tarafından korunuyor.
+Her yolda üç ila beş savaş vardır ve canın savaştan savaşa taşınır. Son savaşı kazandığında köyün feneri yanar: köylüler dükkânlarını açar ve bazı köyler yeni bir yol arkadaşı gönderir. Üç bölgede on beş köy – Kasvetli Orman, karlı Ayaz Vadisi ve Kor Kıyısı – Gölge Geyik, Kış Bekçisi ve Gelgit Yılanı tarafından korunuyor.
 
 KAMP FENERİ
 Kampa döndüğünde büyük fener, sen yokken bile fener yağı toplar. Onu yol arkadaşlarının seviyesini yükseltmek ve yetenek ağaçlarını açmak için harca.
@@ -59,7 +59,13 @@ fener,sevimli,macera,taktik,strateji,kahraman,hayvan,görev,retro,çevrimdışı
 
 **What's New**
 ```
-Lanternfolk'un ilk sürümü.
+1.1'de yenilikler:
+• Kor Kıyısı: beş yeni köy, kor yengeçler, kor denizanaları, yosun trolleri ve Gelgit Yılanı ile üçüncü bölge
+• Fener Kulesi: her gün yeni bir kata tırman, Game Center sıralamasıyla
+• 6 Ocak'a kadar Kış Ortası Şenliği ve kampta kalan yol arkadaşları için seferler
+• Beş yeni kombo, kombo kitabı ve demirhane, mutfak ve gözetleme kulesiyle büyüyen bir kamp
+• Kervanın için yeni arabalar ve dükkânda daha büyük yağ paketleri
+• Daha büyük düğmeler, daha anlaşılır savaşlar ve birçok yeni animasyon
 ```
 
 **Support URL**

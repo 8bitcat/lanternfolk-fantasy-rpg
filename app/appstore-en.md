@@ -35,7 +35,7 @@ COMPANIONS WITH CHARACTER
 Every companion has three abilities, gear slots for a weapon and a charm, and a five-step skill tree that unlocks as they level up.
 
 A MAP OF DARK VILLAGES
-Each road has three to five battles, and your health carries over between them. Win the last battle and the village lantern is lit: the villagers open their shop, and some villages send a new companion. Ten villages in two regions – Gloomwood and the snowy Frostvale – guarded by the Shadow Stag and the Winter Warden.
+Each road has three to five battles, and your health carries over between them. Win the last battle and the village lantern is lit: the villagers open their shop, and some villages send a new companion. Fifteen villages in three regions – Gloomwood, the snowy Frostvale and the Ember Coast – guarded by the Shadow Stag, the Winter Warden and the Tide Serpent.
 
 THE CAMP LANTERN
 Back at camp, the big lantern gathers lantern oil even while you are away. Spend it to raise your companions' levels and unlock their skill trees.
@@ -61,7 +61,13 @@ lantern,cozy,adventure,party,tactics,strategy,hero,animal,quest,squad,retro,offl
 
 **What's New** (only used from the first update on)
 ```
-The first version of Lanternfolk.
+New in 1.1:
+• The Ember Coast: a third region with five new villages, ember crabs, glow jellies, kelp trolls and the Tide Serpent
+• The Lantern Tower: climb a new floor every day, with a Game Center leaderboard
+• Midwinter Festival until 6 January, and expeditions for companions who stay in camp
+• Five new combos, the combo book, and a camp that grows with a forge, a kitchen and a lookout
+• New wagon looks for your caravan and bigger oil packs in the shop
+• Bigger buttons, clearer battles and lots of new animations
 ```
 
 **Support URL**
@@ -87,7 +93,7 @@ https://8bitcat.github.io/lanternfolk-fantasy-rpg/
 
 3) Daily features: the gift icon at the top right opens the daily gift (7 cards). On the MAP, "Daily road" (after the first village) gives 3 battles once a day with a bonus, and "The Night Giant" (after the second village) is a weekly boss that can be tried once a day.
 
-4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Jar of Lantern Oil (consumable): 1,500 lantern oil. Starter Caravan (non-consumable): Luna the Moon Owl (a healer), 2,000 oil and a fourth place in the party. Lanternsmith's Store (non-consumable): the camp lantern gathers double oil and holds twice as much, forever. Frostvale Pack (non-consumable): two companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set. The Grand Caravan (non-consumable): all of the above plus Flicker the Firefly Mage and 10,000 oil. Everything in the game can also be reached by playing. "Restore purchases" is at the bottom of the SHOP tab and under More.
+4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Jar of Lantern Oil (consumable): 1,500 lantern oil. Starter Caravan (non-consumable): Luna the Moon Owl (a healer), 2,000 oil and a fourth place in the party. Lanternsmith's Store (non-consumable): the camp lantern gathers double oil and holds twice as much, forever. Frostvale Pack (non-consumable): two companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set. The Grand Caravan (non-consumable): all of the above plus Flicker the Firefly Mage and 10,000 oil. Everything in the game can also be reached by playing. "Restore purchases" is at the bottom of the SHOP tab and under More. New in 1.1: Sack of Lantern Oil (consumable, 5,000 oil) and Barrel of Lantern Oil (consumable, 12,000 oil), and three cosmetic caravan looks (non-consumable): Frost Wagon, Ember Wagon and Golden Wagon. The wagon is shown on the MAP and in the CAMP tab; tap the wagon in the CAMP to open Caravan looks and switch between owned wagons.
 
 5) Friends (optional, FRIENDS tab): no accounts. Each install gets a random six-digit code; players cannot type names or messages. With a friend's code you see the friend's lit villages and can send one gift (40 oil) a day. Data is stored on my own server lanternfolk.8bitcat.io and contains no personal information.
 

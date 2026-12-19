@@ -33,7 +33,7 @@ RAKAN YANG BERPERWATAKAN
 Setiap rakan ada tiga kebolehan, slot kelengkapan untuk senjata dan azimat, serta pokok kemahiran lima peringkat yang terbuka apabila naik tahap.
 
 PETA KAMPUNG YANG GELAP
-Setiap jalan ada tiga hingga lima pertempuran, dan nyawa anda dibawa dari satu pertempuran ke pertempuran seterusnya. Menangi pertempuran terakhir dan tanglung kampung menyala: penduduk membuka kedai mereka, dan sesetengah kampung menghantar rakan baharu. Sepuluh kampung di dua wilayah – Hutan Suram dan Lembah Fros yang bersalji – dikawal oleh Rusa Bayang dan Penjaga Musim Sejuk.
+Setiap jalan ada tiga hingga lima pertempuran, dan nyawa anda dibawa dari satu pertempuran ke pertempuran seterusnya. Menangi pertempuran terakhir dan tanglung kampung menyala: penduduk membuka kedai mereka, dan sesetengah kampung menghantar rakan baharu. Lima belas kampung di tiga wilayah – Hutan Suram, Lembah Fros yang bersalji dan Pantai Bara – dikawal oleh Rusa Bayang, Penjaga Musim Sejuk dan Ular Pasang.
 
 TANGLUNG PERKHEMAHAN
 Di perkhemahan, tanglung besar mengumpul minyak tanglung walaupun anda tiada. Gunakannya untuk menaikkan tahap rakan anda dan membuka pokok kemahiran mereka.
@@ -59,7 +59,13 @@ tanglung,santai,pengembaraan,taktik,strategi,wira,haiwan,pasukan,retro,offline,p
 
 **What's New**
 ```
-Versi pertama Lanternfolk.
+Baharu dalam 1.1:
+• Pantai Bara: wilayah ketiga dengan lima kampung baharu, ketam bara, obor-obor bara, troll rumpai laut dan Ular Pasang
+• Menara Pelita: naik satu tingkat baharu setiap hari, dengan papan pendahulu Game Center
+• Pesta Pertengahan Musim Sejuk hingga 6 Januari, dan ekspedisi untuk rakan yang tinggal di kem
+• Lima kombo baharu, buku kombo dan kem yang berkembang dengan bengkel, dapur dan menara tinjau
+• Kereta baharu untuk karavan anda dan pek minyak lebih besar di kedai
+• Butang lebih besar, pertempuran lebih jelas dan banyak animasi baharu
 ```
 
 **Support URL**

@@ -32,7 +32,7 @@ GEFÄHRTEN MIT CHARAKTER
 Jeder Gefährte hat drei Fähigkeiten, Ausrüstungsplätze für eine Waffe und einen Talisman und einen fünfstufigen Talentbaum, der sich mit jedem Level weiter öffnet.
 
 EINE KARTE VOLLER DUNKLER DÖRFER
-Jede Straße hat drei bis fünf Kämpfe, und deine Lebenspunkte bleiben zwischen ihnen erhalten. Gewinne den letzten Kampf, und die Dorflaterne leuchtet: Die Dorfbewohner öffnen ihren Laden, und manche Dörfer schicken dir einen neuen Gefährten. Zehn Dörfer in zwei Regionen – Düsterwald und das verschneite Frosttal – bewacht vom Schattenhirsch und vom Winterwächter.
+Jede Straße hat drei bis fünf Kämpfe, und deine Lebenspunkte bleiben zwischen ihnen erhalten. Gewinne den letzten Kampf, und die Dorflaterne leuchtet: Die Dorfbewohner öffnen ihren Laden, und manche Dörfer schicken dir einen neuen Gefährten. Fünfzehn Dörfer in drei Regionen – Düsterwald, das verschneite Frosttal und die Glutküste – bewacht vom Schattenhirsch, vom Winterwächter und von der Gezeitenschlange.
 
 DIE LAGERLATERNE
 Zurück im Lager sammelt die große Laterne Laternenöl, auch wenn du nicht spielst. Gib es aus, um deine Gefährten aufzuleveln und ihre Talentbäume freizuschalten.
@@ -58,7 +58,13 @@ laterne,gemütlich,abenteuer,taktik,strategie,helden,tiere,gruppe,quest,retro,of
 
 **What's New**
 ```
-Die erste Version von Lanternfolk.
+Neu in 1.1:
+• Die Glutküste: eine dritte Region mit fünf neuen Dörfern, Glutkrabben, Glutquallen, Tangtrollen und der Gezeitenschlange
+• Der Laternenturm: jeden Tag eine neue Etage, mit Bestenliste im Game Center
+• Mittwinterfest bis zum 6. Januar und Expeditionen für Gefährten, die im Lager bleiben
+• Fünf neue Kombos, das Kombobuch und ein Lager, das mit Schmiede, Küche und Aussichtsturm wächst
+• Neue Wagen für deine Karawane und größere Ölpakete im Laden
+• Größere Knöpfe, klarere Kämpfe und viele neue Animationen
 ```
 
 **Support URL**

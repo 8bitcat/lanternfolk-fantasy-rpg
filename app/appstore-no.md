@@ -33,7 +33,7 @@ FØLGESVENNER MED PERSONLIGHET
 Hver følgesvenn har tre evner, utstyrsplasser for et våpen og en amulett, og et ferdighetstre i fem trinn som låses opp når de går opp i nivå.
 
 ET KART OVER MØRKE LANDSBYER
-Hver vei har tre til fem kamper, og helsen følger med fra kamp til kamp. Vinn den siste kampen, så tennes landsbylykten: landsbyboerne åpner butikken sin, og noen landsbyer sender en ny følgesvenn. Ti landsbyer i to områder – Dysterskogen og det snødekte Frostdalen – voktet av Skyggehjorten og Vintervokteren.
+Hver vei har tre til fem kamper, og helsen følger med fra kamp til kamp. Vinn den siste kampen, så tennes landsbylykten: landsbyboerne åpner butikken sin, og noen landsbyer sender en ny følgesvenn. Femten landsbyer i tre områder – Dysterskogen, det snødekte Frostdalen og Glødkysten – voktet av Skyggehjorten, Vintervokteren og Tidevannsormen.
 
 LEIRLYKTEN
 Tilbake i leiren samler den store lykten lykteolje, selv mens du er borte. Bruk den til å heve følgesvennenes nivå og låse opp ferdighetstrærne deres.
@@ -59,7 +59,13 @@ lykt,koselig,eventyr,taktikk,strategi,helter,dyr,rollespill,lag,retro,offline,ka
 
 **What's New**
 ```
-Den første versjonen av Lanternfolk.
+Nytt i 1.1:
+• Glødkysten: et tredje område med fem nye landsbyer, glødkrabber, glødmaneter, tangtroll og Tidevannsormen
+• Lykttårnet: klatre en ny etasje hver dag, med toppliste i Game Center
+• Midtvinterfesten til 6. januar, og ekspedisjoner for følgesvenner som blir i leiren
+• Fem nye kombinasjoner, kombinasjonsboka og en leir som vokser med smie, kjøkken og utkikkstårn
+• Nye vogner til karavanen og større oljepakker i butikken
+• Større knapper, tydeligere kamper og mange nye animasjoner
 ```
 
 **Support URL**

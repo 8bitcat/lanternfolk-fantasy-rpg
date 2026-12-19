@@ -32,7 +32,7 @@ COMPAÑEROS CON CARÁCTER
 Cada compañero tiene tres habilidades, ranuras de equipo para un arma y un amuleto, y un árbol de talentos de cinco pasos que se desbloquea al subir de nivel.
 
 UN MAPA DE ALDEAS A OSCURAS
-Cada camino tiene de tres a cinco combates, y tu salud se mantiene entre ellos. Gana el último combate y el farol de la aldea se enciende: los aldeanos abren su tienda y algunas aldeas te envían un nuevo compañero. Diez aldeas en dos regiones – el Bosque Umbrío y el nevado Valle Helado – custodiadas por el Ciervo Sombrío y el Guardián del Invierno.
+Cada camino tiene de tres a cinco combates, y tu salud se mantiene entre ellos. Gana el último combate y el farol de la aldea se enciende: los aldeanos abren su tienda y algunas aldeas te envían un nuevo compañero. Quince aldeas en tres regiones – el Bosque Umbrío, el nevado Valle Helado y la Costa Ascua – custodiadas por el Ciervo Sombrío, el Guardián del Invierno y la Serpiente de las Mareas.
 
 EL FAROL DEL CAMPAMENTO
 De vuelta en el campamento, el gran farol reúne aceite de farol incluso cuando no estás. Gástalo para subir de nivel a tus compañeros y desbloquear sus árboles de talentos.
@@ -58,7 +58,13 @@ farol,linterna,aventura,táctica,estrategia,héroes,animales,misión,equipo,retr
 
 **What's New**
 ```
-La primera versión de Lanternfolk.
+Novedades de la 1.1:
+• La Costa Ascua: una tercera región con cinco aldeas nuevas, cangrejos, medusas, troles de algas y la Serpiente de las Mareas
+• La Torre de faroles: sube un piso nuevo cada día, con clasificación en Game Center
+• Fiesta de Pleno Invierno hasta el 6 de enero y expediciones para los compañeros que se quedan en el campamento
+• Cinco combos nuevos, el libro de combos y un campamento que crece con forja, cocina y atalaya
+• Nuevos carros para tu caravana y packs de aceite más grandes en la tienda
+• Botones más grandes, combates más claros y muchas animaciones nuevas
 ```
 
 **Support URL**

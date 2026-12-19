@@ -33,7 +33,7 @@ TOWARZYSZE Z CHARAKTEREM
 Każdy towarzysz ma trzy umiejętności, miejsca na broń i amulet oraz pięciostopniowe drzewko umiejętności, które odblokowuje się wraz z poziomami.
 
 MAPA MROCZNYCH WIOSEK
-Każda droga to od trzech do pięciu bitew, a zdrowie przechodzi z bitwy na bitwę. Wygraj ostatnią bitwę, a latarnia wioski zapłonie: mieszkańcy otworzą sklep, a niektóre wioski przyślą nowego towarzysza. Dziesięć wiosek w dwóch krainach – Mrocznym Lesie i zaśnieżonej Mroźnej Dolinie – strzeżonych przez Cienistego Jelenia i Strażnika Zimy.
+Każda droga to od trzech do pięciu bitew, a zdrowie przechodzi z bitwy na bitwę. Wygraj ostatnią bitwę, a latarnia wioski zapłonie: mieszkańcy otworzą sklep, a niektóre wioski przyślą nowego towarzysza. Piętnaście wiosek w trzech krainach – Mrocznym Lesie, zaśnieżonej Mroźnej Dolinie i na Żarowym Wybrzeżu – strzeżonych przez Cienistego Jelenia, Strażnika Zimy i Węża Przypływu.
 
 LATARNIA OBOZOWA
 W obozie wielka latarnia zbiera olej do latarni, nawet gdy cię nie ma. Wydawaj go, by podnosić poziomy towarzyszy i odblokowywać ich drzewka umiejętności.
@@ -59,7 +59,13 @@ latarnia,przytulna,przygoda,taktyka,strategia,bohater,zwierzęta,drużyna,retro,
 
 **What's New**
 ```
-Pierwsza wersja Lanternfolk.
+Nowości w 1.1:
+• Żarowe Wybrzeże: trzecia kraina z pięcioma nowymi wioskami, krabami, meduzami, wodorostowymi trollami i Wężem Przypływu
+• Wieża Latarni: wspinaj się co dzień o nowe piętro, z rankingiem w Game Center
+• Święto Środka Zimy do 6 stycznia i wyprawy dla towarzyszy, którzy zostają w obozie
+• Pięć nowych kombinacji, księga kombinacji i obóz, który rośnie o kuźnię, kuchnię i wieżę strażniczą
+• Nowe wozy dla karawany i większe paczki oleju w sklepie
+• Większe przyciski, czytelniejsze bitwy i wiele nowych animacji
 ```
 
 **Support URL**

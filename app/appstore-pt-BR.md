@@ -32,7 +32,7 @@ COMPANHEIROS CHEIOS DE PERSONALIDADE
 Cada companheiro tem três habilidades, espaços de equipamento para uma arma e um amuleto, e uma árvore de habilidades de cinco etapas que se desbloqueia conforme sobe de nível.
 
 UM MAPA DE VILAS NO ESCURO
-Cada estrada tem de três a cinco batalhas, e sua vida continua de uma para a outra. Vença a última batalha e a lanterna da vila se acende: os moradores abrem a loja, e algumas vilas mandam um novo companheiro. Dez vilas em duas regiões – o Bosque Sombrio e o nevado Vale Gelado – guardadas pelo Cervo Sombrio e pelo Guardião do Inverno.
+Cada estrada tem de três a cinco batalhas, e sua vida continua de uma para a outra. Vença a última batalha e a lanterna da vila se acende: os moradores abrem a loja, e algumas vilas mandam um novo companheiro. Quinze vilas em três regiões – o Bosque Sombrio, o nevado Vale Gelado e a Costa Brasa – guardadas pelo Cervo Sombrio, pelo Guardião do Inverno e pela Serpente das Marés.
 
 A LANTERNA DO ACAMPAMENTO
 De volta ao acampamento, a grande lanterna junta óleo de lanterna mesmo quando você está fora. Gaste-o para subir o nível dos companheiros e desbloquear suas árvores de habilidades.
@@ -58,7 +58,13 @@ lanterna,aconchegante,aventura,tática,estratégia,heróis,animais,missão,equip
 
 **What's New**
 ```
-A primeira versão de Lanternfolk.
+Novidades da 1.1:
+• A Costa Brasa: uma terceira região com cinco vilas novas, caranguejos, águas-vivas, trolls de algas e a Serpente das Marés
+• A Torre das lanternas: suba um andar novo por dia, com placar no Game Center
+• Festa do Meio do Inverno até 6 de janeiro, e expedições para os companheiros que ficam no acampamento
+• Cinco combos novos, o livro de combos e um acampamento que cresce com forja, cozinha e torre de vigia
+• Carroças novas para sua caravana e pacotes de óleo maiores na loja
+• Botões maiores, batalhas mais claras e muitas animações novas
 ```
 
 **Support URL**

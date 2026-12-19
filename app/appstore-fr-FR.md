@@ -32,7 +32,7 @@ DES COMPAGNONS PLEINS DE CARACTÈRE
 Chaque compagnon a trois capacités, des emplacements pour une arme et un talisman, et un arbre de talents en cinq étapes qui se débloque au fil des niveaux.
 
 UNE CARTE DE VILLAGES PLONGÉS DANS LE NOIR
-Chaque route compte trois à cinq combats, et ta vie est conservée de l'un à l'autre. Gagne le dernier combat et la lanterne du village s'allume : les villageois ouvrent leur boutique, et certains villages t'envoient un nouveau compagnon. Dix villages dans deux régions – Bois-Sombre et le Val-Givré enneigé – gardés par le Cerf d'ombre et le Gardien de l'hiver.
+Chaque route compte trois à cinq combats, et ta vie est conservée de l'un à l'autre. Gagne le dernier combat et la lanterne du village s'allume : les villageois ouvrent leur boutique, et certains villages t'envoient un nouveau compagnon. Quinze villages dans trois régions – Bois-Sombre, le Val-Givré enneigé et la Côte-Braise – gardés par le Cerf d'ombre, le Gardien de l'hiver et le Serpent des marées.
 
 LA LANTERNE DU CAMP
 De retour au camp, la grande lanterne récolte de l'huile de lanterne même quand tu n'es pas là. Dépense-la pour faire monter tes compagnons de niveau et débloquer leurs arbres de talents.
@@ -58,7 +58,13 @@ lanterne,mignon,aventure,tactique,stratégie,héros,animaux,quête,équipe,rétr
 
 **What's New**
 ```
-La première version de Lanternfolk.
+Nouveautés de la 1.1 :
+• La Côte-Braise : une troisième région avec cinq nouveaux villages, des crabes de braise, des méduses, des trolls des algues et le Serpent des marées
+• La Tour des lanternes : un nouvel étage chaque jour, avec classement Game Center
+• La fête du Milieu de l'hiver jusqu'au 6 janvier, et des expéditions pour les compagnons restés au camp
+• Cinq nouveaux combos, le livre des combos et un camp qui grandit avec une forge, une cuisine et une tour de guet
+• De nouveaux chariots pour ta caravane et de plus gros lots d'huile dans la boutique
+• Des boutons plus grands, des combats plus clairs et beaucoup de nouvelles animations
 ```
 
 **Support URL**

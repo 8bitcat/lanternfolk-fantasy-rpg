@@ -35,7 +35,7 @@ FÖLJESLAGARE MED PERSONLIGHET
 Varje följeslagare har tre förmågor, plats för ett vapen och en amulett, och ett färdighetsträd i fem steg som låses upp med nivån.
 
 EN KARTA MED MÖRKA BYAR
-Varje väg har tre till fem möten, och livet följer med mellan dem. Vinn sista mötet så tänds byns lykta: byborna öppnar sin affär, och några byar skickar en ny följeslagare. Tio byar i två regioner, Mörkskogen och snöiga Frostdalen, bevakade av Skuggälgen och Vinterväktaren.
+Varje väg har tre till fem möten, och livet följer med mellan dem. Vinn sista mötet så tänds byns lykta: byborna öppnar sin affär, och några byar skickar en ny följeslagare. Femton byar i tre regioner, Mörkskogen, snöiga Frostdalen och Glödkusten, bevakade av Skuggälgen, Vinterväktaren och Tidvattenormen.
 
 LÄGRETS LYKTA
 I lägret samlar den stora lyktan lyktolja även när du är borta. Använd oljan till att höja följeslagarnas nivå och låsa upp deras färdighetsträd.
@@ -61,7 +61,13 @@ lykta,mysig,äventyr,taktik,strategi,hjälte,djur,uppdrag,retro,offline,rollspel
 
 **What's New** (only used from the first update on)
 ```
-Den första versionen av Lanternfolk.
+Nytt i 1.1:
+• Glödkusten: en tredje region med fem nya byar, glödkrabbor, glödmaneter, tångtroll och Tidvattenormen
+• Lykttornet: klättra en ny våning varje dag, med topplista i Game Center
+• Midvinterfesten till 6 januari, och expeditioner för följeslagarna som stannar i lägret
+• Fem nya kombinationer, kombinationsboken och ett läger som växer med smedja, kök och utkikstorn
+• Nya vagnar till karavanen och större oljeköp i butiken
+• Större knappar, tydligare strider och många nya animationer
 ```
 
 **Support URL**

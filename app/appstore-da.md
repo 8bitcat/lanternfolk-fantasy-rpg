@@ -32,7 +32,7 @@ FØLGESVENDE MED KARAKTER
 Hver følgesvend har tre evner, udstyrspladser til et våben og en amulet og et færdighedstræ i fem trin, der låses op, når de stiger i niveau.
 
 ET KORT OVER MØRKE LANDSBYER
-Hver vej har tre til fem kampe, og dit helbred følger med fra kamp til kamp. Vind den sidste kamp, og landsbyens lygte bliver tændt: Landsbyboerne åbner deres butik, og nogle landsbyer sender en ny følgesvend. Ti landsbyer i to regioner – Mørkeskoven og det snedækkede Frostdalen – bevogtet af Skyggehjorten og Vintervogteren.
+Hver vej har tre til fem kampe, og dit helbred følger med fra kamp til kamp. Vind den sidste kamp, og landsbyens lygte bliver tændt: Landsbyboerne åbner deres butik, og nogle landsbyer sender en ny følgesvend. Femten landsbyer i tre regioner – Mørkeskoven, det snedækkede Frostdalen og Glødkysten – bevogtet af Skyggehjorten, Vintervogteren og Tidevandsormen.
 
 LEJRENS LYGTE
 Tilbage i lejren samler den store lygte lygteolie, også mens du er væk. Brug den til at give dine følgesvende flere niveauer og låse deres færdighedstræer op.
@@ -58,7 +58,13 @@ lygte,hyggelig,eventyr,taktik,strategi,helte,dyr,quest,hold,retro,offline,rolles
 
 **What's New**
 ```
-Den første version af Lanternfolk.
+Nyt i 1.1:
+• Glødkysten: en tredje region med fem nye landsbyer, glødkrabber, glødvandmænd, tangtrolde og Tidevandsormen
+• Lygtetårnet: klatr en ny etage hver dag, med rangliste i Game Center
+• Midvinterfesten til 6. januar og ekspeditioner for følgesvende, der bliver i lejren
+• Fem nye kombinationer, kombinationsbogen og en lejr, der vokser med smedje, køkken og udkigstårn
+• Nye vogne til karavanen og større oliepakker i butikken
+• Større knapper, tydeligere kampe og mange nye animationer
 ```
 
 **Support URL**

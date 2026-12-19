@@ -32,7 +32,7 @@ METGEZELLEN MET KARAKTER
 Elke metgezel heeft drie vaardigheden, plekken voor een wapen en een amulet, en een vaardighedenboom in vijf stappen die opengaat naarmate hij een level stijgt.
 
 EEN KAART VOL DONKERE DORPEN
-Elke weg heeft drie tot vijf gevechten, en je levenspunten blijven tussen de gevechten behouden. Win het laatste gevecht en de dorpslantaarn brandt: de dorpelingen openen hun winkel en sommige dorpen sturen je een nieuwe metgezel. Tien dorpen in twee gebieden – Somberwoud en het besneeuwde Vorstdal – bewaakt door het Schaduwhert en de Winterwachter.
+Elke weg heeft drie tot vijf gevechten, en je levenspunten blijven tussen de gevechten behouden. Win het laatste gevecht en de dorpslantaarn brandt: de dorpelingen openen hun winkel en sommige dorpen sturen je een nieuwe metgezel. Vijftien dorpen in drie gebieden – Somberwoud, het besneeuwde Vorstdal en de Gloedkust – bewaakt door het Schaduwhert, de Winterwachter en de Getijdenslang.
 
 DE KAMPLANTAARN
 Terug in het kamp verzamelt de grote lantaarn lantaarnolie, ook als je er niet bent. Besteed die om je metgezellen een level hoger te brengen en hun vaardighedenbomen vrij te spelen.
@@ -58,7 +58,13 @@ lantaarn,gezellig,avontuur,tactiek,strategie,helden,dieren,quest,team,retro,offl
 
 **What's New**
 ```
-De eerste versie van Lanternfolk.
+Nieuw in 1.1:
+• De Gloedkust: een derde gebied met vijf nieuwe dorpen, gloedkrabben, gloedkwallen, wiertrollen en de Getijdenslang
+• De Lantaarntoren: elke dag een nieuwe verdieping, met ranglijst in Game Center
+• Midwinterfeest tot 6 januari, en expedities voor metgezellen die in het kamp blijven
+• Vijf nieuwe combo's, het combo-boek en een kamp dat groeit met smidse, keuken en uitkijktoren
+• Nieuwe wagens voor je karavaan en grotere oliepakketten in de winkel
+• Grotere knoppen, duidelijkere gevechten en veel nieuwe animaties
 ```
 
 **Support URL**

@@ -33,7 +33,7 @@ KUMPPANEITA, JOILLA ON LUONNETTA
 Jokaisella kumppanilla on kolme kykyä, varustepaikat aseelle ja amuletille sekä viisiportainen taitopuu, joka avautuu tason noustessa.
 
 PIMEIDEN KYLIEN KARTTA
-Jokaisella tiellä on kolmesta viiteen taistelua, ja terveys säilyy taistelusta toiseen. Voita viimeinen taistelu, niin kylän lyhty syttyy: kyläläiset avaavat kauppansa, ja jotkin kylät lähettävät uuden kumppanin. Kymmenen kylää kahdella alueella – Hämärämetsässä ja lumisessa Huurrelaaksossa – ja niitä vartioivat Varjohirvi ja Talvenvartija.
+Jokaisella tiellä on kolmesta viiteen taistelua, ja terveys säilyy taistelusta toiseen. Voita viimeinen taistelu, niin kylän lyhty syttyy: kyläläiset avaavat kauppansa, ja jotkin kylät lähettävät uuden kumppanin. Viisitoista kylää kolmella alueella – Hämärämetsässä, lumisessa Huurrelaaksossa ja Hehkurannikolla – ja niitä vartioivat Varjohirvi, Talvenvartija ja Vuorovesikäärme.
 
 LEIRILYHTY
 Leirissä suuri lyhty kerää lyhtyöljyä silloinkin, kun olet poissa. Käytä sitä kumppaneidesi tasojen nostamiseen ja taitopuiden avaamiseen.
@@ -59,7 +59,13 @@ lyhty,kodikas,seikkailu,taktiikka,strategia,sankari,eläimet,roolipeli,retro,off
 
 **What's New**
 ```
-Lanternfolkin ensimmäinen versio.
+Uutta versiossa 1.1:
+• Hehkurannikko: kolmas alue, jossa on viisi uutta kylää, hehkurapuja, hehkumeduusoja, leväpeikkoja ja Vuorovesikäärme
+• Lyhtytorni: nouse uusi kerros joka päivä, tulostaulu Game Centerissä
+• Keskitalven juhla 6. tammikuuta asti ja retket leiriin jääville kumppaneille
+• Viisi uutta yhdistelmää, yhdistelmäkirja ja leiri, joka kasvaa pajalla, keittiöllä ja tähystystornilla
+• Uusia vaunuja karavaanille ja isompia öljypaketteja kaupassa
+• Isommat painikkeet, selkeämmät taistelut ja paljon uusia animaatioita
 ```
 
 **Support URL**
