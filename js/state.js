@@ -43,12 +43,19 @@ function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) ||
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
 export const owns = (k) => !!kop.own[k] || (k !== 'allt' && k !== 'olja' && !!kop.own.allt);
+// p6: vagnen som karavanen använder ('bas' är gratis)
+export const wagon = () => (S.look && S.look !== 'bas' && kop.own[S.look] ? S.look : 'bas');
+export const ownsWagon = (k) => k === 'bas' || !!kop.own[k];
+export function useWagon(k) { if (!ownsWagon(k)) return false; S.look = k; persist(); return true; }
 export function grantProduct(k) {
   const p = PRODUCTS[k];
   if (!p) return false;
   if (p.once && kop.own[k]) return false;
   if (p.once) kop.own[k] = true;
   if (k === 'olja') S.oil += 1500;
+  if (k === 'sack') S.oil += 5000;
+  if (k === 'tunna') S.oil += 12000;
+  if (p.look) S.look = k;   // p6: den nya vagnen används direkt
   if (k === 'startkaravan' || k === 'allt') { if (!kop.own.startkaravan || k === 'startkaravan') S.oil += 2000; addHero('uggla'); }
   if (k === 'frostpaket' || k === 'allt') { addHero('isbjorn'); addHero('snohare'); for (const id of ['fw', 'fc', 'fx']) if (!S.inv.includes(id) && !Object.values(S.heroes).some((h) => h.w === id || h.c === id)) S.inv.push(id); }
   if (k === 'allt') { addHero('flimmer'); S.oil += 10000; }

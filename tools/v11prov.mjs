@@ -123,6 +123,16 @@ const SCEN = {
     await ev(pg, () => { const { S, G } = window.__sh; S.lit = 15; S.road = null; G.go('map'); G.mapPage = 2; }); await close(pg); await show(pg, 'lit', { k: 15, light: 1500 }); await shot(pg, 'kust-tand15', { wait: 1200 }); await close(pg); await shot(pg, 'kust-karta-klar');
     await ev(pg, () => { const { G } = window.__sh; G.mapPage = 0; G.go('map'); }); await shot(pg, 'kust-flikar');
   },
+  async vagn() {
+    const { pg } = await mitt(); await go(pg, 'camp'); await close(pg); await shot(pg, 'vagn-lager-lapp');
+    await tapRect(pg, 'wagonTip'); await shot(pg, 'vagn-ruta');
+    await tapRect(pg, 'look_vagn_guld'); await shot(pg, 'vagn-kopt', { wait: 500 }); await close(pg); await shot(pg, 'vagn-lager-guld');
+    await go(pg, 'map'); await shot(pg, 'vagn-karta');
+    await ev(pg, () => { window.__sh.S.road = { k: 5, fight: 1, hp: {}, replay: false, oil: 0, drops: [] }; }); await shot(pg, 'vagn-karta-vag');
+    await ev(pg, () => { window.__sh.S.road = null; }); await go(pg, 'shop'); await drag(pg, -260); await shot(pg, 'vagn-butik');
+    await tapRect(pg, 'buy_tunna'); await shot(pg, 'vagn-tunna', { wait: 500 });
+    console.log(await ev(pg, () => JSON.stringify({ oil: window.__sh.S.oil, look: window.__sh.S.look })));
+  },
   async guide() { const { pg } = await ctx(); await tapRect(pg, 'go'); await tapRect(pg, 'hero_groda'); await tapRect(pg, 'ab_slime'); await shot(pg, 'guide-slem'); await tapRect(pg, 'foe_0'); await waitFor(pg, () => window.__sh.B?.phase === 'pick' && window.__sh.G.rects.hero_igel); await tapRect(pg, 'hero_igel'); await tapRect(pg, 'ab_roll'); await tapRect(pg, 'foe_0'); await shot(pg, 'guide-kombo', { wait: 300 }); await shot(pg, 'guide-kombo2', { wait: 500 }); await waitFor(pg, () => !!window.__sh.G.rects.tipNext || !!window.__sh.G.modal, 15000); await shot(pg, 'guide-forklaring', { wait: 300 }); },
   async karta() { const { pg } = await mitt(); await shot(pg, 'karta'); await tapRect(pg, 'note_gift'); await shot(pg, 'karta-2'); await tapRect(pg, 'note_daily'); await shot(pg, 'karta-3'); },
   async kartalast() { const { pg } = await mitt(); await shot(pg, 'karta-last'); },

@@ -7,7 +7,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, focusOnly } from './
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import * as A from './art.js';
-import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, fightsOn, CAMP, COMBOS, COMBO_OIL, BUILD, BUILD_ORDER, BUILD_COST, BUILD_LIT } from './data.js';
+import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, WAGONS, WAGON_BAS, fightsOn, CAMP, COMBOS, COMBO_OIL, BUILD, BUILD_ORDER, BUILD_COST, BUILD_LIT } from './data.js';
 import {
   S, persist, stat, power, upCost, treeSteps, setParty, partySize, equip, unequip, autoEquip, buyItem, giftReady, giftDay, takeGift,
   dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate, fest, festRoadOpen, hangLantern, FEST, EXPED, exped, onExped, expedLeft, expedHome, expedOil, canExped, sendExped, takeExped, ownedHeroes, buildLv, buildCost, buildOpen, doBuild, tower, towerReady, towerLevel, towerOil,
@@ -15,7 +15,8 @@ import {
 import { achDone, achCount } from './mal.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
 import { fmtTime, fmtN, fit, vName, heroName, productName, productDesc, doBuy, shopChips, chipRows, chip, festLantern } from './screens.js';
-import { priceText, restore } from './shop.js';
+import { priceText, restore, hasProduct } from './shop.js';
+import { wagon, useWagon, ownsWagon } from './state.js';
 import { notisOn, setNotis, askOnce, declineAsk } from './notify.js';
 import { soundOn, musicOn, setSfx, setMusic, play } from './sound.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
@@ -26,6 +27,29 @@ const close = () => G.close();
 const itemName = (id) => L(ITEM[id].n);
 const slotName = (s) => (s === 'w' ? L(['Weapon', 'Vapen']) : L(['Charm', 'Amulett']));
 const itemBonus = (it) => (it.s === 'w' ? L(['+{0} attack', '+{0} anfall'], it.p) : L(['+{0} health', '+{0} liv'], it.p));
+
+// ---------- p6: karavanens utseende (tryck på vagnen i Lägret) ----------
+M.look = (c) => {
+  const list = WAGONS.filter((k) => k === 'bas' || ownsWagon(k) || hasProduct(k)), rowH = 46;
+  const r = modal(c, 222, 52 + list.length * rowH, L(['Caravan looks', 'Karavanens utseende']), close, 'night');
+  let y = r.y + 2;
+  y += para(c, L(['Looks only. The wagon rolls on the map and stands in the Camp.', 'Bara utseende. Vagnen rullar på kartan och står i Lägret.']), r.x, y, r.w, { align: 'c', color: PAL.natt0 }) * LINE + 6;
+  const cur = wagon(), fr = Math.floor(G.t * 2) % 2;
+  list.forEach((k) => {
+    const own = ownsWagon(k), on = cur === k, name = k === 'bas' ? L(WAGON_BAS) : L(PRODUCTS[k].n);
+    panel(c, r.x, y, r.w, rowH - 4, on ? 'gold' : 'dark');
+    shadow(c, r.x + 21, y + 34, 14, 2);
+    blit(c, A.wagonSpr(k, on ? fr : 0), r.x + 4, y + 10);
+    text(c, fit(name, r.w - 112), r.x + 42, y + 8, { color: on ? PAL.natt5 : PAL.lykt1 });
+    text(c, fit(on ? L(['In use', 'I bruk']) : own ? L(['Yours', 'Din']) : L(['Looks only', 'Bara utseende']), r.w - 112), r.x + 42, y + 21, { color: on ? PAL.ink2 : PAL.natt0 });
+    const bx = r.x + r.w - 66, by = y + 9;
+    if (on) A.icon(c, 'check', bx + 22, by + 4);
+    else if (own) button(c, bx, by, 60, 24, L(['Use', 'Använd']), () => { if (useWagon(k)) { play('gift'); G.st8('vagn_byt_' + k); } }, { kind: 'go' });
+    else button(c, bx, by, 60, 24, priceText(k), async () => { if ((await doBuy(k, 'vagn')) === 'ok') G.close(); }, { kind: 'gold' });
+    G.rects['look_' + k] = { x: bx, y: by, w: 60, h: 24 };
+    y += rowH;
+  });
+};
 
 // ---------- följeslagaren ----------
 M.hero = (c) => {

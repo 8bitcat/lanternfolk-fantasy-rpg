@@ -102,7 +102,11 @@ const ICON = {
   tent(P) { for (let i = 0; i < 9; i++) P.rect(8 - i * 0.8, 4 + i, 1 + i * 1.6, 1, i < 4 ? ROD[1] : ROD[2]); P.rect(7, 8, 2, 5, K); P.rect(1, 13, 14, 1, TRA[3]); },
   giant(P) { P.ellips(8, 9, 6, 6, SHADOW[2]); P.ellips(8, 8, 5, 5, SHADOW[1]); P.rect(5, 6, 2, 2, LYKT[2]); P.rect(9, 6, 2, 2, LYKT[2]); P.rect(5, 11, 6, 1, K); P.rect(3, 1, 2, 4, SHADOW[3]); P.rect(11, 1, 2, 4, SHADOW[3]); },
   sun(P) { P.ellips(8, 8, 4, 4, LYKT[2]); P.ellips(7, 7, 2, 2, LYKT[0]); for (const [x, y] of [[8, 1], [8, 15], [1, 8], [15, 8], [3, 3], [13, 3], [3, 13], [13, 13]]) P.rect(x - 1, y - 1, 2, 2, LYKT[3]); },
+  // 1.1: säck och tunna lyktolja (p5), vagnarna (p6)
+  sack(P) { P.ellips(8, 10, 6, 5, TRA[1]); P.rect(4, 6, 8, 6, TRA[1]); P.rect(5, 3, 6, 3, TRA[2]); P.rect(6, 2, 4, 1, TRA[2]); P.rect(5, 5, 6, 1, ROD[2]); P.rect(4, 7, 2, 5, TRA[0]); P.rect(12, 8, 1, 5, TRA[3]); P.ellips(8, 10, 2, 2, LYKT[3]); P.px(7, 9, LYKT[0]); P.rect(9, 1, 3, 2, LYKT[2]); P.px(10, 0, LYKT[0]); },
+  barrel(P) { P.rect(3, 2, 10, 12, TRA[2]); P.rect(2, 4, 12, 8, TRA[2]); P.rect(3, 2, 3, 12, TRA[1]); P.rect(2, 4, 1, 8, TRA[1]); P.rect(12, 3, 1, 10, TRA[3]); for (const y of [4, 11]) P.rect(2, y, 12, 1, STEN[3]); P.rect(3, 1, 10, 1, TRA[3]); P.rect(4, 1, 8, 1, LYKT[3]); P.rect(7, 6, 3, 3, LYKT[2]); P.px(7, 6, LYKT[0]); P.rect(5, 14, 6, 1, TRA[4]); },
 };
+for (const k of ['bas', 'vagn_frost', 'vagn_glod', 'vagn_guld']) ICON[k === 'bas' ? 'vagn_bas' : k] = (P) => wagonIcon(P, k);
 export const SLOT_ICON = { w: 'sword', c: 'charm' };
 export function icon(c, name, x, y, o = {}) {
   const f = ICON[name];
@@ -111,6 +115,47 @@ export function icon(c, name, x, y, o = {}) {
   if (o.alpha != null) { c.save(); c.globalAlpha = o.alpha; c.drawImage(im, Math.round(x), Math.round(y)); c.restore(); }
   else c.drawImage(im, Math.round(x), Math.round(y));
 }
+
+// ======================================================================= p6: KARAVANENS VAGN (åt höger, hjulen på y=21)
+const WAGON_COL = {
+  bas: { wood: [TRA[1], TRA[2], TRA[3]], cloth: [PAP[0], PAP[1], PAP[3]], glow: [LYKT[0], LYKT[2], LYKT[4]], trim: STEN[2] },
+  vagn_frost: { wood: [ICE[2], ICE[3], ICE[4]], cloth: [VIT[0], ICE[1], ICE[3]], glow: [ICE[0], BLA[0], BLA[1]], trim: VIT[0] },
+  vagn_glod: { wood: [0x3a8a96, 0x2a6474, 0x1c4252], cloth: [0x8ad8d0, 0x58b4b4, 0x2a6474], glow: [GLOD[0], GLOD[1], GLOD[3]], trim: GLOD[1] },
+  vagn_guld: { wood: [GUL[1], GUL[2], GUL[3]], cloth: [LILA[1], LILA[2], LILA[3]], glow: [LILA[0], LILA[1], LILA[3]], trim: GUL[0] },
+};
+// en liten vagn i 16×16 (butiken och rutan)
+function wagonIcon(P, skin) {
+  const W = WAGON_COL[skin] || WAGON_COL.bas;
+  for (let y = 0; y <= 5; y++) { const ww = Math.round(6 * Math.sqrt(Math.max(0, 1 - ((5.5 - y) / 6) ** 2))); P.rect(7 - ww, 2 + y, ww * 2 + 1, 1, y < 2 ? W.cloth[0] : W.cloth[1]); }
+  P.rect(4, 4, 1, 4, W.cloth[2]); P.rect(8, 3, 1, 5, W.cloth[2]); P.px(3, 5, W.cloth[0]);
+  if (skin === 'vagn_guld') { P.px(6, 4, LYKT[0]); P.px(10, 6, LYKT[0]); }
+  P.rect(1, 8, 12, 4, W.wood[1]); P.rect(1, 8, 12, 1, W.wood[0]); P.rect(1, 11, 12, 1, W.wood[2]);
+  for (const wx of [4, 10]) { P.ellips(wx, 13, 2, 2, W.wood[2]); P.px(wx, 13, W.trim); }
+  P.rect(13, 3, 1, 8, W.wood[2]); P.rect(13, 2, 2, 1, W.wood[2]); P.rect(14, 4, 2, 2, W.glow[1]); P.px(14, 4, W.glow[0]);
+}
+// ox/oy flyttar hela vagnen; icon = utan skaft
+function wagonDraw(P, skin, f, ox = 0, oy = 0, icon = false) {
+  const W = WAGON_COL[skin] || WAGON_COL.bas, b = f === 1 ? 1 : 0, X = (x) => x + ox, Y = (y) => y + oy + b;
+  // kapellet (en båge av tyg med tre bågar)
+  for (let y = 0; y <= 8; y++) { const ww = Math.round(11 * Math.sqrt(Math.max(0, 1 - ((8.5 - y) / 9) ** 2))); P.rect(X(14 - ww), Y(3 + y), ww * 2 + 1, 1, y < 2 ? W.cloth[0] : W.cloth[1]); }
+  for (const x of [8, 14, 20]) P.rect(X(x), Y(5), 1, 6, W.cloth[2]);
+  P.rect(X(6), Y(6), 2, 3, W.cloth[0]);
+  if (skin === 'vagn_guld') for (const [x, y] of [[10, 5], [17, 6], [12, 9], [22, 9], [6, 10]]) P.px(X(x), Y(y), LYKT[0]);
+  // lådan
+  P.rect(X(3), Y(11), 25, 6, W.wood[1]); P.rect(X(3), Y(11), 25, 1, W.wood[0]); P.rect(X(3), Y(16), 25, 1, W.wood[2]);
+  for (let x = 7; x < 28; x += 5) P.rect(X(x), Y(12), 1, 4, W.wood[2]);
+  P.rect(X(3), Y(13), 25, 1, W.trim, 0.6);
+  // hjulen (studsar inte)
+  for (const wx of [8, 22]) { P.ellips(X(wx), oy + 19, 3, 3, W.wood[2]); P.ellips(X(wx), oy + 19, 2, 2, W.wood[1]); P.px(X(wx), oy + 19, W.trim); P.px(X(wx) - 1, oy + 17, W.wood[0]); }
+  // lyktan på stången fram
+  P.rect(X(28), Y(4), 1, 9, W.wood[2]); P.rect(X(28), Y(3), 3, 1, W.wood[2]);
+  P.rect(X(29), Y(5), 3, 3, W.glow[1]); P.px(X(29), Y(5), W.glow[0]); P.rect(X(29), Y(8), 3, 1, STEN[3]); P.px(X(30), Y(4), STEN[3]);
+  if (!icon) P.linje(X(27), Y(15), X(32), Y(16), W.wood[2]);
+}
+export const WAGON_W = 34, WAGON_H = 24;
+export function wagonSpr(skin = 'bas', f = 0) { return spr(`wg:${skin}:${f}`, WAGON_W, WAGON_H, (P) => wagonDraw(P, skin, f)); }
+// lyktans sken framför vagnen (ingen kontur)
+export function wagonGlow(skin = 'bas') { const W = WAGON_COL[skin] || WAGON_COL.bas; return spr(`wgg:${skin}`, 16, 12, (P) => { P.ellips(8, 6, 7, 5, W.glow[1], 0.14); P.ellips(8, 6, 4, 3, W.glow[0], 0.18); }, false); }
 
 // ======================================================================= LYKTAN (varje hjälte bär en)
 function lantern(P, x, y, lit = true) {

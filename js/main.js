@@ -10,7 +10,7 @@ import {
   nextVillage, allLit, countWin, countLoss, randomDrop, collectCamp, campFull, upgrade, dailyRoad, dailyOpen, dailyLevel, dailyWin,
   giantOpen, giantLevel, giantTry, giantWin, offerDue, markOffer, dayNum, treeSteps, partySize, festOn, fest, festRoadOpen, onExped, expedLeft, tower, towerReady, towerLevel, towerOil, towerWin,
 } from './state.js';
-import { HEROES, VILLAGES, ACHS, DAILY_FOES, fightsOn, ITEM } from './data.js';
+import { HEROES, VILLAGES, ACHS, DAILY_FOES, fightsOn, ITEM, PRODUCTS } from './data.js';
 import { checkAch } from './mal.js';
 import { gcStart, gcCheck } from './gamecenter.js';
 import { drawScreen, productName, vName, heroName, fmtTime } from './screens.js';
@@ -232,8 +232,10 @@ G.onBought = (k) => {
     lyktsmed: ['The camp lantern now gathers double oil and holds twice as much.', 'Lägrets lykta samlar nu dubbelt så mycket olja och rymmer dubbelt så mycket.'],
     frostpaket: ['Tuva and Vinja wait in the Camp, and the Snowstar gear is in the bag.', 'Tuva och Vinja väntar i Lägret, och Snöstjärnans utrustning ligger i packningen.'],
     allt: ['Everything is yours. Flicker lights the way!', 'Allt är ditt. Flimmer lyser upp vägen!'],
-  }[k];
-  G.show('reward', { icon: { olja: 'oil', startkaravan: 'owl', lyktsmed: 'lantern', frostpaket: 'snow', allt: 'crown' }[k] || 'star', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (extra ? ' ' + L(extra) : '') });
+    sack: ['5,000 oil is in your jar.', '5 000 olja finns i krukan.'],
+    tunna: ['12,000 oil is in your jar.', '12 000 olja finns i krukan.'],
+  }[k] || (PRODUCTS[k]?.look ? ['The new wagon now rolls on the map and stands in the Camp. Tap it in the Camp to switch.', 'Den nya vagnen rullar nu på kartan och står i Lägret. Tryck på den i Lägret för att byta.'] : null);
+  G.show('reward', { icon: { olja: 'oil', startkaravan: 'owl', lyktsmed: 'lantern', frostpaket: 'snow', allt: 'crown' }[k] || PRODUCTS[k]?.icon || 'star', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (extra ? ' ' + L(extra) : '') });
 };
 
 // ---------------------------------------------------------------- skärmbyten, musik och guiden i striden

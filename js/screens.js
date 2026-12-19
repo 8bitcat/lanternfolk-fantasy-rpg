@@ -9,7 +9,7 @@ import * as A from './art.js';
 import { HEROES, VILLAGES, REGIONS, PRODUCTS, SHOP_ORDER, LAST_VILLAGE, fightsOn } from './data.js';
 import {
   S, persist, ownedHeroes, stat, power, upCost, upgrade, treeSteps, campOil, campCap, campRate, campFull, campFullAt, collectCamp, now,
-  giftReady, dailyOpen, dailyRoad, giantOpen, giantState, owns, offerLeft, nick, today, canUpgradeAny, partySize, allLit, festOn, fest, festRoadOpen, onExped, expedLeft, expedHome, anyExpedHome, exped, buildLv, buildOpen, canBuildAny, towerOpen, towerReady, tower,
+  giftReady, dailyOpen, dailyRoad, giantOpen, giantState, owns, offerLeft, nick, today, canUpgradeAny, partySize, allLit, festOn, fest, festRoadOpen, onExped, expedLeft, expedHome, anyExpedHome, exped, buildLv, buildOpen, canBuildAny, towerOpen, towerReady, tower, wagon, useWagon,
 } from './state.js';
 import { drawBattle } from './battle.js';
 import { buy, restore, priceText, hasProduct } from './shop.js';
@@ -32,7 +32,9 @@ export function shopChips(k) {
     lyktsmed: [['lantern', L(['×2 oil per hour', '×2 olja i timmen'])], ['lantern', L(['×2 room', '×2 plats'])], ['star', L(['forever', 'för alltid'])]],
     frostpaket: [['snow', 'Tuva'], ['paw', 'Vinja'], ['star', L(['Snowstar set', 'Snöstjärnan'])]],
     allt: [['crown', L(['all of the above', 'allt ovan'])], ['flame', L(['Flicker', 'Flimmer'])], ['oil', fmtN(10000)]],
-  }[k] || [];
+    sack: [['sack', fmtN(5000) + ' ' + L(['oil', 'olja'])]],
+    tunna: [['barrel', fmtN(12000) + ' ' + L(['oil', 'olja'])]],
+  }[k] || (PRODUCTS[k]?.look ? [['map', L(['map and Camp', 'kartan och Lägret'])], ['eye', L(['looks only', 'bara utseende'])]] : []);
   return C.map(([ic, t]) => ({ ic, t, w: textW(t) + 22 }));
 }
 export function chipRows(chips, w) { const out = [[]]; let used = 0; for (const ch of chips) { if (used + ch.w > w && out[out.length - 1].length) { out.push([]); used = 0; } out[out.length - 1].push(ch); used += ch.w + 3; } return out; }
@@ -160,6 +162,10 @@ SCR.map = (c) => {
       if (G.walk) { const p = Math.min(1, (G.t - G.walk.t0) / 0.7), q0 = S.road.fight ? (S.road.fight - 0.5) / n0 : 0; q = q0 + (q - q0) * p; }
       cx = Math.round(px + (cx - px) * q); cy = Math.round(py + (cy - py) * q);
     }
+    // p6: karavanens vagn rullar bakom ledaren
+    const wg = wagon(), wb = G.walk ? Math.floor(G.t * 8) % 2 : fr;
+    shadow(c, cx - 19, cy + 1, 13, 2);
+    blit(c, A.wagonSpr(wg, wb), cx - 36, cy - 22);
     shadow(c, cx + 2, cy + 2, 6, 1);
     blit(c, A.heroSpr(S.party[0] || 'igel', G.walk ? Math.floor(G.t * 8) % 2 : fr), cx - 10, cy - 22 - (G.walk ? Math.floor(G.t * 8) % 2 : 0));
     if (S.fest?.red) festLantern(c, cx + 8, cy - 26);
@@ -260,6 +266,13 @@ SCR.camp = (c) => {
       R('bld_' + k, bx, by, im.width, im.height);
     }
   }
+  // p6: karavanens vagn framför vänstra tältet – tryck på den för att byta utseende
+  const wx = V.cx + 4, wy = base + 116, wg = wagon();
+  blit(c, A.wagonGlow(wg), wx + 24, wy + 1);
+  shadow(c, wx + 17, wy + 22, 15, 2);
+  blit(c, A.wagonSpr(wg, 0), wx, wy);
+  hit(wx, wy, A.WAGON_W, A.WAGON_H, () => { if (!S.seen.wagonTip) { S.seen.wagonTip = 1; persist(); } G.st8('vagn_oppnad'); G.show('look'); });
+  R('wagon', wx, wy, A.WAGON_W, A.WAGON_H);
   // lägrets lykta
   const oil = campOil(), cap = campCap(), lx = V.cx + a.w - 64, ly = base + 98;
   blit(c, A.campLantern(oil / cap, Math.floor(G.t * 2) % 2), lx, ly);
@@ -267,6 +280,16 @@ SCR.camp = (c) => {
   hit(lx - 8, ly - 14, 40, 60, () => G.collect?.());
   R('lantern', lx - 8, ly - 14, 40, 60);
   c.restore();
+  // p6: en lapp en gång som pekar på vagnen (bara när vagnarna finns att köpa)
+  if (!S.seen.wagonTip && S.lit >= 1 && !G.guideOn?.() && !G.modal && hasProduct('vagn_frost')) {
+    const tw2 = Math.min(a.w - 60, 150), lines = wrap(L(['Tap the wagon to change how your caravan looks.', 'Tryck på vagnen för att byta karavanens utseende.']), tw2 - 12), th = lines.length * LINE + 8;
+    const tx = a.x + 6, ty = wy - th - 6;
+    panel(c, tx, ty, tw2, th, 'pap');
+    lines.forEach((l, i) => text(c, l, tx + 6, ty + 4 + i * LINE, { color: PAL.ink }));
+    rect(c, tx + 18, ty + th, 4, 3, PAL.pap1);
+    hit(tx, ty, tw2, th, () => { S.seen.wagonTip = 1; persist(); G.show('look'); });
+    R('wagonTip', tx, ty, tw2, th);
+  }
   if (buildOpen()) { button(c, a.x + 4, y0 + 4, 60, 20, L(['Build', 'Bygg']), () => { G.st8('bygg_oppnad'); G.show('build'); }, { kind: canBuildAny() ? 'go' : 'night', icon: 'hammer', dot: canBuildAny() }); R('build', a.x + 4, y0 + 4, 60, 20); }
   // lyktans rad
   let y = y0 + sceneH + 2;
@@ -367,7 +390,8 @@ SCR.shop = (c) => {
     rows(k).forEach((row, ri) => { let cx2 = x + 37; for (const ch of row) { chip(c, cx2, y + 17 + ri * 20, ch, gold); cx2 += ch.w + 3; } });
     if ((best || pop || offer) && !own) { const lab = offer ? L(['Offer', 'Erbjudande']) : best ? L(['Best value', 'Bäst värde']) : L(['Most popular', 'Populärast']), tw = textW(lab) + 8; rect(c, x + w - tw - 4, y - 4, tw, 11, PAL.rod2); text(c, lab, x + w - 8, y - 3, { align: 'r', color: PAL.vit }); }
     if (offer && !own) text(c, L(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], fmtTime(offerLeft(k))), x + 37, y + rowH - 17, { color: PAL.rod2 });
-    if (own) text(c, L(['Owned', 'Köpt']), x + w - 10, y + 16, { align: 'r', color: PAL.mossa });
+    if (own && P.look) { const inUse = wagon() === k; button(c, x + w - 66, y + 12, 60, 24, inUse ? L(['In use', 'I bruk']) : L(['Use', 'Använd']), () => { if (!inUse && useWagon(k)) { play('gift'); say1(L(['{0} leads the caravan!', '{0} leder karavanen!'], productName(k))); } }, { kind: inUse ? 'dark' : 'go', quiet: inUse }); }
+    else if (own) text(c, L(['Owned', 'Köpt']), x + w - 10, y + 16, { align: 'r', color: PAL.mossa });
     else button(c, x + w - 66, y + 12, 60, 24, priceText(k), () => doBuy(k), { kind: 'go' });
     R('buy_' + k, x + w - 66, y + 12, 60, 24);
     y += rowH;

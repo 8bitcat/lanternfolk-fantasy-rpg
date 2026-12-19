@@ -255,6 +255,16 @@ export const PRODUCTS = {
   lyktsmed: { once: true, usd: '$3.99', icon: 'lantern', n: ["Lanternsmith's Store", 'Lyktsmedens förråd'], d: ['The camp lantern gathers double oil forever, and holds twice as much.', 'Lägrets lykta samlar dubbelt så mycket olja för alltid, och rymmer dubbelt så mycket.'] },
   frostpaket: { once: true, usd: '$5.99', icon: 'snow', n: ['Frostvale Pack', 'Regionspaket Frostdalen'], d: ['Two unique companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set.', 'Två unika följeslagare, isbjörnsungen Tuva och snöharen Vinja, och utrustningssetet Snöstjärnan.'] },
   allt: { once: true, usd: '$19.99', icon: 'crown', n: ['The Grand Caravan', 'Stora karavanen'], d: ['Everything: the Starter Caravan, the Lanternsmith\u2019s Store, the Frostvale Pack, Flicker the Firefly Mage and 10,000 oil.', 'Allt: Startkaravanen, Lyktsmedens förråd, Frostdalspaketet, eldflugan Flimmer och 10 000 olja.'] },
+  // 1.1 (p5): större oljeköp, förbrukas. Kruka ändras inte.
+  sack: { once: false, nytt: true, usd: '$2.99', icon: 'sack', n: ['Sack of Lantern Oil', 'Säck lyktolja'], d: ['5,000 lantern oil for upgrades.', '5 000 lyktolja till uppgraderingar.'] },
+  tunna: { once: false, nytt: true, usd: '$5.99', icon: 'barrel', n: ['Barrel of Lantern Oil', 'Tunna lyktolja'], d: ['12,000 lantern oil for upgrades.', '12 000 lyktolja till uppgraderingar.'] },
+  // 1.1 (p6): karavanens utseenden, bara utseende (syns på kartan och i lägret)
+  vagn_frost: { once: true, nytt: true, look: true, usd: '$0.99', icon: 'vagn_frost', n: ['Frost Wagon', 'Frostvagnen'], d: ['An ice-blue wagon with a blue lantern, on the map and in the Camp. Looks only.', 'En isblå vagn med blå lykta, på kartan och i Lägret. Bara utseende.'] },
+  vagn_glod: { once: true, nytt: true, look: true, usd: '$0.99', icon: 'vagn_glod', n: ['Ember Wagon', 'Glödvagnen'], d: ['A sea-green wagon with an ember lantern, on the map and in the Camp. Looks only.', 'En havsgrön vagn med glödlykta, på kartan och i Lägret. Bara utseende.'] },
+  vagn_guld: { once: true, nytt: true, look: true, usd: '$1.99', icon: 'vagn_guld', n: ['Golden Wagon', 'Guldvagnen'], d: ['A golden wagon with a violet lantern and a starry canopy, on the map and in the Camp. Looks only.', 'En gyllene vagn med violett lykta och stjärnhimmel på kapellet, på kartan och i Lägret. Bara utseende.'] },
 };
+// p6: vagnarna i ordning (bas är gratis)
+export const WAGONS = ['bas', 'vagn_frost', 'vagn_glod', 'vagn_guld'];
+export const WAGON_BAS = ['Lantern Wagon', 'Lyktvagnen'];
 // u5: det billiga första köpet först, Stora karavanen sist som «Bäst värde»
-export const SHOP_ORDER = ['startkaravan', 'lyktsmed', 'frostpaket', 'olja', 'allt'];
+export const SHOP_ORDER = ['startkaravan', 'lyktsmed', 'frostpaket', 'olja', 'sack', 'tunna', 'vagn_frost', 'vagn_glod', 'vagn_guld', 'allt'];
