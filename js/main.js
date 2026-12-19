@@ -237,7 +237,7 @@ G.onBought = (k) => {
 };
 
 // ---------------------------------------------------------------- skärmbyten, musik och guiden i striden
-const musicFor = (s) => (s === 'battle' ? (B?.boss || B?.foes?.some((f) => f.boss) ? 'boss' : 'battle') : s === 'map' ? (G.mapPage === 1 ? 'frost' : 'map') : s === 'camp' ? 'camp' : 'village');
+const musicFor = (s) => (s === 'battle' ? (B?.boss || B?.foes?.some((f) => f.boss) ? 'boss' : 'battle') : s === 'map' ? (G.mapPage === 1 ? 'frost' : 'map')  /* s4: Glödkusten spelar kartans låt */ : s === 'camp' ? 'camp' : 'village');
 G.onScreen = (s) => {
   if (s !== 'battle') endBattle();
   music(musicFor(s));
