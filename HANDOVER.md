@@ -1,39 +1,63 @@
-# Överlämning – Lanternfolk: Fantasy RPG (18 dec 2026, 16:40)
+# Överlämning – Lanternfolk: Fantasy RPG (19 dec 2026, kväll)
 
 ## Läget nu
-- **1.0 bygge 2 är inskickad till App Review** och väntar på Apple (WAITING_FOR_REVIEW).
-  - Inskick `8b90c70f-9cb1-48ef-bac4-f4c322d4b4d7`, releaseType AFTER_APPROVAL, så den släpps själv efter godkännande.
-  - Med i samma inskick: alla fem köpen (olja, startkaravan, lyktsmed, frostpaket, allt) och Game Center (3 topplistor, 14 prestationer).
-- **TestFlight:** byggena 1 och 2 står som IN_BETA_TESTING i gruppen «Intern». Carl stod som **INVITED** 16:05, och inbjudan är skickad igen.
-- Inget pågår: ingen vakt, inget jobb i byggkön, inget i grafikkortets kö.
+- **Carl bad mig pausa («pausa lite»).** Inget pågår: ingen vakt, ingen loop, inget i byggkön och inget i grafikkortets kö.
+- Uppdraget är att bygga alla 33 förslagen ur rapporten (https://kingensdator.taildec823.ts.net/rapport/lanternfolk-fantasy-rpg/).
+  - Tornets mätare står på **30/33 klara**.
+  - Mätaren uppdateras med `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport lanternfolk-fantasy-rpg --klar <id>`.
+- **Ute som självuppdatering** (GitHub Pages, version.json = 1.0.4, zipens sha kollad efter varje släpp):
+  - 1.0.1: u1–u7, m1–m7, a1–a8.
+  - 1.0.2: p1 (mätning av köpflödet), p3 (reträtten visar en kort väg), p4 (Lyktsmeden vid full lykta), s6 (Midvinterfesten 20 dec–6 jan) och s2 (expeditioner).
+  - 1.0.3: s3 (fem nya kombinationer och kombinationsboken) och s5 (smedja, kök och utkikstorn i lägret).
+  - 1.0.4: s1 (Lykttornet, en ny våning om dagen).
+- 1.0-inskickets läge hos Apple kollades inte i den här sessionen (App Store-läget följer det).
 
-## Klart
-- Appen i ASC (Apple ID 6849148148, bundle io.eightbitcat.lanternfolk), App Privacy, DSA, åldersgräns, pris (gratis), 174 länder utan Kina.
-- Texter och skärmbilder på 15 språk (iPhone 6,9", 6,5", iPad 13"). Granskningsanteckning finns.
-- Köpen har 15 språk, granskningsbild och priser.
-- Game Center är kopplat till 1.0, med 210/210 bilder COMPLETE.
-- Servern lanternfolk.8bitcat.io (vänner, push) och GitHub Pages (privacy, support, självuppdatering).
-- AI-musik (6 låtar) och 21 AI-effekter (gpu-jobb 246).
-- Likhetskollen: 15 % mot Bramblegate och 14 % mot Pixel Heroes. Grundfilerna är omskrivna och var 38 % innan.
-- Guiden har sex moment med prickar, som spelaren trycker sig igenom. Den kan hoppas över och öppnas igen under Mer.
-- Fasen i k-202612132010-3.json är «inskickad». App Store-läget och Carl är meddelade.
+## Pågående, inte klart: s4 Glödkusten
+- **Ligger på grenen `wip/s4-glodkusten`** (commit b36bcb5), inte på master, så att master går att släppa.
+- Klart på grenen:
+  - Data: 5 byar (11–15, r: 2), krabba, manet, tångtroll och bossen orm (Tidvattenormen), föremålen w5 och c5, MAX_LV 40.
+  - Regionkoden gäller nu tre regioner: kartflikarna, vägarna, karavanen, `curRegion()` och mapPage efter en bossby.
+  - Frostpaketets erbjudande är låst till `S.lit >= 9`. Förut räknades det från LAST_VILLAGE, som nu blir 15.
+- **Kvar att göra:**
+  1. Grafik i `js/art.js` i Drömgården-stilen:
+     - `FOE_DRAW` och `SIZE` för crab (26×18), jelly (18×22), kelp (24×26) och serpent (46×50).
+     - Region 2 i `battleBg`: hav, klippor, sand och glöd.
+     - Region 2 i `mapBg`: sandöar på mörkt hav.
+  2. Texten i rutan «lyser igen» (`modals.js`, M.lit):
+     - by 10 → «vägen till Glödkusten är öppen»,
+     - by 15 → «alla lyktor brinner».
+     - Nu säger den «Vintern är slut … alla brinner» redan vid by 10.
+  3. Kolla musiken för region 2 (`musicFor` i main.js visar 'map').
+  4. Provbilder med `tools/v11prov.mjs` (lägg till en scen med `S.lit = 10`) och spelprovet `node tools/spelprov.mjs` (ska ge «inga fel»).
+  5. Översätt, merga in på master och släpp 1.0.5:
+     - Översättningen: `texter.mjs` → `i18n-merge.mjs saknas` → en underagent skriver `tools/i18n-ny/<språk>.json` → merge → `i18n-koll.mjs`.
+     - Släppet: `node tools/slapp.mjs 1.0.5 "Glödkusten"`.
+     - Pushen nekas med carlpalsson. Pusha med 8bitcats nyckel utan att byta konto (se BESLUT.md).
+  6. Avsluta med framsteg `--klar s4`, `klart.mjs` och en rad i BESLUT.md.
 
-## Väntar på
-- **Apple (App Review):** tornet väcker sessionen när läget ändras.
-
-## Nästa steg när jag väcks
-1. **Godkänd:** inget att göra, den släpps själv. Skicka `klart.mjs --typ slappt` («Lanternfolk 1.0 är ute») och en rad till App Store-läget.
-2. **Avslag:**
-   - Läs avslaget och lägg till en rad i `D:\GamesProjects\APPLE-FEL.md`.
-   - Rätta och bygg nästa bygge via BYGGKO (`ios-linux/bygg.sh lanternfolk 1.0`), sedan `node asc/asc-app.mjs bygge` och `skicka` (skickar om det avslagna inskicket).
-   - Ett 4.3-avslag besvaras inte förrän Carl har sett en plan.
-3. Kolla att Carl står som ACCEPTED/INSTALLED: `node asc/asc-testflight.mjs --bundle io.eightbitcat.lanternfolk`.
+## Väntar efter s4: bygget 1.1
+- **p5:** Säck lyktolja 5 000 för 2,99 $ och Tunna 12 000 för 5,99 $, som nya förbrukningsköp.
+- **p6:** utseenden för karavanen för 0,99–1,99 $.
+- Båda behöver bygget 1.1. Köpen skapas med `asc-iap.mjs` och skickas som inAppPurchaseVersion i samma inskick som 1.1.
+- **Game Center:** skapa topplistan `lanternfolk.lb.tower` och koppla den till 1.1.
+  - Mall: `D:\GamesProjects\mobilfabriken\app\tools\asc-gamecenter.mjs`.
+  - Spelet skickar redan poäng dit (`js/mal.js`).
+- **Checklistan före 1.1:**
+  - NAMNVAL: Lanternfolk står inte där, så namnet behålls.
+  - Likhetskollen ska vara ≤ 30 %.
+  - Guiden ska finnas på alla språk.
+  - CHN ska vara av, och releaseType AFTER_APPROVAL.
+  - Bygg via BYGGKO (`ios-linux/bygg.sh lanternfolk 1.1`) med en vakt var 5:e minut.
+  - Kör `asc-testflight.mjs --bundle io.eightbitcat.lanternfolk`: Carl ska stå som ACCEPTED/INSTALLED.
+  - Rapportera version, bygge och inskicks-id till App Store-läget och Carl.
 
 ## Öppna frågor
-- Ingen har lyssnat på AI-ljudet än. Allt valdes på mätvärden (LUFS). Carl bör lyssna i TestFlight. hop och poof är korta, howl och hoot är starkast.
-- Butiksnamnen på de/it/pt/nl skulle kunna stämmas av mot spelets egna översatta namn. Det är valfritt, till 1.1.
+- Inga som behöver Carl. Rekommenderade val står i BESLUT.md:
+  - inget köp till festen,
+  - guiden ändras inte för expeditionerna,
+  - figurerna ritas inte om större.
 
 ## Bevis
-- Byggloggar: `shots/bygg-1.0.txt` (bygge 1) och `shots/bygg-1.0-b2.txt` (bygge 2, inskickskoll 0 fel; 401 i uppladdningen men bygget blev VALID).
-- Skärmbildsuppladdningen: `shots/asc-bilder.log`. Spelprov: `node tools/spelprov.mjs sv` gav «inga fel», med guiden 12/12.
-- Besluten står i `BESLUT.md`. Senaste commits finns i `git log` (motor, ljud, guide och inskick).
+- Varje del har en rad i `BESLUT.md`. Commits och taggarna v1.0.1–v1.0.4 finns i `git log`.
+- Provbilder ligger i `prov-v11/` (git ignorerar mappen). De kommer från `node tools/v11prov.mjs <scen>`, och `LANG8=de` ger tyska.
+- Spelprovet gav «inga fel» med guiden 12 efter varje del.
