@@ -1,4 +1,6 @@
 {
-  "version": "1.0.0",
-  "title": "Första versionen"
+  "version": "1.0.1",
+  "title": "Större knappar, tydligare strid och guide, nya animationer",
+  "zip": "app-paket/lanternfolk-1.0.1.zip",
+  "sha256": "4e5dc61c6f689fe7fe5d1a3a24ff3c71351d65de99423823f4c6e8041d34296b"
 }

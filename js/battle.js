@@ -292,7 +292,7 @@ const kbOf = (u) => (B.t - (u.kb ?? -9) < 0.22 ? Math.round(Math.sin(((B.t - u.k
 const ST_NAME = { slime: ['slimy', 'slemmig'], burn: ['burning', 'brinner'], stun: ['stunned', 'yr'], sleep: ['asleep', 'sover'], guard: ['guarding', 'skyddar'], cheer: ['cheered', 'peppad'], ward: ['warded', 'skyddad'], brk: ['cracked', 'spräckt'], howl: ['howling', 'ylar'] };
 function foeInfo(f) {
   const st = Object.keys(f.st).filter((k) => ST_NAME[k]).map((k) => `${L(ST_NAME[k])} (${f.st[k]})`);
-  say1(`${L(f.name)} ${L(['lv', 'nv'])} ${f.lv}: ${foeTip(f)}${st.length ? '. ' + L(['Now: {0}', 'Nu: {0}'], st.join(', ')) : ''}`, 'info');
+  say1(`${L(f.name)} ${L(['Lv {0}', 'Nv {0}'], f.lv)}: ${foeTip(f)}${st.length ? '. ' + L(['Now: {0}', 'Nu: {0}'], st.join(', ')) : ''}`, 'info');
 }
 function statusIcons(c, u, x, y) {
   let dx = 0;
@@ -339,7 +339,7 @@ function skyInfo(c, x0, y0, w, h) {
   for (const f of B.foes) {
     if (f.down || seen.has(f.key) || ly > y0 + h - 11) continue;
     seen.add(f.key);
-    const nm = `${L(f.name)} ${L(['lv', 'nv'])} ${f.lv}`;
+    const nm = `${L(f.name)} ${L(['Lv {0}', 'Nv {0}'], f.lv)}`;
     text(c, nm, x0 + 8, ly, { color: f.boss ? PAL.lykt2 : PAL.lykt1, outline: PAL.natt5 });
     const rest = wrap(foeTip(f), w - 18 - textW(nm))[0] || '';
     text(c, rest, x0 + 12 + textW(nm), ly, { color: PAL.natt0, outline: PAL.natt5 });
