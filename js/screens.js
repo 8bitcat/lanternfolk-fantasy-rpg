@@ -23,6 +23,19 @@ export const area = () => ({ x: V.cx, y: V.top + TOP, w: V.cw, h: V.H - V.bot - 
 const R = (name, x, y, w, h) => { G.rects[name] = { x, y, w, h }; };
 export function fmtTime(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); if (s >= 3600) return `${Math.floor(s / 3600)}${L(['h', 'h'])} ${Math.floor((s % 3600) / 60)}${L(['m', 'm'])}`; if (s >= 60) return `${Math.floor(s / 60)}${L(['m', 'm'])} ${s % 60}${L(['s', 's'])}`; return `${s}${L(['s', 's'])}`; }
 export const fmtN = (n) => { const s = String(Math.round(n)); return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : s; };
+// u5: köpens innehåll som märken
+export function shopChips(k) {
+  const C = {
+    olja: [['oil', `${fmtN(1500)} ${L(['oil', 'olja'])}`]],
+    startkaravan: [['owl', L(['Luna, healer', 'Luna, helare'])], ['oil', fmtN(2000)], ['friends', L(['4th place', 'plats 4'])]],
+    lyktsmed: [['lantern', L(['×2 oil per hour', '×2 olja i timmen'])], ['lantern', L(['×2 room', '×2 plats'])], ['star', L(['forever', 'för alltid'])]],
+    frostpaket: [['snow', 'Tuva'], ['paw', 'Vinja'], ['star', L(['Snowstar set', 'Snöstjärnan'])]],
+    allt: [['crown', L(['all of the above', 'allt ovan'])], ['flame', L(['Flicker', 'Flimmer'])], ['oil', fmtN(10000)]],
+  }[k] || [];
+  return C.map(([ic, t]) => ({ ic, t, w: textW(t) + 22 }));
+}
+export function chipRows(chips, w) { const out = [[]]; let used = 0; for (const ch of chips) { if (used + ch.w > w && out[out.length - 1].length) { out.push([]); used = 0; } out[out.length - 1].push(ch); used += ch.w + 3; } return out; }
+export function chip(c, x, y, ch, gold) { rect(c, x, y, ch.w, 18, gold ? PAL.gul3 : PAL.kontur); rect(c, x + 1, y + 1, ch.w - 2, 16, gold ? PAL.gul0 : PAL.natt4); A.icon(c, ch.ic, x + 2, y + 1); text(c, ch.t, x + 19, y + 5, { color: gold ? PAL.natt5 : PAL.lykt1 }); }
 export function fit(s, w) { s = String(s); if (textW(s) <= w) return s; while (s.length > 1 && textW(s + '…') > w) s = s.slice(0, -1); return s + '…'; }
 export const vName = (k) => L(VILLAGES[k].n);
 export const heroName = (id) => L(HEROES[id].name);
@@ -240,25 +253,29 @@ SCR.shop = (c) => {
   rect(c, 0, a.y, V.W, a.h, PAL.natt5);
   const x = a.x + 4, w = a.w - 8;
   const offerK = ['startkaravan', 'lyktsmed', 'frostpaket'].find((k) => offerLeft(k) > 0 && !owns(k));
-  const list = (offerK ? [offerK, ...SHOP_ORDER.filter((k) => k !== offerK)] : SHOP_ORDER).filter((k) => hasProduct(k));
-  const hOf = (k) => Math.max(52, 17 + wrap(productDesc(k), w - 108).length * LINE + (offerK === k ? 22 : 12));
+  const bought = (k) => PRODUCTS[k].once && owns(k);
+  const list0 = (offerK ? [offerK, ...SHOP_ORDER.filter((k) => k !== offerK)] : SHOP_ORDER).filter((k) => hasProduct(k));
+  const list = [...list0.filter((k) => !bought(k)), ...list0.filter(bought)];
+  // u5: innehållet som märken (ikon + några ord) i stället för en lång mening
+  const cw2 = w - 108, rows = (k) => chipRows(shopChips(k), cw2);
+  const hOf = (k) => Math.max(52, 22 + rows(k).length * 20 + (offerK === k ? 14 : 4));
   const total = list.reduce((t, k) => t + hOf(k), 0) + 72;
   const off = scroll(c, 'shop', a.x, a.y + 2, a.w, a.h - 2, total);
   let y = a.y + 8 - off;
   const intro = L(['Fixed packs, no lucky boxes. Every region can be cleared for free.', 'Fasta paket, inga slumplådor. Alla regioner går att klara gratis.']);
   y += (para(c, intro, x, y - 2, w, { align: 'c', color: PAL.natt0 }) - 1) * LINE + 12;
   list.forEach((k) => {
-    const rowH = hOf(k), P = PRODUCTS[k], own = P.once && owns(k), offer = offerK === k, best = k === 'allt', pop = k === 'startkaravan' && !offer;
-    panel(c, x, y, w, rowH - 5, best || offer ? 'gold' : 'night');
-    const ink = best || offer ? PAL.natt5 : PAL.lykt1, ink2 = best || offer ? PAL.ink2 : PAL.natt0;
+    const rowH = hOf(k), P = PRODUCTS[k], own = bought(k), offer = offerK === k, best = k === 'allt', pop = k === 'startkaravan' && !offer;
+    panel(c, x, y, w, rowH - 5, (best || offer) && !own ? 'gold' : own ? 'dark' : 'night');
+    const gold = (best || offer) && !own, ink = gold ? PAL.natt5 : PAL.lykt1;
     rect(c, x + 5, y + 8, 26, 26, PAL.natt5); rect(c, x + 6, y + 9, 24, 24, PAL.natt3); A.icon(c, P.icon, x + 10, y + 13);
     text(c, fit(productName(k), w - 110), x + 37, y + 5, { color: ink });
-    para(c, productDesc(k), x + 37, y + 16, w - 108, { color: ink2 });
-    if (best || pop || offer) { const lab = offer ? L(['Offer', 'Erbjudande']) : best ? L(['Best value', 'Bäst värde']) : L(['Most popular', 'Populärast']), tw = textW(lab) + 8; rect(c, x + w - tw - 4, y - 4, tw, 11, PAL.rod2); text(c, lab, x + w - 8, y - 3, { align: 'r', color: PAL.vit }); }
+    rows(k).forEach((row, ri) => { let cx2 = x + 37; for (const ch of row) { chip(c, cx2, y + 17 + ri * 20, ch, gold); cx2 += ch.w + 3; } });
+    if ((best || pop || offer) && !own) { const lab = offer ? L(['Offer', 'Erbjudande']) : best ? L(['Best value', 'Bäst värde']) : L(['Most popular', 'Populärast']), tw = textW(lab) + 8; rect(c, x + w - tw - 4, y - 4, tw, 11, PAL.rod2); text(c, lab, x + w - 8, y - 3, { align: 'r', color: PAL.vit }); }
     if (offer && !own) text(c, L(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], fmtTime(offerLeft(k))), x + 37, y + rowH - 17, { color: PAL.rod2 });
-    if (own) text(c, L(['Owned', 'Köpt']), x + w - 10, y + 16, { align: 'r', color: best || offer ? PAL.gras4 : PAL.mossa });
-    else button(c, x + w - 66, y + 12, 60, 20, priceText(k), () => doBuy(k), { kind: 'go' });
-    R('buy_' + k, x + w - 66, y + 12, 60, 20);
+    if (own) text(c, L(['Owned', 'Köpt']), x + w - 10, y + 16, { align: 'r', color: PAL.mossa });
+    else button(c, x + w - 66, y + 12, 60, 24, priceText(k), () => doBuy(k), { kind: 'go' });
+    R('buy_' + k, x + w - 66, y + 12, 60, 24);
     y += rowH;
   });
   button(c, x + 20, y + 6, w - 40, 20, L(['Restore purchases', 'Återställ köp']), async () => { const n = await restore(); say1(n === 'web' ? L(['Purchases work in the app.', 'Köp fungerar i appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : L(['Purchases restored.', 'Köpen är återställda.'])); }, { kind: 'night' });

@@ -221,4 +221,5 @@ export const PRODUCTS = {
   frostpaket: { once: true, usd: '$5.99', icon: 'snow', n: ['Frostvale Pack', 'Regionspaket Frostdalen'], d: ['Two unique companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set.', 'Två unika följeslagare, isbjörnsungen Tuva och snöharen Vinja, och utrustningssetet Snöstjärnan.'] },
   allt: { once: true, usd: '$19.99', icon: 'crown', n: ['The Grand Caravan', 'Stora karavanen'], d: ['Everything: the Starter Caravan, the Lanternsmith\u2019s Store, the Frostvale Pack, Flicker the Firefly Mage and 10,000 oil.', 'Allt: Startkaravanen, Lyktsmedens förråd, Frostdalspaketet, eldflugan Flimmer och 10 000 olja.'] },
 };
-export const SHOP_ORDER = ['allt', 'frostpaket', 'lyktsmed', 'startkaravan', 'olja'];
+// u5: det billiga första köpet först, Stora karavanen sist som «Bäst värde»
+export const SHOP_ORDER = ['startkaravan', 'lyktsmed', 'frostpaket', 'olja', 'allt'];
