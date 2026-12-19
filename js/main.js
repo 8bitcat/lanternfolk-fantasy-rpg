@@ -42,7 +42,7 @@ G.invite = async () => {
 };
 
 // ---------------------------------------------------------------- vägen
-const fightOil = (k, n) => Math.round((14 + 7 * k) * (1 + n * 0.15));
+const fightOil = (k, n) => Math.round((14 + 7 * k) * (1 + n * 0.15) * (1 + ST.buildBonus('torn')));   // s5: utkikstornet ger mer olja
 function report() { vanner.rapportera({ dag: today(), stjarnor: Math.min(9, S.lit), tips: 0, ledtradar: S.stats.wins, streak: S.stats.giftRow | 0, rang: S.lit | 0 }); }
 function afterGuideWin() { if (S.guide >= 1 && S.guide < 8) { S.guide = 8; persist(); } }
 

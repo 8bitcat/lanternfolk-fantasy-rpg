@@ -190,14 +190,24 @@ export const CAMP = { rate: 40, perVillage: 12, cap: 500 };   // olja per timme 
 // ======================================================================= PRESTATIONER (Game Center lanternfolk.ach.<id>)
 // s3: kombinationerna och boken. Förmågan (hero/ab) gör dubbel skada på en fiende som har märket st, som vännens förmåga (by) ger.
 export const COMBOS = [
-  { id: 'c1', hero: 'igel', ab: 'roll', st: 'slime', by: ['groda', 'slime'], n: ['Slime and Spikes', 'Slem och taggar'] },
-  { id: 'c2', hero: 'ekorre', ab: 'aim', st: 'sleep', by: ['rav', 'lull'], n: ['Wake-up Call', 'Väckarklockan'] },
-  { id: 'c3', hero: 'flimmer', ab: 'swarm', st: 'burn', by: ['skramma', 'glow'], n: ['Firestorm', 'Eldstormen'] },
-  { id: 'c4', hero: 'gravling', ab: 'hammer', st: 'stun', by: ['skramma', 'scare'], n: ['Ringing Hammer', 'Ringande hammaren'] },
-  { id: 'c5', hero: 'snohare', ab: 'snowball', st: 'burn', by: ['skramma', 'glow'], n: ['Steam Cloud', 'Ångmolnet'] },
-  { id: 'c6', hero: 'rav', ab: 'jab', st: 'slime', by: ['groda', 'slime'], n: ['Sticky Note', 'Klibbig ton'] },
+  { id: 'c1', hero: 'igel', ab: 'roll', st: 'slime', by: 'groda:slime', n: ['Slime and Spikes', 'Slem och taggar'] },
+  { id: 'c2', hero: 'ekorre', ab: 'aim', st: 'sleep', by: 'rav:lull', n: ['Wake-up Call', 'Väckarklockan'] },
+  { id: 'c3', hero: 'flimmer', ab: 'swarm', st: 'burn', by: 'skramma:glow', n: ['Firestorm', 'Eldstormen'] },
+  { id: 'c4', hero: 'gravling', ab: 'hammer', st: 'stun', by: 'skramma:scare', n: ['Ringing Hammer', 'Ringande hammaren'] },
+  { id: 'c5', hero: 'snohare', ab: 'snowball', st: 'burn', by: 'skramma:glow', n: ['Steam Cloud', 'Ångmolnet'] },
+  { id: 'c6', hero: 'rav', ab: 'jab', st: 'slime', by: 'groda:slime', n: ['Sticky Note', 'Klibbig ton'] },
 ];
 export const COMBO_OIL = 100;
+
+// s5: lägrets byggnader – tre nivåer var, betalas med olja, små bonusar i striden
+export const BUILD = {
+  smedja: { n: ['Smithy', 'Smedja'], icon: 'anvil', per: 0.05, eff: ['+{0}% damage in battle', '+{0} % skada i striden'] },
+  kok: { n: ['Kitchen', 'Kök'], icon: 'potion', per: 0.06, eff: ['+{0}% health in battle', '+{0} % liv i striden'] },
+  torn: { n: ['Lookout tower', 'Utkikstorn'], icon: 'eye', per: 0.1, eff: ['+{0}% oil from battles', '+{0} % olja från striderna'] },
+};
+export const BUILD_ORDER = ['smedja', 'kok', 'torn'];
+export const BUILD_COST = [600, 2000, 5000];
+export const BUILD_LIT = 2;
 
 export const ACHS = [
   { id: 'first_win', p: 10, n: ['First Light', 'Första ljuset'], d: ['Win your first battle.', 'Vinn din första strid.'] },

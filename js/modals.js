@@ -7,10 +7,10 @@ import { hit, button, iconButton, modal, scroll, endScroll, focusOnly } from './
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import * as A from './art.js';
-import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, fightsOn, CAMP, COMBOS, COMBO_OIL } from './data.js';
+import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, fightsOn, CAMP, COMBOS, COMBO_OIL, BUILD, BUILD_ORDER, BUILD_COST, BUILD_LIT } from './data.js';
 import {
   S, persist, stat, power, upCost, treeSteps, setParty, partySize, equip, unequip, autoEquip, buyItem, giftReady, giftDay, takeGift,
-  dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate, fest, festRoadOpen, hangLantern, FEST, EXPED, exped, onExped, expedLeft, expedHome, expedOil, canExped, sendExped, takeExped, ownedHeroes,
+  dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate, fest, festRoadOpen, hangLantern, FEST, EXPED, exped, onExped, expedLeft, expedHome, expedOil, canExped, sendExped, takeExped, ownedHeroes, buildLv, buildCost, buildOpen, doBuild,
 } from './state.js';
 import { achDone, achCount } from './mal.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
@@ -290,6 +290,35 @@ M.needOil = (c) => {
   G.rects.needOilBuy = { x: r.x + bw + 6, y: r.y + r.h - 54, w: bw, h: 26 };
 };
 
+// ---------- s5: lägret växer ----------
+M.build = (c) => {
+  const r = modal(c, 222, 300, L(['The camp grows', 'Lägret växer']), close, 'night');
+  let y = r.y + 2;
+  y += para(c, buildOpen() ? L(['Build with lantern oil. Each building has three levels and helps the whole caravan.', 'Bygg med lyktolja. Varje byggnad har tre nivåer och hjälper hela karavanen.']) : L(['Light {0} villages to start building.', 'Tänd {0} byar så kan du börja bygga.'], BUILD_LIT), r.x, y, r.w, { color: PAL.natt0, align: 'c' }) * LINE + 4;
+  BUILD_ORDER.forEach((k) => {
+    const b = BUILD[k], lv = buildLv(k), cost = buildCost(k), max = cost == null, can = buildOpen() && !max && S.oil >= cost;
+    panel(c, r.x, y, r.w, 62, lv ? 'gold' : 'dark');
+    const ink = lv ? PAL.natt5 : PAL.lykt1, ink2 = lv ? PAL.ink2 : PAL.natt0;
+    const im = A.buildSpr(k, Math.max(1, lv)), sc0 = Math.min(1, 40 / im.height);
+    c.save(); if (!lv) c.globalAlpha = 0.45; c.drawImage(im, r.x + 4, y + 4 + Math.round(40 - im.height * sc0), Math.round(im.width * sc0), Math.round(im.height * sc0)); c.restore();
+    text(c, fit(L(b.n), r.w - 90), r.x + 42, y + 5, { color: ink });
+    for (let i = 0; i < 3; i++) rect(c, r.x + r.w - 26 + i * 7, y + 7, 5, 4, i < lv ? PAL.mossa : lv ? PAL.pap3 : PAL.natt2);
+    const pct = (n) => Math.round(n * b.per * 100);
+    text(c, fit(lv ? L(b.eff, pct(lv)) + (max ? '' : `  → ${pct(lv + 1)} %`) : L(b.eff, pct(1)), r.w - 46), r.x + 42, y + 16, { color: ink2 });
+    const bx = r.x + 42, bw = r.w - 48;
+    if (max) text(c, L(['Fully built!', 'Färdigbyggd!']), bx + bw / 2, y + 40, { align: 'c', color: PAL.gras4 });
+    else {
+      button(c, bx, y + 30, bw, 26, fit(`${lv ? L(['Raise to level {0}', 'Höj till nivå {0}'], lv + 1) : L(['Build', 'Bygg'])} · ${fmtN(cost)} ${L(['oil', 'olja'])}`, bw - 8), () => {
+        const n = doBuild(k); if (!n) return;
+        play('levelup'); G.st8('bygg_' + k + '_' + n); G.buildFx = { k, t0: G.t };
+        say1(L(['{0} is now level {1}!', '{0} har nu nivå {1}!'], L(b.n), n), 'info');
+      }, { kind: can ? 'go' : 'dark', disabled: !can, onDisabled: () => { if (buildOpen()) G.over('needOil', { need: cost, from: 'bygg' }); else say1(L(['Light {0} villages to start building.', 'Tänd {0} byar så kan du börja bygga.'], BUILD_LIT), 'bad'); } });
+      G.rects['build_' + k] = { x: bx, y: y + 30, w: bw, h: 26 };
+    }
+    y += 66;
+  });
+};
+
 // ---------- s2: expeditioner ----------
 M.exped = (c) => {
   const ids = ownedHeroes().filter((id) => !S.party.includes(id) || onExped(id));
@@ -531,16 +560,16 @@ M.cbook = (c) => {
   const r = modal(c, 222, 380, L(['Combo book', 'Kombinationsboken']), close, 'night');
   const found = COMBOS.filter((x) => S.cbook?.[x.id]).length;
   text(c, L(['{0} of {1} · +{2} oil for each new one', '{0} av {1} · +{2} olja för varje ny'], found, COMBOS.length, COMBO_OIL), r.x + r.w / 2, r.y + 1, { align: 'c', color: PAL.natt0 });
-  const rowH = 52, off = scroll(c, 'cbook', r.x - 2, r.y + 12, r.w + 4, r.h - 14, COMBOS.length * rowH);
+  const rowH = 58, off = scroll(c, 'cbook', r.x - 2, r.y + 12, r.w + 4, r.h - 14, COMBOS.length * rowH);
   COMBOS.forEach((cb, i) => {
     const y = r.y + 14 + i * rowH - off, done = !!S.cbook?.[cb.id], ink = done ? PAL.natt5 : PAL.lykt1, ink2 = done ? PAL.ink2 : PAL.natt0;
     panel(c, r.x, y, r.w, rowH - 4, done ? 'gold' : 'dark');
     const owned = (id) => !!S.heroes[id];
     const face = (id, fx) => { c.globalAlpha = owned(id) ? 1 : 0.35; A.heroFace(c, id, fx, y + 4); c.globalAlpha = 1; };
-    face(cb.by[0], r.x + 3); text(c, '+', r.x + 24, y + 10, { color: ink2 }); face(cb.hero, r.x + 30);
+    const [byH, byA] = cb.by.split(':'); face(byH, r.x + 3); text(c, '+', r.x + 24, y + 10, { color: ink2 }); face(cb.hero, r.x + 30);
     text(c, fit(done ? L(cb.n) : '? ? ?', r.w - 60), r.x + 52, y + 4, { color: ink });
     if (done) text(c, `×${S.cbook[cb.id]}`, r.x + r.w - 4, y + 4, { align: 'r', color: ink2 });
-    const how = L(['{0} ({1}), then {2} ({3}) on an enemy that {4}: ×2', '{0} ({1}), sedan {2} ({3}) på en fiende som {4}: ×2'], ABN(...cb.by), heroName(cb.by[0]), ABN(cb.hero, cb.ab), heroName(cb.hero), L(STN[cb.st]));
+    const how = L(['{0} ({1}), then {2} ({3}) on an enemy that {4}: ×2', '{0} ({1}), sedan {2} ({3}) på en fiende som {4}: ×2'], ABN(byH, byA), heroName(byH), ABN(cb.hero, cb.ab), heroName(cb.hero), L(STN[cb.st]));
     para(c, how, r.x + 52, y + 15, r.w - 56, { color: ink2 });
   });
   endScroll(c);

@@ -1,7 +1,7 @@
 // Sparläget (lanternfolk.save) och köpen (lanternfolk.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor reglerna utanför striden: följeslagarna (nivå, träd, utrustning), gruppen, kartan och vägen man går,
 // lägrets lykta, dagens gåva med förlåtande svit, dagens väg, veckans jätte, erbjudandena och statistiken.
-import { HEROES, HERO_ORDER, STARTERS, TREE_LV, MAX_LV, VILLAGES, LAST_VILLAGE, ITEM, ITEMS, itemCost, GIFTS, CAMP, PRODUCTS, NICK_A, NICK_B, fightsOn, lightReward } from './data.js';
+import { HEROES, HERO_ORDER, STARTERS, TREE_LV, MAX_LV, VILLAGES, LAST_VILLAGE, ITEM, ITEMS, itemCost, GIFTS, CAMP, PRODUCTS, NICK_A, NICK_B, fightsOn, lightReward, BUILD, BUILD_COST, BUILD_LIT } from './data.js';
 
 export { PRODUCTS };
 const KEY = 'lanternfolk.save', KOP_KEY = 'lanternfolk.kop';
@@ -103,6 +103,7 @@ export function stat(id, lvl) {
   if (w) atk += w.p;
   if (c) hp += c.p;
   if (h.w === 'fw' && h.c && ITEM[h.c]?.set) { atk += 4; hp += 20; }     // Snöstjärnan: två delar ger lite extra
+  atk *= 1 + buildBonus('smedja'); hp *= 1 + buildBonus('kok');    // s5: lägrets byggnader
   return { hp: Math.round(hp), atk: Math.round(atk), def, spd };
 }
 export const power = (id) => { const s = stat(id); return Math.round(s.hp / 4 + s.atk * 2 + s.def * 2); };
@@ -277,4 +278,16 @@ export function takeExped(id) {
   const drop = e.h >= 4 ? randomDrop(Math.max(1, S.lit) + (e.h >= 8 ? 1 : 0)) : null;
   if (drop) S.inv.push(drop);
   persist(); return { oil, drop, h: e.h };
+}
+
+// ---------- s5: lägret växer ----------
+export const buildLv = (k) => S.build?.[k] || 0;
+export const buildBonus = (k) => buildLv(k) * BUILD[k].per;
+export const buildOpen = () => S.lit >= BUILD_LIT;
+export const buildCost = (k) => BUILD_COST[buildLv(k)] ?? null;
+export const canBuildAny = () => buildOpen() && Object.keys(BUILD).some((k) => buildCost(k) != null && S.oil >= buildCost(k));
+export function doBuild(k) {
+  const c = buildCost(k); if (!buildOpen() || c == null || S.oil < c) return false;
+  if (!S.build) S.build = {};
+  S.oil -= c; S.build[k] = buildLv(k) + 1; persist(); return S.build[k];
 }

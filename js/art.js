@@ -460,6 +460,43 @@ export function campBg(w) {
     P.rect(Math.round(w / 2) + 16, 146, 18, 5, TRA[2]); P.rect(Math.round(w / 2) + 16, 146, 18, 1, TRA[1]); P.ellips(Math.round(w / 2) + 34, 148, 2, 2, TRA[1]);
   }, false);
 }
+// s5: lägrets byggnader. Nivå 0 = en tom tomt med en skylt; nivå 1–3 får fler detaljer.
+export function buildSpr(kind, lv) {
+  const dim = { smedja: [34, 30], kok: [30, 26], torn: [18, 50] }[kind];
+  return spr(`b:${kind}:${lv}`, dim[0], dim[1], (P) => {
+    const [w, h] = dim;
+    if (lv <= 0) { // skylt på en tomt
+      P.rect(2, h - 3, w - 4, 2, JORD ? JORD[2] : TRA[3]); P.rect(Math.round(w / 2) - 1, h - 14, 2, 12, TRA[3]);
+      P.rect(Math.round(w / 2) - 7, h - 18, 14, 7, TRA[1]); P.rect(Math.round(w / 2) - 7, h - 18, 14, 1, TRA[0]); P.rect(Math.round(w / 2) - 7, h - 12, 14, 1, TRA[3]);
+      P.rect(Math.round(w / 2) - 1, h - 16, 2, 3, TRA[4]);
+      return;
+    }
+    if (kind === 'smedja') {
+      P.rect(2, 12, 30, 16, STEN[2]); P.rect(2, 12, 30, 2, STEN[1]); for (let y = 16; y < 28; y += 4) for (let x = 3 + (y % 8 ? 0 : 3); x < 31; x += 6) P.rect(x, y, 4, 1, STEN[3]);
+      for (let i = 0; i < 8; i++) P.rect(i, 12 - i, 34 - i * 2, 1, i < 2 ? TRA[1] : TRA[2]);
+      P.rect(24, 0, 5, 9, STEN[3]); P.rect(24, 0, 2, 9, STEN[2]); if (lv >= 2) P.rect(25, 0, 3, 1, GLOD[1]);
+      P.rect(9, 17, 10, 11, NATT[5]); P.rect(10, 20, 8, 8, GLOD[3]); P.rect(11, 23, 6, 5, GLOD[1]); P.rect(13, 25, 2, 3, GUL[0]);
+      P.rect(21, 22, 8, 2, STEN[3]); P.rect(23, 24, 4, 4, STEN[3]); P.rect(21, 22, 8, 1, STEN[1]);
+      if (lv >= 3) { P.rect(4, 15, 3, 9, ROD[1]); P.rect(4, 15, 1, 9, ROD[0]); P.rect(5, 18, 1, 2, GUL[1]); }
+    } else if (kind === 'kok') {
+      P.rect(3, 6, 2, 20, TRA[3]); P.rect(25, 6, 2, 20, TRA[3]);
+      for (let i = 0; i < 6; i++) P.rect(1 + i, 6 - i, 28 - i * 2, 1, i % 2 ? PAP[2] : ROD[1]);
+      P.rect(0, 6, 30, 3, ROD[2]); for (let x = 0; x < 30; x += 6) P.rect(x, 6, 3, 3, PAP[1]);
+      P.ellips(15, 20, 7, 4, STEN[3]); P.rect(8, 16, 15, 3, STEN[2]); P.rect(9, 16, 13, 1, STEN[1]); P.rect(10, 15, 11, 1, lv >= 2 ? GRAS[2] : PAP[1]);
+      P.rect(10, 24, 11, 2, GLOD[2]); P.rect(12, 23, 7, 1, GLOD[1]); P.px(15, 22, GUL[0]);
+      if (lv >= 3) { P.rect(23, 18, 4, 6, TRA[2]); P.rect(23, 18, 4, 1, TRA[1]); P.rect(24, 15, 2, 3, PAP[1]); }
+    } else {
+      const top = 50 - (30 + lv * 6), py = top + 8;
+      P.rect(3, py, 2, 50 - py, TRA[3]); P.rect(13, py, 2, 50 - py, TRA[3]);
+      for (let y = py + 6; y < 48; y += 8) { for (let i = 0; i < 10; i++) P.px(4 + i, y + Math.round(i * 0.6), TRA[2]); }
+      P.rect(1, py, 16, 3, TRA[2]); P.rect(1, py, 16, 1, TRA[1]); P.rect(2, py - 5, 1, 5, TRA[3]); P.rect(15, py - 5, 1, 5, TRA[3]);
+      for (let i = 0; i < 5; i++) P.rect(1 + i, top + 3 - i + 0, 16 - i * 2, 1, i < 2 ? ROD[1] : ROD[2]);
+      P.rect(0, top + 3, 18, 1, ROD[3]);
+      if (lv >= 2) { P.rect(7, py - 4, 4, 4, LYKT[3]); P.rect(8, py - 3, 2, 2, LYKT[0]); }
+      if (lv >= 3) { P.rect(8, top - 6, 1, 4, TRA[3]); P.rect(9, top - 6, 4, 2, MOSS[1]); }
+    }
+  });
+}
 export function fireSpr(fr) {
   return spr('f:' + fr, 22, 18, (P) => {
     const r = A.rng(fr * 31 + 7);

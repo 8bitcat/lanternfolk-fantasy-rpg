@@ -46,3 +46,8 @@ Varje öppen fråga fick det rekommenderade valet (startfilen: «fråga aldrig C
   - s6 Midvinterfesten 20 dec–6 jan: varje seger på en väg ger en festlykta och festvägen ger tre (ett möte om dagen). Häng 5 i byarna, så bär karavanen en röd lykta och får 500 olja. Rekommenderat val: inget nytt köp till festen.
   - s2 Expeditioner: följeslagare utanför gruppen går ut i 1, 4 eller 8 timmar och får (40 + 8 × nivå) olja per timmes takt. Med 4 och 8 timmar följer utrustning med. En prick på Lägret visar när någon är hemma. Rekommenderat val: guiden ändras inte, eftersom rutorna förklarar sig själva och har en prick.
   - Översättningar: 33 nya texter på 13 språk (i18n-koll utan fel; tyska bilderna kollade).
+
+- **2026-12-19 · 1.0.3 (självuppdatering) – kombinationsboken och lägret växer.**
+  - s3 Fem nya kombinationer: Väckarklockan (Vaggvisa → Mitt i prick), Eldstormen (Glödvåg → Svärm), Ringande hammaren (Skräm → Hammare), Ångmolnet (Glödvåg → Snöboll) och Klibbig ton (Slem → Lutslag). Kombinationsboken i Mer fylls i, och varje ny kombination ger +100 olja. Knapparna visar «×2 mot sovande/brinnande/yr/slem», och Auto använder kombinationerna.
+  - s5 Lägret växer (från 2 tända byar): Smedja (+5 % skada per nivå), Kök (+6 % liv) och Utkikstorn (+10 % olja från striderna). Var och en har tre nivåer för 600/2 000/5 000 olja. Byggnaderna syns i lägret med rök och ånga. Knappen Bygg finns i lägret, och Mer olja visas när oljan inte räcker.
+  - Översättningar: 30 nya texter på 13 språk (i18n-koll utan fel, tyska bilderna kollade).

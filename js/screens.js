@@ -9,7 +9,7 @@ import * as A from './art.js';
 import { HEROES, VILLAGES, REGIONS, PRODUCTS, SHOP_ORDER, LAST_VILLAGE, fightsOn } from './data.js';
 import {
   S, persist, ownedHeroes, stat, power, upCost, upgrade, treeSteps, campOil, campCap, campRate, campFull, campFullAt, collectCamp, now,
-  giftReady, dailyOpen, dailyRoad, giantOpen, giantState, owns, offerLeft, nick, today, canUpgradeAny, partySize, allLit, festOn, fest, festRoadOpen, onExped, expedLeft, expedHome, anyExpedHome, exped,
+  giftReady, dailyOpen, dailyRoad, giantOpen, giantState, owns, offerLeft, nick, today, canUpgradeAny, partySize, allLit, festOn, fest, festRoadOpen, onExped, expedLeft, expedHome, anyExpedHome, exped, buildLv, buildOpen, canBuildAny,
 } from './state.js';
 import { drawBattle } from './battle.js';
 import { buy, restore, priceText, hasProduct } from './shop.js';
@@ -93,7 +93,7 @@ export function drawTabs(c) {
     A.icon(c, ic, x + tw / 2 - 8, y + 6 + (down ? 1 : 0));
     text(c, fit(L(name), tw - 4), x + tw / 2, y + 23, { align: 'c', color: on ? PAL.natt5 : PAL.lykt1 });
     R('tab_' + id, x, y, tw, TABS);
-    const d = (id === 'camp' && (campFull() || anyExpedHome() || (S.lit > 0 && canUpgradeAny()))) || (id === 'shop' && ['startkaravan', 'lyktsmed', 'frostpaket'].some((k) => offerLeft(k) > 0 && !owns(k)));
+    const d = (id === 'camp' && (campFull() || anyExpedHome() || canBuildAny() || (S.lit > 0 && canUpgradeAny()))) || (id === 'shop' && ['startkaravan', 'lyktsmed', 'frostpaket'].some((k) => offerLeft(k) > 0 && !owns(k)));
     if (d) dot(c, x + tw - 12, y + 6);
   });
 }
@@ -239,6 +239,19 @@ SCR.camp = (c) => {
   blit(c, A.fireSpr(fr), mid - 11, base + 130);
   // gruppen runt elden
   S.party.forEach((id, i) => { const sx = mid + [-40, 28, -62, 50][i], sy = base + [146, 146, 156, 156][i]; shadow(c, sx + 10, sy + 23, 7, 1); blit(c, i % 2 ? flipped(id, Math.floor(G.t * 1.5 + i) % 2) : A.heroSpr(id, Math.floor(G.t * 1.5 + i) % 2), sx, sy); });
+  // s5: byggnaderna längst bak vid trädkanten (tryck på dem eller på Bygg)
+  if (buildOpen() || S.build) {
+    const spots = { torn: [V.cx + 2, base + 50], smedja: [V.cx + 50, base + 70], kok: [mid + 12, base + 74] };
+    for (const k of ['torn', 'smedja', 'kok']) {
+      const im = A.buildSpr(k, buildLv(k)), [bx, by] = spots[k];
+      shadow(c, bx + im.width / 2, by + im.height, im.width / 2 - 2, 1);
+      blit(c, im, bx, by);
+      if (k === 'smedja' && buildLv(k) >= 1) for (let p = 0; p < 3; p++) { const age = (G.t * 0.6 + p / 3) % 1; rect(c, bx + 25 + Math.round(Math.sin(age * 6 + p) * 2), by - Math.round(age * 16), 2, 2, age < 0.5 ? PAL.natt0 : PAL.natt1); }
+      if (k === 'kok' && buildLv(k) >= 1) for (let p = 0; p < 2; p++) { const age = (G.t * 0.5 + p / 2) % 1; rect(c, bx + 13 + p * 4, by + 12 - Math.round(age * 10), 1, 2, PAL.pap0); }
+      hit(bx, by, im.width, im.height, () => G.show('build'));
+      R('bld_' + k, bx, by, im.width, im.height);
+    }
+  }
   // lägrets lykta
   const oil = campOil(), cap = campCap(), lx = V.cx + a.w - 64, ly = base + 98;
   blit(c, A.campLantern(oil / cap, Math.floor(G.t * 2) % 2), lx, ly);
@@ -246,6 +259,7 @@ SCR.camp = (c) => {
   hit(lx - 8, ly - 14, 40, 60, () => G.collect?.());
   R('lantern', lx - 8, ly - 14, 40, 60);
   c.restore();
+  if (buildOpen()) { button(c, a.x + 4, y0 + 4, 60, 20, L(['Build', 'Bygg']), () => { G.st8('bygg_oppnad'); G.show('build'); }, { kind: canBuildAny() ? 'go' : 'night', icon: 'hammer', dot: canBuildAny() }); R('build', a.x + 4, y0 + 4, 60, 20); }
   // lyktans rad
   let y = y0 + sceneH + 2;
   panel(c, a.x + 4, y, a.w - 8, 30, 'night');
