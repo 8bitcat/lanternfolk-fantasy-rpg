@@ -187,7 +187,7 @@ function foeAct(fi) {
   B.anim = { who: 'f', i: fi, t: B.t, d: 0.62, hitAt: 0.32, ranged: mode === 'howl' || mode === 'summon' || mode === 'dust' || mode === 'freeze', ti: B.heroes.indexOf(t), tside: 'h', mode, done: false,
     apply: () => {
       if (mode === 'howl') { addSt(f, 'howl', 3); B.msg = { txt: L(['{0} howls and grows stronger!', '{0} ylar och blir starkare!'], L(f.name)), t: B.t }; return; }
-      if (mode === 'summon') { const minion = f.kind === 'stag' ? 'varg' : 'fladder'; const nf = makeFoe(minion, Math.max(1, f.lv - 2), B.foes.length); nf.enter = B.t; B.foes.push(nf); B.msg = { txt: L(['{0} calls for help!', '{0} kallar på hjälp!'], L(f.name)), t: B.t }; return; }
+      if (mode === 'summon') { const minion = f.kind === 'stag' ? 'varg' : f.kind === 'serpent' ? 'krabba' : 'fladder';   /* s4: Tidvattenormen kallar krabbor */ const nf = makeFoe(minion, Math.max(1, f.lv - 2), B.foes.length); nf.enter = B.t; B.foes.push(nf); B.msg = { txt: L(['{0} calls for help!', '{0} kallar på hjälp!'], L(f.name)), t: B.t }; return; }
       if (mode === 'slam') { for (const h of alive(B.heroes)) { const r = damage(f, h, f.boss ? 0.7 : 0.6, { canCrit: false }); hurt(h, r.d, 'h', { heavy: true }); thorns(h, f); } play('golem', 0.6); return; }
       if (mode === 'dust') { addSt(t, 'sleep', 2); const r = damage(f, t, 0.5, { canCrit: false }); hurt(t, r.d, 'h'); t.st.sleep = 2; B.msg = { txt: L(['{0} fell asleep!', '{0} somnade!'], L(HEROES[t.id].name)), t: B.t }; return; }
       if (mode === 'freeze') { const r = damage(f, t, 0.6, { canCrit: false }); hurt(t, r.d, 'h'); if (!t.down) { addSt(t, 'stun', 2); B.msg = { txt: L(['{0} is frozen!', '{0} är frusen!'], L(HEROES[t.id].name)), t: B.t }; } return; }
@@ -306,6 +306,7 @@ const FOE_TIP = {
   howl: ['howls, grows stronger', 'ylar sig starkare'], dust: ['puts one to sleep', 'söver en'], slam: ['hits everyone', 'slår alla'],
   drain: ['drains life', 'suger liv'], freeze: ['freezes one', 'fryser en'], hit: ['quick', 'snabb'],
   stag: ['hits all, calls wolves', 'slår alla, kallar vargar'], warden: ['hits all, freezes', 'slår alla, fryser'], giant: ['hits all, calls bats', 'slår alla, kallar fladdermöss'],
+  serpent: ['hits all, calls crabs', 'slår alla, kallar krabbor'],
 };
 export function foeTip(f) { const t = f.boss ? FOE_TIP[f.kind] || FOE_TIP.giant : FOE_TIP[f.ai] || FOE_TIP.hit; return L(t) + (f.tag === 'shadow' ? L([', weak to light', ', svag mot ljus']) : ''); }
 // turordningen: den som står på tur först, sedan resten av gruppen, sedan nattvarelserna

@@ -14,7 +14,7 @@ const errs = []; pg.on('pageerror', (e) => errs.push('PAGE ' + e.message + '\n' 
 await pg.route('**/lanternfolk.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[{"kod":"222333","namn":"Mossy Owl","rang":3,"streak":4,"inne":true}]}' }));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.goto(`http://127.0.0.1:${PORT}/index.html?lang=${LANG}&notch&testkop`);
-await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 8000 });
+await pg.waitForFunction(() => window.__sh?.ready, null, { timeout: 30000 });
 await pg.waitForTimeout(600);
 let n = 0;
 const shot = async (name) => { await pg.waitForTimeout(300); await pg.screenshot({ path: `shots/spel/${String(++n).padStart(2, '0')}-${name}.png` }); };

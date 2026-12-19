@@ -227,7 +227,7 @@ M.lit = (c) => {
   y += 14;
   text(c, L(['+{0} lantern oil', '+{0} lyktolja'], fmtN(d.light)), r.x + r.w / 2, y, { align: 'c', color: PAL.lykt2 });
   y += 14;
-  para(c, d.k === 5 ? L(['The Shadow Stag is gone. The road north to Frostvale is open!', 'Skuggälgen är borta. Vägen norrut till Frostdalen är öppen!']) : d.k >= 10 ? L(['Winter is over. Every lantern in Duskmere burns!', 'Vintern är slut. Alla lyktor i Duskmere brinner!']) : L(['The villagers open their shop, and the next road leads into the dark.', 'Byborna öppnar sin affär, och nästa väg leder in i mörkret.']), r.x, y, r.w, { color: PAL.natt0, align: 'c' });
+  para(c, d.k === 5 ? L(['The Shadow Stag is gone. The road north to Frostvale is open!', 'Skuggälgen är borta. Vägen norrut till Frostdalen är öppen!']) : d.k === 10 ? L(['The Winter Warden has fallen. The road to the Ember Coast is open!', 'Vinterväktaren har fallit. Vägen till Glödkusten är öppen!']) : d.k >= 15 ? L(['The Tide Serpent sinks into the sea. Every lantern in Duskmere burns!', 'Tidvattenormen sjunker ner i havet. Alla lyktor i Duskmere brinner!']) : L(['The villagers open their shop, and the next road leads into the dark.', 'Byborna öppnar sin affär, och nästa väg leder in i mörkret.']), r.x, y, r.w, { color: PAL.natt0, align: 'c' });
   button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, L(['Wonderful!', 'Underbart!']), () => { close(); G.afterLit?.(d); }, { kind: 'go' });
 };
 M.recruit = (c) => {

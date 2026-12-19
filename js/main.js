@@ -93,6 +93,7 @@ function roadFight0() {
           G.st8('by_' + out.k);
           if (out.k === 5) G.st8('alg_besegrad');
           if (out.k === 10) G.st8('vaktare_besegrad');
+          if (out.k === 15) G.st8('orm_besegrad');
         } else {
           play('success');
           G.show('reward', { icon: 'road', title: L(['Road walked!', 'Vägen avklarad!']), body: L(['The road to {0} is safe again, and the oil you found is in your jar.', 'Vägen till {0} är trygg igen, och oljan du hittade ligger i krukan.'], vName(out.k)) });
@@ -108,7 +109,7 @@ function roadFight0() {
 // efter rutan «En lykta är tänd!»: Frostdalen, erbjudanden och betygsfrågan
 G.afterLit = (d) => {
   G.mapLight = { k: d.k, t0: G.t };   // a8: byn tänds på kartan när rutan stängs
-  if (d.k === 5) G.mapPage = 1; else G.mapPage = VILLAGES[d.k].r;
+  G.mapPage = VILLAGES[Math.min(VILLAGES.length - 1, d.k + 1)].r;   // s4: efter regionens boss visas nästa region
   if (d.k >= 2) happyMoment('by' + d.k, S.days.length);
   maybeOffer();
 };
@@ -128,7 +129,7 @@ G.goDaily = () => {
   if (n === 0) { dailyHp = null; G.st8('dagens_vag'); }
   const foes = Array.from({ length: 2 + (n >= 1 ? 1 : 0) }, (_, i) => _battle.makeFoe(pair[(i + n) % 2], lv, i));
   startBattle({
-    kind: 'daily', k: Math.max(1, S.lit), n, total: 3, region: S.lit >= 6 ? 1 : 0, title: L(['Daily road · {0}/3', 'Dagens väg · {0}/3'], n + 1), foes, hp: dailyHp,
+    kind: 'daily', k: Math.max(1, S.lit), n, total: 3, region: ST.curRegion(), title: L(['Daily road · {0}/3', 'Dagens väg · {0}/3'], n + 1), foes, hp: dailyHp,
     onWin: (res) => {
       countWin(res.combos); dailyHp = res.hp;
       const oil = fightOil(Math.max(1, S.lit), n);
@@ -147,10 +148,10 @@ G.goDaily = () => {
 // s6: festvägen, ett möte om dagen under Midvinterfesten, ger tre festlyktor
 G.goFest = () => {
   if (!festRoadOpen()) return;
-  const lv = dailyLevel() + 1, keys = S.lit >= 6 ? ['frostvarg', 'isfjaril', 'isspoke'] : ['varg', 'fjaril', 'fladder'];
+  const lv = dailyLevel() + 1, keys = ST.curRegion() === 2 ? ['krabba', 'manet', 'tangtroll'] : S.lit >= 6 ? ['frostvarg', 'isfjaril', 'isspoke'] : ['varg', 'fjaril', 'fladder'];
   G.st8('fest_vag');
   startBattle({
-    kind: 'fest', k: Math.max(1, S.lit), n: 0, total: 1, region: S.lit >= 6 ? 1 : 0, title: L(['Midwinter road', 'Festvägen']),
+    kind: 'fest', k: Math.max(1, S.lit), n: 0, total: 1, region: ST.curRegion(), title: L(['Midwinter road', 'Festvägen']),
     foes: keys.map((key, i) => _battle.makeFoe(key, lv, i)), hp: null,
     onWin: (res) => {
       countWin(res.combos); const f = fest(); f.lyktor += 3; f.day = today(); persist(); report();
@@ -163,13 +164,13 @@ G.goFest = () => {
 // s1: Lykttornet. Var femte våning har en boss, och efter våning 10 kommer frostens varelser.
 G.goTower = () => {
   if (!towerReady()) return;
-  const f = tower().floor + 1, lv = towerLevel(f), boss = f % 5 === 0, frost = f > 10;
-  const keys = frost ? ['frostvarg', 'isfjaril', 'snogolem', 'isspoke'] : ['varg', 'fjaril', 'golem', 'irrbloss', 'fladder'];
-  const foes = boss ? [_battle.makeFoe(frost ? 'vaktare' : 'alg', lv, 0), _battle.makeFoe(keys[f % keys.length], lv - 1, 1)]
+  const f = tower().floor + 1, lv = towerLevel(f), boss = f % 5 === 0, frost = f > 10, coast = f > 20;
+  const keys = coast ? ['krabba', 'manet', 'tangtroll'] : frost ? ['frostvarg', 'isfjaril', 'snogolem', 'isspoke'] : ['varg', 'fjaril', 'golem', 'irrbloss', 'fladder'];
+  const foes = boss ? [_battle.makeFoe(coast ? 'orm' : frost ? 'vaktare' : 'alg', lv, 0), _battle.makeFoe(keys[f % keys.length], lv - 1, 1)]
     : Array.from({ length: 3 }, (_, i) => _battle.makeFoe(keys[(f + i) % keys.length], lv, i));
   G.st8('torn_start');
   startBattle({
-    kind: 'tower', k: Math.max(1, S.lit), n: 0, total: 1, region: frost ? 1 : 0, boss, title: L(['Lantern Tower · floor {0}', 'Lykttornet · våning {0}'], f), foes, hp: null,
+    kind: 'tower', k: Math.max(1, S.lit), n: 0, total: 1, region: coast ? 2 : frost ? 1 : 0, boss, title: L(['Lantern Tower · floor {0}', 'Lykttornet · våning {0}'], f), foes, hp: null,
     onWin: (res) => {
       countWin(res.combos); const fl = towerWin(), oil = towerOil(fl);
       const drop = fl % 5 === 0 ? randomDrop(Math.max(1, S.lit) + 1) : null;
@@ -184,7 +185,7 @@ G.goGiant = () => {
   if (!giantOpen()) return;
   giantTry(); G.st8('jatte_forsok');
   startBattle({
-    kind: 'giant', k: Math.max(1, S.lit), n: 0, total: 1, region: S.lit >= 6 ? 1 : 0, boss: true, title: L(['The Night Giant', 'Nattjätten']),
+    kind: 'giant', k: Math.max(1, S.lit), n: 0, total: 1, region: ST.curRegion(), boss: true, title: L(['The Night Giant', 'Nattjätten']),
     foes: [_battle.makeFoe('natjatte', giantLevel(), 0)], hp: null,
     onWin: (res) => {
       countWin(res.combos); giantWin(); report(); G.go('map'); play('victory'); G.st8('jatte_besegrad');
@@ -236,7 +237,7 @@ G.onBought = (k) => {
 };
 
 // ---------------------------------------------------------------- skärmbyten, musik och guiden i striden
-const musicFor = (s) => (s === 'battle' ? (B?.boss || B?.foes?.some((f) => f.boss) ? 'boss' : 'battle') : s === 'map' ? (G.mapPage === 1 ? 'frost' : 'map') : s === 'camp' ? 'camp' : 'village');
+const musicFor = (s) => (s === 'battle' ? (B?.boss || B?.foes?.some((f) => f.boss) ? 'boss' : 'battle') : s === 'map' ? (G.mapPage === 1 ? 'frost' : 'map')  /* s4: Glödkusten spelar kartans låt */ : s === 'camp' ? 'camp' : 'village');
 G.onScreen = (s) => {
   if (s !== 'battle') endBattle();
   music(musicFor(s));

@@ -77,11 +77,27 @@ const PROFIL = {
     window.__sh.persist(); G.modal = null; G.queue = [];
     return { lit: S.lit, party: S.party };
   },
+  // s4: Vinterborgen är tänd, vägen till Glödkusten öppen
+  kust: () => {
+    const { S, ST, G, GUIDE_DONE } = window.__sh;
+    S.guide = GUIDE_DONE; S.lit = 10; S.oil = 6400; S.potions = 5; S.road = null;
+    for (const id of ['ekorre', 'rav', 'gravling', 'uggla', 'isbjorn']) ST.addHero(id);
+    for (const id of Object.keys(S.heroes)) { S.heroes[id].lvl = 22; S.heroes[id].w = 'w4'; S.heroes[id].c = 'c4'; }
+    S.party = ['igel', 'groda', 'skramma', 'isbjorn'];
+    S.stats = { ...S.stats, wins: 140, losses: 9, combos: 90 };
+    S.days = Array.from({ length: 8 }, (_, i) => `2026-12-${String(12 + i).padStart(2, '0')}`); S.sessions = 30;
+    S.gift = { i: 7, last: '2026-12-18' }; S.seen.campFull = 1;
+    for (const k of ['startkaravan', 'lyktsmed', 'frostpaket']) S.offers[k] = ST.now() - 9 * 86400e3;
+    G.mapPage = 2;
+    window.__sh.persist(); G.modal = null; G.queue = [];
+    return { lit: S.lit, party: S.party };
+  },
 };
 
 
 const mitt = async () => { const x = await ctx(); await ev(x.pg, PROFIL.mitt); return x; };
 const frost = async () => { const x = await ctx(); await ev(x.pg, PROFIL.frost); return x; };
+const kust = async () => { const x = await ctx(); await ev(x.pg, PROFIL.kust); return x; };
 const SCEN = {
   async strid() { const { pg } = await mitt(); await ev(pg, () => window.__sh.G.goRoad()); await waitFor(pg, () => window.__sh.B?.phase === 'pick'); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'strid', { wait: 500 }); await tapRect(pg, 'ab_0'); await shot(pg, 'strid-mal'); },
   async slem() { const { pg } = await mitt(); await ev(pg, () => window.__sh.G.goRoad()); await waitFor(pg, () => window.__sh.B?.phase === 'pick'); await ev(pg, () => { window.__sh.B.auto = false; }); await tapRect(pg, 'hero_groda'); await tapRect(pg, 'ab_slime'); await tapRect(pg, 'foe_0', 5); await shot(pg, 'slem-kast', { wait: 0 }); await waitFor(pg, () => window.__sh.B?.foes.some((f) => f.st.slime) && !window.__sh.B.anim); await shot(pg, 'slem-droppar'); await tapRect(pg, 'foe_0'); await shot(pg, 'slem-info', { wait: 100 }); },
@@ -98,6 +114,15 @@ const SCEN = {
   async torn() { const { pg } = await mitt(); await shot(pg, 'torn-karta'); await tapRect(pg, 'tower'); await shot(pg, 'torn-ruta'); await tapRect(pg, 'towerGo'); await waitFor(pg, () => window.__sh.B?.phase === 'pick', 15000); await shot(pg, 'torn-strid', { wait: 400 }); await ev(pg, () => { window.__sh.B.auto = true; window.__sh.B.speed = 2; }); await waitFor(pg, () => window.__sh.G.modal === 'reward' || window.__sh.G.modal === 'lost', 90000); await shot(pg, 'torn-klar'); await close(pg); await ev(pg, () => { window.__sh.S.tower = { floor: 14, day: '' }; }); await tapRect(pg, 'tower'); await shot(pg, 'torn-15'); },
   async boss() { const { pg } = await mitt(); await ev(pg, () => { const { S, G } = window.__sh; S.road = { k: 5, fight: 4, hp: {}, replay: false, oil: 0, drops: [] }; G.goRoad(); }); await waitFor(pg, () => window.__sh.B?.phase === 'pick'); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'boss', { wait: 600 }); },
   async stridfrost() { const { pg } = await frost(); await ev(pg, () => window.__sh.G.goRoad()); await waitFor(pg, () => window.__sh.B?.phase === 'pick'); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'stridfrost', { wait: 500 }); },
+  async kust() {
+    const { pg } = await kust(); await shot(pg, 'kust-karta');
+    await show(pg, 'lit', { k: 10, light: 900 }); await shot(pg, 'kust-tand10', { wait: 1200 }); await close(pg);
+    await ev(pg, () => window.__sh.G.goRoad()); await waitFor(pg, () => window.__sh.B?.phase === 'pick'); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'kust-strid', { wait: 500 });
+    await ev(pg, () => { const { S, G } = window.__sh; G.endBattle?.(); S.lit = 14; S.road = { k: 15, fight: 4, hp: {}, replay: false, oil: 0, drops: [] }; G.go('map'); G.goRoad(); });
+    await waitFor(pg, () => window.__sh.B?.phase === 'pick' && window.__sh.B.foes.some((f) => f.boss)); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'kust-boss', { wait: 600 });
+    await ev(pg, () => { const { S, G } = window.__sh; S.lit = 15; S.road = null; G.go('map'); G.mapPage = 2; }); await close(pg); await show(pg, 'lit', { k: 15, light: 1500 }); await shot(pg, 'kust-tand15', { wait: 1200 }); await close(pg); await shot(pg, 'kust-karta-klar');
+    await ev(pg, () => { const { G } = window.__sh; G.mapPage = 0; G.go('map'); }); await shot(pg, 'kust-flikar');
+  },
   async guide() { const { pg } = await ctx(); await tapRect(pg, 'go'); await tapRect(pg, 'hero_groda'); await tapRect(pg, 'ab_slime'); await shot(pg, 'guide-slem'); await tapRect(pg, 'foe_0'); await waitFor(pg, () => window.__sh.B?.phase === 'pick' && window.__sh.G.rects.hero_igel); await tapRect(pg, 'hero_igel'); await tapRect(pg, 'ab_roll'); await tapRect(pg, 'foe_0'); await shot(pg, 'guide-kombo', { wait: 300 }); await shot(pg, 'guide-kombo2', { wait: 500 }); await waitFor(pg, () => !!window.__sh.G.rects.tipNext || !!window.__sh.G.modal, 15000); await shot(pg, 'guide-forklaring', { wait: 300 }); },
   async karta() { const { pg } = await mitt(); await shot(pg, 'karta'); await tapRect(pg, 'note_gift'); await shot(pg, 'karta-2'); await tapRect(pg, 'note_daily'); await shot(pg, 'karta-3'); },
   async kartalast() { const { pg } = await mitt(); await shot(pg, 'karta-last'); },

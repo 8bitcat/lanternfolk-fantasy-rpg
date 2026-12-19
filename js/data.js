@@ -110,7 +110,7 @@ export const HEROES = {
 export const HERO_ORDER = ['igel', 'groda', 'skramma', 'uggla', 'ekorre', 'rav', 'gravling', 'flimmer', 'isbjorn', 'snohare'];
 export const STARTERS = ['igel', 'groda', 'skramma'];
 export const TREE_LV = [3, 6, 10, 15, 20];
-export const MAX_LV = 30;
+export const MAX_LV = 40;   // s4: höjt från 30 för Glödkusten
 
 // ======================================================================= NATTVARELSER
 // kind styr ritningen (art.js). tag 'shadow' tar extra skada av Lyktstrålen. ai: 'hit' | 'howl' (stärker sig) | 'dust' (söver) | 'slam' (alla) | 'drain' | 'freeze'
@@ -126,6 +126,11 @@ export const ENEMIES = {
   snogolem: { n: ['Snow Golem', 'Snögolem'], kind: 'golem2', tag: 'moss', hp: 64, atk: 12, def: 6, spd: 2, ai: 'slam', snd: 'golem' },
   isspoke: { n: ['Frost Ghost', 'Isspöke'], kind: 'ghost', tag: 'shadow', hp: 28, atk: 11, def: 1, spd: 8, ai: 'drain', snd: 'frost' },
   vaktare: { n: ['The Winter Warden', 'Vinterväktaren'], kind: 'warden', tag: 'moss', hp: 520, atk: 20, def: 8, spd: 4, ai: 'boss', boss: true, snd: 'roar' },
+  // s4: Glödkusten
+  krabba: { n: ['Ember Crab', 'Glödkrabba'], kind: 'crab', tag: 'beast', hp: 50, atk: 15, def: 7, spd: 4, ai: 'slam', snd: 'golem' },
+  manet: { n: ['Glow Jelly', 'Glödmanet'], kind: 'jelly', tag: 'shadow', hp: 34, atk: 15, def: 1, spd: 9, ai: 'drain', snd: 'moth' },
+  tangtroll: { n: ['Kelp Troll', 'Tångtroll'], kind: 'kelp', tag: 'moss', hp: 84, atk: 16, def: 8, spd: 3, ai: 'howl', snd: 'golem' },
+  orm: { n: ['The Tide Serpent', 'Tidvattenormen'], kind: 'serpent', tag: 'shadow', hp: 980, atk: 27, def: 10, spd: 5, ai: 'boss', boss: true, snd: 'roar' },
   natjatte: { n: ['The Night Giant', 'Nattjätten'], kind: 'giant', tag: 'shadow', hp: 300, atk: 14, def: 4, spd: 5, ai: 'boss', boss: true, snd: 'roar' },
 };
 
@@ -135,6 +140,7 @@ export const ENEMIES = {
 export const REGIONS = [
   { id: 'gloom', name: ['Gloomwood', 'Mörkskogen'], music: 'map' },
   { id: 'frost', name: ['Frostvale', 'Frostdalen'], music: 'frost' },
+  { id: 'glod', name: ['Ember Coast', 'Glödkusten'], music: 'map' },
 ];
 export const VILLAGES = [
   { n: ['Lanternhome', 'Lyktby'], r: 0, x: 0.5, y: 0.9, lv: 1 },
@@ -148,7 +154,13 @@ export const VILLAGES = [
   { n: ['Icebell', 'Isklockan'], r: 1, x: 0.7, y: 0.56, lv: 16, foes: ['snogolem', 'isspoke', 'frostvarg'] },
   { n: ['Snowmere', 'Snösjön'], r: 1, x: 0.3, y: 0.38, lv: 18, foes: ['snogolem', 'isfjaril', 'isspoke', 'frostvarg'] },
   { n: ['Winterkeep', 'Vinterborgen'], r: 1, x: 0.56, y: 0.12, lv: 20, foes: ['frostvarg', 'isspoke', 'snogolem'], boss: 'vaktare' },
+  { n: ['Ember Harbour', 'Glödhamnen'], r: 2, x: 0.5, y: 0.88, lv: 22, foes: ['krabba', 'manet'] },
+  { n: ['Saltcliff', 'Saltklippan'], r: 2, x: 0.24, y: 0.7, lv: 24, foes: ['krabba', 'manet', 'tangtroll'] },
+  { n: ['Shell Bay', 'Snäckviken'], r: 2, x: 0.7, y: 0.54, lv: 26, foes: ['tangtroll', 'manet', 'krabba'] },
+  { n: ['Beacon Point', 'Fyrudden'], r: 2, x: 0.3, y: 0.36, lv: 28, foes: ['tangtroll', 'krabba', 'manet', 'manet'] },
+  { n: ['Tidefall', 'Tidvattnet'], r: 2, x: 0.58, y: 0.12, lv: 30, foes: ['krabba', 'manet', 'tangtroll'], boss: 'orm' },
 ];
+export const REGION_FIRST = VILLAGES.map((v, k) => (k > 0 && VILLAGES[k - 1].r !== v.r ? k : -1)).filter((k) => k > 0);   // [6, 11]: första byn i en ny region
 export const LAST_VILLAGE = VILLAGES.length - 1;
 // antal möten på vägen till by k (3–5)
 export const fightsOn = (k) => Math.min(5, 3 + Math.floor((k - 1) / 2));
@@ -168,6 +180,8 @@ export const ITEMS = [
   { id: 'c3', s: 'c', tier: 3, p: 50, n: ['Ember Heart', 'Glödhjärta'] },
   { id: 'w4', s: 'w', tier: 4, p: 21, n: ['Frostfang Axe', 'Frosttandsyxa'] },
   { id: 'c4', s: 'c', tier: 4, p: 72, n: ['Aurora Locket', 'Norrskensmedaljong'] },
+  { id: 'w5', s: 'w', tier: 5, p: 27, n: ['Ember Trident', 'Glödtreudd'] },
+  { id: 'c5', s: 'c', tier: 5, p: 94, n: ['Coral Charm', 'Korallamulett'] },
   // Frostsetet (regionspaketet): bättre än allt man kan köpa i Frostdalen
   { id: 'fw', s: 'w', tier: 5, p: 26, n: ['Snowstar Sword', 'Snöstjärnesvärd'], set: true },
   { id: 'fc', s: 'c', tier: 5, p: 90, n: ['Snowstar Mantle', 'Snöstjärnemantel'], set: true },
@@ -176,7 +190,7 @@ export const ITEMS = [
 export const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 export const itemCost = (it) => Math.round(60 * Math.pow(2.1, it.tier));
 // vilka varor byns affär har (by k): de två närmaste nivåerna
-export const shopItems = (k) => { const t = Math.min(4, Math.floor(k / 2)); return ITEMS.filter((i) => !i.set && (i.tier === t || i.tier === Math.max(0, t - 1))).map((i) => i.id); };
+export const shopItems = (k) => { const t = Math.min(5, Math.floor(k / 2)); return ITEMS.filter((i) => !i.set && (i.tier === t || i.tier === Math.max(0, t - 1))).map((i) => i.id); };
 
 // ======================================================================= DAGENS GÅVA (sju kort, förlåtande svit)
 // dag 7 = den sällsynta följeslagaren Flimmer första gången, sedan en stor kista

@@ -103,26 +103,28 @@ G.mapPage = 0;
 const mapY = () => area().y + 28;
 function villageXY(k, w, y0) { const v = VILLAGES[k]; return [Math.round(V.cx + 12 + v.x * (w - 24)), Math.round(y0 + 8 + v.y * (A.MAP_H - 20))]; }
 SCR.map = (c) => {
-  const a = area(), pg = G.mapPage, frostOpen = S.lit >= 5;
+  const a = area(), pg = G.mapPage, openAt = [0, 5, 10];   // s4: regionen öppnas när förra regionens boss-by är tänd
   rect(c, 0, a.y, V.W, a.h, PAL.natt5);
   // regionflikarna
   // u2: 24 punkter höga flikar, låset bredvid namnet i stället för över det
-  const tw = Math.floor((a.w - 12) / 2);
+  const nR = REGIONS.length, tw = Math.floor((a.w - 8 - (nR - 1) * 4) / nR);
+  const LOCK = [null, ['Light Stagfall to open the road to Frostvale.', 'Tänd Älgfallet så öppnas vägen till Frostdalen.'], ['Light Winterkeep to open the road to the Ember Coast.', 'Tänd Vinterborgen så öppnas vägen till Glödkusten.']];
   REGIONS.forEach((r, i) => {
-    const on = pg === i, lock = i === 1 && !frostOpen;
-    button(c, a.x + 4 + i * (tw + 4), a.y + 2, tw, 24, fit(L(r.name), tw - (lock ? 26 : 8)), () => { if (lock) { say1(L(['Light Stagfall to open the road to Frostvale.', 'Tänd Älgfallet så öppnas vägen till Frostdalen.']), 'bad'); return; } G.mapPage = i; G.onMapPage?.(i); }, { kind: lock ? 'dark' : on ? 'go' : 'night', icon: lock ? 'lock' : null });
+    const on = pg === i, lock = S.lit < openAt[i];
+    button(c, a.x + 4 + i * (tw + 4), a.y + 2, tw, 24, fit(L(r.name), tw - (lock ? 26 : 8)), () => { if (lock) { say1(L(LOCK[i]), 'bad'); return; } G.mapPage = i; G.onMapPage?.(i); }, { kind: lock ? 'dark' : on ? 'go' : 'night', icon: lock ? 'lock' : null });
     R('region_' + i, a.x + 4 + i * (tw + 4), a.y + 2, tw, 24);
   });
+
   const row3 = (festOn() && S.lit >= 1) || towerOpen(), y0 = mapY(), mapH = Math.min(A.MAP_H, a.y + a.h - y0 - 74 - (row3 ? 28 : 0));
   c.save(); c.beginPath(); c.rect(V.cx, y0, a.w, mapH); c.clip();
   const scrollY = Math.max(0, Math.min(A.MAP_H - mapH, (villageXY(Math.min(LAST_VILLAGE, S.lit + 1), a.w, 0)[1]) - mapH / 2));
   const oy = y0 - (pg === VILLAGES[Math.min(LAST_VILLAGE, S.lit + 1)].r ? scrollY : 0);
   c.drawImage(A.mapBg(a.w, pg), V.cx, oy);
-  const ks = VILLAGES.map((v, k) => k).filter((k) => VILLAGES[k].r === pg || (pg === 1 && k === 5 && false));
+  const ks = VILLAGES.map((v, k) => k).filter((k) => VILLAGES[k].r === pg);
   // vägarna
   for (const k of ks) {
-    if (k === 0 || (pg === 1 && k === 6)) continue;
-    const [x1, y1] = villageXY(k - 1 === 5 && pg === 1 ? 6 : k - 1, a.w, oy), [x2, y2] = villageXY(k, a.w, oy);
+    if (k === 0 || VILLAGES[k - 1].r !== pg) continue;
+    const [x1, y1] = villageXY(k - 1, a.w, oy), [x2, y2] = villageXY(k, a.w, oy);
     const lit = k <= S.lit, next = k === S.lit + 1, n = Math.max(6, Math.round(Math.hypot(x2 - x1, y2 - y1) / 6));
     for (let i = 0; i <= n; i++) {
       const q = i / n, x = x1 + (x2 - x1) * q, y = y1 + (y2 - y1) * q;
@@ -152,7 +154,7 @@ SCR.map = (c) => {
   if (VILLAGES[S.lit].r === pg || (S.road && VILLAGES[S.road.k].r === pg)) {
     let [cx, cy] = villageXY(Math.min(at, LAST_VILLAGE), a.w, oy);
     if (S.road && (!S.road.replay || G.walk)) {
-      const prevK = S.road.k - 1 === 5 && pg === 1 ? 6 : S.road.k - 1, [px, py] = villageXY(prevK, a.w, oy), n0 = fightsOn(S.road.k);
+      const prevK = VILLAGES[S.road.k - 1].r !== pg ? S.road.k : S.road.k - 1, [px, py] = villageXY(prevK, a.w, oy), n0 = fightsOn(S.road.k);
       let q = (S.road.fight + 0.5) / n0;
       // a5: under vandringen glider karavanen från förra mötet till nästa
       if (G.walk) { const p = Math.min(1, (G.t - G.walk.t0) / 0.7), q0 = S.road.fight ? (S.road.fight - 0.5) / n0 : 0; q = q0 + (q - q0) * p; }

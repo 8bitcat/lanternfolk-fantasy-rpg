@@ -62,7 +62,7 @@ export const offerLeft = (k) => (S.offers[k] ? Math.max(0, S.offers[k] + 72 * H 
 export function offerDue() {
   if (!owns('startkaravan') && S.lit >= 2 && !S.offers.startkaravan) return 'startkaravan';
   if (!owns('lyktsmed') && S.seen.campFull && !S.offers.lyktsmed) return 'lyktsmed';
-  if (!owns('frostpaket') && S.lit >= LAST_VILLAGE - 1 && !S.offers.frostpaket) return 'frostpaket';
+  if (!owns('frostpaket') && S.lit >= 9 && !S.offers.frostpaket) return 'frostpaket';   // före Vinterborgen (by 10)
   return null;
 }
 export function markOffer(k) { S.offers[k] = now(); persist(); }
@@ -139,13 +139,14 @@ export function autoEquip(id) {
   for (const slot of ['w', 'c']) { const b = bestFor(slot); if (b && (!h[slot] || ITEM[b].p > ITEM[h[slot]].p)) { equip(id, b); n++; } }
   return n;
 }
-export const randomDrop = (k, r = Math.random) => { const t = Math.min(4, Math.floor(k / 2)); const list = ITEMS.filter((i) => !i.set && i.tier <= t && i.tier >= t - 1); return list[Math.floor(r() * list.length)]?.id; };
+export const randomDrop = (k, r = Math.random) => { const t = Math.min(5, Math.floor(k / 2)); const list = ITEMS.filter((i) => !i.set && i.tier <= t && i.tier >= t - 1); return list[Math.floor(r() * list.length)]?.id; };
 
 // ---------- kartan och vägen ----------
 export const villageLit = (k) => k <= S.lit;
 export const nextVillage = () => Math.min(LAST_VILLAGE, S.lit + 1);
 export const allLit = () => S.lit >= LAST_VILLAGE;
 export const regionOf = (k) => VILLAGES[k].r;
+export const curRegion = () => VILLAGES[Math.max(1, S.lit)].r;   // s4: regionen där karavanen är
 // vägen som pågår: { k, fight, hp: { id: hp } , replay } – hp följer med mellan mötena, och full läkning i varje by
 export function startRoad(k, replay = false) {
   S.road = { k, fight: 0, hp: {}, replay, oil: 0, drops: [] };

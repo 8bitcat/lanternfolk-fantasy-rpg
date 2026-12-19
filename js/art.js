@@ -264,7 +264,7 @@ export function heroDown(id) { return lying(heroSpr(id, 0), `hd:${id}`); }
 export function heroFace(c, id, x, y) { const im = heroSpr(id, 0); c.drawImage(im, 0, 0, HW, 16, Math.round(x), Math.round(y), HW, 16); }
 
 // ======================================================================= NATTVARELSER (tittar åt vänster)
-const SIZE = { wolf: [26, 18], moth: [20, 18], golem: [24, 26], wisp: [14, 18], bat: [20, 14], stag: [44, 44], wolf2: [26, 18], moth2: [20, 18], golem2: [24, 26], ghost: [18, 20], warden: [42, 50], giant: [42, 50] };
+const SIZE = { wolf: [26, 18], moth: [20, 18], golem: [24, 26], wisp: [14, 18], bat: [20, 14], stag: [44, 44], wolf2: [26, 18], moth2: [20, 18], golem2: [24, 26], ghost: [18, 20], warden: [42, 50], giant: [42, 50], crab: [26, 18], jelly: [18, 22], kelp: [24, 26], serpent: [46, 50] };
 export const foeSize = (kind) => SIZE[kind] || [24, 24];
 function wolf(P, f, R, eye) {
   const b = f === 1 ? 1 : 0;
@@ -339,7 +339,84 @@ function bigOne(P, f, R, eyeC, ice) {
   if (ice) { for (let i = 0; i < 5; i++) P.linje(11 + i * 4, 4 + b, 12 + i * 4, 0 + b, ICE[0]); P.rect(14, 26 + b, 12, 2, ICE[0]); }
   else { P.rect(10, 1 + b, 3, 5, R[3]); P.rect(27, 1 + b, 3, 5, R[3]); }
 }
+// ---------- s4: Glödkustens varelser (havets blågröna mot glödens orange) ----------
+const SEA = [0x8ad8d0, 0x58b4b4, 0x3a8a96, 0x2a6474, 0x1c4252, 0x142e3c];
+const KELP = [0x9ad07a, 0x6aa85a, 0x4a8048, 0x335c3a, 0x223e2a];
+const JEL = [0xffe4cc, 0xffb08a, 0xf07a6a, 0xb04a5a];
+const NSAND = [0xc8a062, 0xa07c48, 0x7c5e3a, 0x5a4430, 0x3e2e24];   // sand i natt
+const hole = (P, x, y) => { if (x >= 0 && y >= 0 && x < P.w && y < P.h) P.d[y * P.w + x] = -1; };
+function crab(P, f) {
+  const b = f === 1 ? 1 : 0, R = GLOD, up = f === 2 ? 3 : 0;
+  for (let i = 0; i < 3; i++) { P.linje(11 + i * 3, 13 + b, 9 + i * 3, 17, R[3]); P.linje(17 + i * 2, 13 + b, 20 + i * 2, 17, R[3]); }
+  P.ellips(15, 10 + b, 9, 5, R[2]); P.ellips(14, 9 + b, 8, 4, R[1]); P.rect(10, 6 + b, 6, 1, R[0]); P.px(9, 7 + b, R[0]);
+  P.rect(8, 13 + b, 14, 1, R[3]);
+  // glödande sprickor i skalet
+  P.px(16, 10 + b, LYKT[2]); P.px(18, 9 + b, LYKT[1]); P.px(17, 11 + b, LYKT[3]); P.px(13, 11 + b, LYKT[3]); P.px(20, 11 + b, LYKT[2]);
+  // ögon på skaft
+  P.rect(10, 3 + b, 1, 4, R[2]); P.rect(13, 3 + b, 1, 4, R[2]); P.rect(9, 2 + b, 2, 2, VIT[0]); P.rect(12, 2 + b, 2, 2, VIT[0]); P.px(9, 3 + b, K); P.px(12, 3 + b, K);
+  // klorna fram (åt vänster), den stora lyfts vid anfall
+  const cy = 9 + b - up;
+  P.linje(8, 11 + b, 5, cy + 2, R[2]); P.ellips(3, cy, 3, 3, R[2]); P.ellips(3, cy - 1, 2, 2, R[1]); P.px(2, cy - 2, R[0]);
+  hole(P, 0, cy); hole(P, 1, cy); hole(P, 0, cy + 1);
+  P.linje(9, 13 + b, 7, 14 + b, R[2]); P.ellips(5, 14 + b, 2, 2, R[2]); P.px(4, 13 + b, R[1]);
+}
+function jelly(P, f) {
+  const b = f === 1 ? 1 : 0, reach = f === 2;
+  // trådarna (vajar, sträcks åt vänster vid anfall)
+  for (const t of [4, 7, 10, 13]) for (let y = 14 + b; y < 22; y++) {
+    const x = t + Math.round(Math.sin((y + f * 2 + t) / 2)) - (reach ? Math.floor((y - 13) / 2) : 0);
+    P.px(x, y, y % 2 ? JEL[2] : JEL[3]);
+  }
+  P.ellips(9, 8 + b, 7, 6, JEL[2]); P.ellips(8, 7 + b, 6, 5, JEL[1]); P.ellips(6, 5 + b, 2, 2, JEL[0]);
+  P.rect(2, 12 + b, 15, 2, JEL[2]); for (let i = 0; i < 5; i++) P.rect(2 + i * 3, 14 + b, 2, 1, JEL[3]);
+  // glöden i mitten
+  P.ellips(10, 9 + b, 2, 2, LYKT[2]); P.px(10, 8 + b, LYKT[0]); P.px(13, 6 + b, LYKT[1]);
+  P.px(5, 9 + b, K); P.px(8, 9 + b, K); P.rect(6, 11 + b, 2, 1, JEL[3]);
+}
+function kelp(P, f) {
+  const b = f === 1 ? 1 : 0, R = KELP, arm = f === 2 ? 4 : 0;
+  P.rect(20, 14 + b, 3, 9, R[3]); P.rect(20, 22 + b, 3, 1, R[4]);
+  P.ellips(12, 15 + b, 10, 9, R[2]); P.ellips(11, 14 + b, 9, 8, R[1]);
+  for (let i = 0; i < 6; i++) P.rect(4 + i * 3, 19 + b, 1, 4 + (i % 2), R[3]);   // hängande tång
+  P.ellips(11, 7 + b, 7, 5, R[2]); P.ellips(10, 6 + b, 6, 4, R[1]); P.px(7, 3 + b, R[0]); P.px(9, 4 + b, R[0]);
+  P.linje(8, 3 + b, 6, 0 + b, R[2]); P.linje(12, 2 + b, 13, 0 + b, R[3]);
+  // snäcka på huvudet och en sjöstjärna på magen
+  P.ellips(15, 3 + b, 3, 2, ROSA[1]); P.px(14, 2 + b, ROSA[0]); P.px(16, 3 + b, ROSA[2]); P.px(17, 4 + b, ROSA[2]);
+  P.rect(16, 15 + b, 3, 1, GLOD[1]); P.rect(17, 14 + b, 1, 3, GLOD[1]); P.px(17, 15 + b, GLOD[0]);
+  // glödande ögon och mun (åt vänster)
+  P.rect(5, 8 + b, 2, 2, LYKT[2]); P.rect(9, 8 + b, 2, 2, LYKT[2]); P.px(5, 8 + b, LYKT[0]); P.px(9, 8 + b, LYKT[0]);
+  P.rect(5, 12 + b, 6, 1, K); P.px(6, 13 + b, VIT[1]); P.px(9, 13 + b, VIT[1]);
+  P.rect(1, 13 + b - arm, 3, 9, R[3]); P.ellips(2, 22 + b - arm, 2, 2, R[2]); P.px(1, 13 + b - arm, R[2]);
+  P.rect(6, 23, 5, 3, R[4]); P.rect(14, 23, 5, 3, R[4]);
+}
+function serpent(P, f) {
+  const b = f === 1 ? 1 : 0, bite = f === 2;
+  // kroppen: en båge från halsen ner i vattnet och upp igen till svansen
+  const seg = [[13, 16, 6], [16, 23, 6], [19, 30, 7], [23, 37, 7], [29, 41, 6], [35, 38, 6], [39, 32, 5], [41, 26, 4], [43, 21, 3], [44, 17, 2]];
+  for (const [x, y, r] of seg) P.ellips(x, y + b, r, r, SEA[3]);
+  for (const [x, y, r] of seg) P.ellips(x - 1, y - 1 + b, r - 1, r - 1, SEA[2]);
+  for (const [x, y, r] of seg.slice(0, 4)) P.ellips(x - 3, y + 1 + b, Math.max(1, r - 4), r - 2, LYKT[3]);   // glödande buk
+  for (const [x, y, r] of seg) P.px(x - 1, y - r + 2 + b, SEA[1]);
+  // ryggfenor med glöd
+  for (const [x, y, r] of [seg[0], seg[1], seg[2], seg[6], seg[7]]) { P.linje(x + r - 2, y - r + 1 + b, x + r + 2, y - r - 3 + b, GLOD[2]); P.px(x + r + 2, y - r - 3 + b, GLOD[0]); }
+  for (const [x, y] of [seg[2], seg[4], seg[6]]) { P.px(x + 1, y + b, LYKT[1]); P.px(x + 3, y + 2 + b, LYKT[2]); }
+  // huvudet (åt vänster), käken öppnas vid anfall
+  const jy = bite ? 3 : 0;
+  P.ellips(11, 10 + b, 8, 6, SEA[3]); P.ellips(10, 9 + b, 7, 5, SEA[2]); P.ellips(9, 7 + b, 4, 2, SEA[1]);
+  P.rect(1, 9 + b, 7, 4, SEA[2]); P.rect(1, 9 + b, 6, 1, SEA[1]); P.px(1, 10 + b, K);
+  if (bite) { P.rect(2, 13 + b, 7, 3, ROD[2]); P.px(3, 13 + b, VIT[0]); P.px(6, 13 + b, VIT[0]); P.px(4, 15 + b, VIT[0]); }
+  P.rect(2, 13 + b + jy, 9, 2, SEA[3]); P.rect(3, 13 + b + jy, 6, 1, LYKT[3]);
+  P.rect(7, 6 + b, 3, 2, LYKT[2]); P.px(7, 6 + b, LYKT[0]); P.px(8, 7 + b, K);
+  // horn och krona av glöd
+  P.linje(13, 5 + b, 19, 0 + b, GLOD[1]); P.linje(15, 6 + b, 21, 3 + b, GLOD[2]); P.px(19, 0 + b, GLOD[0]);
+  P.linje(10, 4 + b, 11, 0 + b, GLOD[2]);
+  // vattnet runt kroppen (framför)
+  P.ellips(26, 46, 19, 3, VAT[3]); P.ellips(25, 45, 17, 2, VAT[2]);
+  for (const x of [9, 14, 30, 37, 42]) { P.px(x, 44, VIT[0]); P.px(x + 1, 43, VAT[0]); }
+  P.rect(15, 48, 22, 1, VAT[4]);
+}
 const FOE_DRAW = {
+  crab, jelly, kelp, serpent,
   wolf: (P, f) => wolf(P, f, SHADOW, LYKT[2]),
   wolf2: (P, f) => wolf(P, f, ICE, BLA[2]),
   moth: (P, f) => moth(P, f, [LILA[0], LILA[1], LILA[2], LILA[3]], LYKT[2]),
@@ -360,6 +437,7 @@ export function foeSpr(kind, f = 0) { const [w, h] = foeSize(kind); return spr(`
 export const BATTLE_H = 168;
 export function battleBg(w, region, boss) {
   return spr(`bb:${w}:${region}:${boss ? 1 : 0}`, w, BATTLE_H, (P) => {
+    if (region === 2) return coastBattle(P, w, boss);
     const frost = region === 1, h = BATTLE_H;
     const sky = boss ? [SHADOW[3], SHADOW[4], NATT[5]] : [NATT[3], NATT[4], NATT[5]];
     P.rect(0, 0, w, h, sky[2]); P.rect(0, 0, w, 52, sky[1]); P.rect(0, 0, w, 26, sky[0]);
@@ -385,6 +463,69 @@ export function battleBg(w, region, boss) {
     for (const [rx, ry, a] of [[56, 14, 0.12], [44, 10, 0.12], [30, 7, 0.14]]) P.ellips(Math.round(w * 0.28), 134, rx, ry, LYKT[2], a);
   }, false);
 }
+// s4: Glödkusten – havet vid horisonten med månens väg, klippor i kanterna med glödande sprickor, sand i natt
+function coastBattle(P, w, boss) {
+  const h = BATTLE_H, r = A.rng(w * 3 + 34);
+  const sky = boss ? [SHADOW[3], SHADOW[4], NATT[5]] : [NATT[3], NATT[4], NATT[5]];
+  P.rect(0, 0, w, h, sky[2]); P.rect(0, 0, w, 52, sky[1]); P.rect(0, 0, w, 26, sky[0]);
+  for (let i = 0; i < 40; i++) { const x = Math.floor(r() * w), y = Math.floor(r() * 70); P.px(x, y, r() < 0.3 ? LYKT[1] : NATT[0]); }
+  const mx = w - 34;
+  P.ellips(mx, 22, 9, 9, LYKT[1]); P.ellips(mx - 2, 20, 7, 7, LYKT[0]); P.ellips(mx + 3, 24, 2, 2, LYKT[2]); P.px(mx - 4, 18, LYKT[2]);
+  // glöd vid horisonten (platta band)
+  P.rect(0, 80, w, 8, GLOD[3], 0.25); P.rect(0, 86, w, 6, GLOD[2], 0.22);
+  // havet
+  P.rect(0, 92, w, 30, SEA[4]); P.rect(0, 92, w, 1, SEA[2]); P.rect(0, 100, w, 22, SEA[5]);
+  for (let i = 0; i < 26; i++) { const x = Math.floor(r() * w), y = 95 + Math.floor(r() * 24); P.rect(x, y, 3 + Math.floor(r() * 4), 1, SEA[3]); }
+  for (let y = 93; y < 120; y += 2) { const ww = 2 + Math.floor((y - 92) / 5); P.rect(mx - ww - 2 + Math.floor(r() * 3), y, ww * 2, 1, LYKT[1], 0.7); }
+  // en fyr långt bort
+  P.rect(Math.round(w * 0.5), 80, 3, 12, STEN[2]); P.rect(Math.round(w * 0.5), 80, 1, 12, STEN[1]); P.rect(Math.round(w * 0.5) - 1, 77, 5, 3, LYKT[2]); P.px(Math.round(w * 0.5) + 1, 76, ROD[2]);
+  // klippor i kanterna med glödsprickor
+  const cliff = (x0, wid, top, flip) => {
+    for (let y = top; y < 124; y++) {
+      const q = (y - top) / (124 - top), ww = Math.round(wid * (0.45 + q * 0.55) + Math.sin(y / 5) * 2);
+      const xs = flip ? w - x0 - ww : x0;
+      P.rect(xs, y, ww, 1, (y - top) % 11 < 2 ? NATT[2] : NATT[3]);
+      P.rect(flip ? xs : xs + ww - 2, y, 2, 1, NATT[4]);
+    }
+    for (let k = 0; k < 4; k++) { const cy = top + 10 + k * 12, cx = flip ? w - x0 - 10 - (k % 2) * 6 : x0 + 6 + (k % 2) * 6; P.linje(cx, cy, cx + 3, cy + 5, GLOD[2]); P.px(cx + 1, cy + 2, GLOD[0]); }
+  };
+  cliff(-2, 30, 46, false); cliff(-2, 34, 40, true);
+  // stenstoder i vattnet
+  for (const x of [Math.round(w * 0.3), Math.round(w * 0.68)]) { P.rect(x, 106, 6, 14, NATT[3]); P.rect(x + 1, 103, 4, 3, NATT[3]); P.rect(x, 106, 2, 14, NATT[2]); P.rect(x - 2, 119, 10, 1, SEA[1]); }
+  // sanden
+  const G = NSAND;
+  P.rect(0, 120, w, h - 120, G[2]); P.rect(0, 120, w, 2, SEA[1]); P.rect(0, 122, w, 2, G[1]); P.rect(0, 140, w, h - 140, G[3]);
+  for (let i = 0; i < 34; i++) { const x = Math.floor(r() * w), y = 124 + Math.floor(r() * 40); P.rect(x, y, 2, 1, i % 5 ? G[1] : GLOD[2]); }
+  // snäckor och glödstenar
+  for (let i = 0; i < 6; i++) { const x = Math.floor(r() * w), y = 142 + Math.floor(r() * 20); P.rect(x, y, 2, 1, i % 2 ? ROSA[1] : GLOD[1]); P.px(x, y - 1, i % 2 ? ROSA[0] : GLOD[0]); }
+  // våt sand som stig
+  P.rect(0, 130, w, 8, G[4]); P.rect(0, 130, w, 1, SEA[3]);
+  for (const [rx, ry, a] of [[56, 14, 0.12], [44, 10, 0.12], [30, 7, 0.14]]) P.ellips(Math.round(w * 0.28), 134, rx, ry, LYKT[2], a);
+}
+// s4: kartsidan för Glödkusten – sandöar på mörkt hav, en ö per by med sandrevlar emellan
+const COAST_ISLES = [[0.5, 0.88], [0.24, 0.7], [0.7, 0.54], [0.3, 0.36], [0.58, 0.12]];   // samma platser som byarna 11–15 i data.js
+function coastMap(P, w) {
+  const h = MAP_H, r = A.rng(w * 7 + 2), at = ([x, y]) => [Math.round(12 + x * (w - 24)), Math.round(8 + y * (h - 20))];
+  P.rect(0, 0, w, h, SEA[5]);
+  for (let i = 0; i < 60; i++) P.rect(Math.floor(r() * w), Math.floor(r() * h), 3 + Math.floor(r() * 5), 1, i % 3 ? SEA[4] : SEA[3]);
+  // små öar och skär
+  for (let i = 0; i < 12; i++) { const x = Math.floor(r() * w), y = Math.floor(r() * h), rx = 4 + Math.floor(r() * 6); P.ellips(x, y, rx + 2, Math.ceil(rx / 2) + 1, SEA[3]); P.ellips(x, y, rx, Math.ceil(rx / 2), NSAND[2]); P.rect(x - 1, y - 1, 2, 1, NSAND[1]); }
+  // sandrevlar mellan byarna
+  for (let k = 1; k < COAST_ISLES.length; k++) {
+    const [x1, y1] = at(COAST_ISLES[k - 1]), [x2, y2] = at(COAST_ISLES[k]), n = Math.round(Math.hypot(x2 - x1, y2 - y1) / 3);
+    for (let i = 0; i <= n; i++) { const q = i / n, x = x1 + (x2 - x1) * q, y = y1 + (y2 - y1) * q; P.ellips(Math.round(x), Math.round(y), 5, 3, SEA[3]); }
+    for (let i = 0; i <= n; i++) { const q = i / n, x = x1 + (x2 - x1) * q, y = y1 + (y2 - y1) * q; P.ellips(Math.round(x), Math.round(y), 3, 2, NSAND[3]); }
+  }
+  // byarnas öar
+  for (const pt of COAST_ISLES) {
+    const [x, y] = at(pt);
+    P.ellips(x, y + 2, 26, 15, SEA[3]); P.ellips(x, y + 2, 24, 13, NSAND[2]); P.ellips(x - 3, y, 19, 9, NSAND[1]); P.rect(x - 12, y - 6, 8, 1, NSAND[0]);
+    for (let i = 0; i < 4; i++) P.px(x - 18 + Math.floor(r() * 36), y + 4 + Math.floor(r() * 6), i % 2 ? GLOD[1] : ROSA[1]);
+    // två palmer i ökanten
+    for (const dx of [-18, 17]) { P.rect(x + dx, y - 6, 1, 8, TRA[3]); P.rect(x + dx - 3, y - 7, 7, 1, KELP[2]); P.px(x + dx - 4, y - 6, KELP[3]); P.px(x + dx + 4, y - 6, KELP[3]); P.rect(x + dx - 1, y - 8, 3, 1, KELP[1]); }
+  }
+  for (let i = 0; i < 20; i++) P.px(Math.floor(r() * w), Math.floor(r() * h), LYKT[1], 0.6);
+}
 
 // ======================================================================= NATTKARTAN (en sida per region)
 // himlen ovanför stridens scen på höga skärmar (samma toner som scenens topp, mörkare uppåt, några stjärnor)
@@ -400,6 +541,7 @@ export function skySpr(w, h, boss) {
 export const MAP_H = 300;
 export function mapBg(w, region) {
   return spr(`map:${w}:${region}`, w, MAP_H, (P) => {
+    if (region === 2) return coastMap(P, w);
     const frost = region === 1, h = MAP_H, r = A.rng(w * 7 + region);
     P.rect(0, 0, w, h, frost ? NATT[3] : NATT[4]);
     // fläckar av mark
