@@ -198,21 +198,32 @@ SCR.camp = (c) => {
   // följeslagarna
   text(c, L(['Companions · party {0}/{1}', 'Följeslagare · gruppen {0}/{1}'], S.party.length, partySize()), a.x + 6, y, { color: PAL.lykt1 });
   y += 11;
-  const list = ownedHeroes(), rowH = 34;
+  const list = ownedHeroes(), rowH = 38;
   const off = scroll(c, 'camp', a.x, y, a.w, a.y + a.h - y, list.length * rowH + 4);
   list.forEach((id, i) => {
     const yy = y + i * rowH - off, h = S.heroes[id], inP = S.party.includes(id), x = a.x + 4, w = a.w - 8;
+    // u3: knappen säger vilken nivå man köper, och kortet visar om följeslagaren är med i gruppen
+    const upW = 70, swW = inP ? 0 : 48, txtW = w - upW - swW - 32;
     panel(c, x, yy, w, rowH - 3, inP ? 'gold' : 'night');
-    A.heroFace(c, id, x + 3, yy + 4);
+    A.heroFace(c, id, x + 3, yy + 5);
     const ink = inP ? PAL.natt5 : PAL.lykt1, ink2 = inP ? PAL.ink2 : PAL.natt0;
-    text(c, fit(`${heroName(id)} · ${L(['Lv {0}', 'Nv {0}'], h.lvl)}`, w - 110), x + 25, yy + 4, { color: ink });
-    text(c, fit(`${L(HEROES[id].role)} · ${L(['power {0}', 'styrka {0}'], power(id))}`, w - 110), x + 25, yy + 15, { color: ink2 });
-    for (let s = 0; s < 5; s++) rect(c, x + 25 + s * 6, yy + 25, 4, 3, s < treeSteps(id) ? PAL.mossa : inP ? PAL.pap3 : PAL.natt2);
-    hit(x, yy, w - 70, rowH - 3, () => G.show('hero', { id }));
-    R('herocard_' + id, x, yy, w - 70, rowH - 3);
-    const cost = upCost(h.lvl), max = h.lvl >= MAX_LV;
-    button(c, x + w - 66, yy + 5, 62, 20, max ? L(['Max', 'Max']) : fmtN(cost), () => G.upgrade?.(id), { kind: S.oil >= cost && !max ? 'go' : 'dark', icon: max ? null : 'oil', disabled: max || S.oil < cost, onDisabled: () => { if (!max) { say1(L(['Not enough oil. Collect the lantern or walk a road.', 'Inte tillräckligt med olja. Samla lyktan eller vandra en väg.']), 'bad'); } } });
-    R('up_' + id, x + w - 66, yy + 5, 62, 20);
+    text(c, fit(`${heroName(id)} · ${L(['Lv {0}', 'Nv {0}'], h.lvl)}`, txtW), x + 25, yy + 4, { color: ink });
+    text(c, fit(`${L(HEROES[id].role)} · ${L(['power {0}', 'styrka {0}'], power(id))}`, txtW), x + 25, yy + 14, { color: ink2 });
+    for (let s2 = 0; s2 < 5; s2++) rect(c, x + 25 + s2 * 6, yy + 27, 4, 3, s2 < treeSteps(id) ? PAL.mossa : inP ? PAL.pap3 : PAL.natt2);
+    if (inP) text(c, fit(`✓ ${L(['In the party', 'I gruppen'])}`, txtW - 32), x + 58, yy + 24, { color: PAL.gras4 });
+    hit(x, yy, w - upW - swW - 6, rowH - 3, () => G.show('hero', { id }));
+    R('herocard_' + id, x, yy, w - upW - swW - 6, rowH - 3);
+    if (!inP) {
+      const sx = x + w - upW - swW - 4;
+      button(c, sx, yy + 3, swW, 30, fit(S.party.length < partySize() ? L(['Take', 'Ta med']) : L(['Swap in', 'Byt in']), swW - 6), () => G.swapIn?.(id), { kind: 'night' });
+      R('swap_' + id, sx, yy + 3, swW, 30);
+    }
+    const cost = upCost(h.lvl), max = h.lvl >= MAX_LV, can = S.oil >= cost && !max, bx = x + w - upW - 2;
+    button(c, bx, yy + 3, upW, 30, '', () => G.upgrade?.(id), { kind: can ? 'go' : 'dark', disabled: max || S.oil < cost, onDisabled: () => { if (!max) { say1(L(['Not enough oil. Collect the lantern or walk a road.', 'Inte tillräckligt med olja. Samla lyktan eller vandra en väg.']), 'bad'); } } });
+    const c1 = can ? PAL.natt5 : PAL.sten2;
+    if (max) text(c, L(['Max', 'Max']), bx + upW / 2, yy + 13, { align: 'c', color: c1 });
+    else { text(c, `→ ${L(['Lv {0}', 'Nv {0}'], h.lvl + 1)}`, bx + upW / 2, yy + 7, { align: 'c', color: c1 }); text(c, `${fmtN(cost)} ${L(['oil', 'olja'])}`, bx + upW / 2, yy + 18, { align: 'c', color: can ? PAL.ink2 : PAL.natt1 }); }
+    R('up_' + id, bx, yy + 3, upW, 30);
   });
   endScroll(c);
 };

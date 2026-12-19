@@ -8,7 +8,7 @@ import * as ST from './state.js';
 import {
   S, isNew, persist, markDay, markSession, touch, owns, today, ensureStart, nick, skip, now, pending, startRoad, roadWin, roadLose,
   nextVillage, allLit, countWin, countLoss, randomDrop, collectCamp, campFull, upgrade, dailyRoad, dailyOpen, dailyLevel, dailyWin,
-  giantOpen, giantLevel, giantTry, giantWin, offerDue, markOffer, dayNum, treeSteps,
+  giantOpen, giantLevel, giantTry, giantWin, offerDue, markOffer, dayNum, treeSteps, partySize,
 } from './state.js';
 import { HEROES, VILLAGES, ACHS, DAILY_FOES, fightsOn, ITEM } from './data.js';
 import { checkAch } from './mal.js';
@@ -162,6 +162,13 @@ G.upgrade = (id) => {
   play('levelup'); tipStep(10); G.st8('uppgradering');
   if (r.newStep) { const t = HEROES[id].tree[r.newStep - 1]; say1(L(['{0} learned: {1}', '{0} lärde sig: {1}'], heroName(id), L(t)), 'info'); G.st8('trad_' + r.newStep); }
   else say1(L(['{0} reached level {1}!', '{0} nådde nivå {1}!'], heroName(id), r.lvl));
+};
+
+// u3/m6: ta med direkt om det finns plats, annars välja vem som går till lägret
+G.swapIn = (id) => {
+  if (S.party.includes(id)) return;
+  if (S.party.length < partySize()) { S.party.push(id); persist(); play('equip'); say1(L(['{0} joined the party.', '{0} gick med i gruppen.'], heroName(id))); return; }
+  if (G.modal) G.over('swap', { id }); else G.show('swap', { id });
 };
 
 // ---------------------------------------------------------------- köpen

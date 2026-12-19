@@ -45,7 +45,8 @@ M.hero = (c) => {
   button(c, r.x, y, bw, 22, h.lvl >= MAX_LV ? L(['Max level', 'Högsta nivån']) : fmtN(cost), () => G.upgrade?.(id), { kind: 'go', icon: h.lvl >= MAX_LV ? null : 'oil', disabled: h.lvl >= MAX_LV || S.oil < cost, onDisabled: () => { if (h.lvl < MAX_LV) say1(L(['Not enough oil.', 'Inte tillräckligt med olja.']), 'bad'); } });
   G.rects.heroUp = { x: r.x, y, w: bw, h: 22 };
   button(c, r.x + bw + 6, y, bw, 22, inP ? L(['In the party', 'I gruppen']) : L(['Take along', 'Ta med']), () => {
-    if (!setParty(id)) say1(inP ? L(['The party needs at least one companion.', 'Gruppen behöver minst en följeslagare.']) : L(['The party is full ({0}). Tap someone in it to leave them at camp.', 'Gruppen är full ({0}). Tryck på någon i den för att lämna den i lägret.'], partySize()), 'bad');
+    if (!inP && S.party.length >= partySize()) { G.over('swap', { id }); return; }
+    if (!setParty(id)) say1(L(['The party needs at least one companion.', 'Gruppen behöver minst en följeslagare.']), 'bad');
     else play('equip');
   }, { kind: inP ? 'moss' : 'night' });
   y += 28;
@@ -108,6 +109,25 @@ M.items = (c) => {
   endScroll(c);
   if (cur) button(c, r.x, r.y + r.h - 24, 80, 22, L(['Take off', 'Ta av']), () => { unequip(id, slot); play('equip'); }, { kind: 'night' });
   button(c, r.x + r.w - 70, r.y + r.h - 24, 70, 22, 'OK', close, { kind: 'go' });
+};
+
+// ---------- u3/m6: byt in en följeslagare – välj vem i gruppen som går till lägret ----------
+M.swap = (c) => {
+  const id = G.mdata.id;
+  if (!S.heroes[id] || S.party.includes(id)) { close(); return; }
+  const n = S.party.length, r = modal(c, 214, 40 + n * 36, L(['Swap in {0}', 'Byt in {0}'], heroName(id)), close, 'night');
+  let y = r.y + 2;
+  para(c, L(['Who stays at camp?', 'Vem stannar i lägret?']), r.x, y, r.w, { color: PAL.lykt1, align: 'c' });
+  y += 16;
+  S.party.forEach((pid, i) => {
+    panel(c, r.x, y, r.w, 32, 'dark');
+    A.heroFace(c, pid, r.x + 4, y + 7);
+    text(c, fit(`${heroName(pid)} · ${L(['Lv {0}', 'Nv {0}'], S.heroes[pid].lvl)}`, r.w - 100), r.x + 28, y + 6, { color: PAL.lykt1 });
+    text(c, fit(L(['power {0}', 'styrka {0}'], power(pid)), r.w - 100), r.x + 28, y + 17, { color: PAL.natt0 });
+    button(c, r.x + r.w - 70, y + 3, 66, 26, fit(L(['To camp', 'Till lägret']), 60), () => { S.party[i] = id; persist(); play('equip'); say1(L(['{0} joined the party.', '{0} gick med i gruppen.'], heroName(id))); G.st8('byt_in'); close(); }, { kind: 'go' });
+    G.rects['swapout_' + pid] = { x: r.x + r.w - 70, y: y + 3, w: 66, h: 26 };
+    y += 36;
+  });
 };
 
 // ---------- byn ----------
