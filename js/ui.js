@@ -168,7 +168,9 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   // en avstängd knapp kan ändå svara (onDisabled förklarar varför); annars är den tyst
   const svar = av ? o.onDisabled || null : fn;
   const tyst = o.quiet || (av && !o.onDisabled);
-  const nere = hit(x, y - 2, w, h + 2, svar, { quiet: tyst }) && !av;
+  // u7: tryckytan är minst 26 punkter (43 pt på en 390-telefon) även när knappen ritas mindre
+  const eh = Math.max(0, 26 - (h + 2)), ew = Math.max(0, 26 - w);
+  const nere = hit(x - (ew >> 1), y - 2 - (eh >> 1), w + ew, h + 2 + eh, svar, { quiet: tyst }) && !av;
   const lapp = h >= 16 ? 2 : 1;
   const sank = nere ? lapp : 0;
   const top = y + sank;

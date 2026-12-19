@@ -340,7 +340,9 @@ M.more = (c) => {
     [L(['Privacy', 'Integritet']), 'lock', () => openUrl(WEB + 'privacy.html')],
   ];
   if (gcAvailable()) rows.splice(6, 0, ['Game Center', 'trophy', async () => { const res = await gcShow(); if (res === 'login') say1(L(['Sign in to Game Center in Settings.', 'Logga in i Game Center under Inställningar.']), 'bad'); }]);
-  rows.forEach(([lab, ic, fn], i) => button(c, r.x, r.y + 2 + i * 27, r.w, 23, lab, fn, { kind: i < 3 ? 'moss' : 'night', icon: ic }));
+  // u7: av och på syns på färgen – grönt när det är på, nattblått när det är av
+  const onOff = [musicOn(), soundOn(), notisOn()];
+  rows.forEach(([lab, ic, fn], i) => button(c, r.x, r.y + 2 + i * 27, r.w, 24, lab, fn, { kind: i < 3 ? (onOff[i] ? 'moss' : 'dark') : 'night', icon: ic }));
   text(c, `Lanternfolk ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 8, { align: 'c', color: PAL.natt1 });
 };
 export function openUrl(u) { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { location.href = u; } }
@@ -438,7 +440,7 @@ export function drawTips(c) {
     const p = Math.floor(G.t * 4) % 2; rect(c, r.x - 3 - p, r.y - 3 - p, r.w + 6 + p * 2, 1, PAL.lykt1); rect(c, r.x - 3 - p, r.y + r.h + 2 + p, r.w + 6 + p * 2, 1, PAL.lykt1); rect(c, r.x - 3 - p, r.y - 3 - p, 1, r.h + 6 + p * 2, PAL.lykt1); rect(c, r.x + r.w + 2 + p, r.y - 3 - p, 1, r.h + 6 + p * 2, PAL.lykt1);
   } else rect(c, 0, 0, V.W, V.H, dim);
   // texten ovanför eller under
-  const lines = wrap(L(st.t), V.cw - 40), bh = lines.length * LINE + 30, bw = V.cw - 24;
+  const lines = wrap(L(st.t), V.cw - 40), bh = lines.length * LINE + 38, bw = V.cw - 24;
   const below = !r || r.y < V.H / 2;
   const by = r ? (below ? Math.min(V.H - V.bot - bh - 8, r.y + r.h + 14) : Math.max(V.top + 4, r.y - bh - 14)) : V.H / 2 - bh / 2;
   const bx = V.cx + 12;
@@ -447,9 +449,10 @@ export function drawTips(c) {
   // sex prickar: vilket moment av sex spelaren är på
   for (let k = 1; k <= MOMENT; k++) { const px0 = bx + bw / 2 - MOMENT * 4 + (k - 1) * 8; rect(c, px0, by - 3, 6, 6, PAL.kontur); rect(c, px0 + 1, by - 2, 4, 4, k <= st.del ? PAL.lykt1 : PAL.natt2); }
   if (r) { const ax = Math.round(r.x + r.w / 2), bob = Math.round(Math.sin(G.t * 6) * 2); if (below) { for (let i = 0; i < 4; i++) rect(c, ax - i, r.y + r.h + 6 + i + bob, i * 2 + 1, 1, PAL.lykt1); } else { for (let i = 0; i < 4; i++) rect(c, ax - i, r.y - 6 - i + bob, i * 2 + 1, 1, PAL.lykt1); } }
-  const skip = { x: bx + bw - 70, y: by + bh - 19, w: 64, h: 15 };
+  // u7: guidens knappar 24 punkter höga (var 15)
+  const skip = { x: bx + bw - 76, y: by + bh - 28, w: 70, h: 24 };
   const rects = [skip];
-  if (st.explain) { const nx = { x: bx + 8, y: by + bh - 19, w: 70, h: 15 }; button(c, nx.x, nx.y, nx.w, nx.h, L(['Next', 'Nästa']), () => tipStep(S.guide), { kind: 'go' }); rects.push(nx); G.rects.tipNext = nx; }
+  if (st.explain) { const nx = { x: bx + 6, y: by + bh - 28, w: 76, h: 24 }; button(c, nx.x, nx.y, nx.w, nx.h, L(['Next', 'Nästa']), () => tipStep(S.guide), { kind: 'go' }); rects.push(nx); G.rects.tipNext = nx; }
   button(c, skip.x, skip.y, skip.w, skip.h, L(['Skip guide', 'Hoppa över']), () => { S.guide = GUIDE_DONE; persist(); G.st8('guide_hoppad'); }, { kind: 'night' });
   G.rects.tipSkip = skip;
   if (r) rects.push(r);
