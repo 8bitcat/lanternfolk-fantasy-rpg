@@ -51,13 +51,16 @@ export function drawTop(c) {
   rect(c, px + 4, y + 4, 1, 5, PAL.natt5); rect(c, px + 2, y + 6, 5, 1, PAL.natt5);
   hit(x - 2, y - 3, Math.max(56, px + 12 - x), 22, () => G.go('shop'));
   R('oil', x - 2, y - 3, Math.max(56, px + 12 - x), 22);
-  const lx = V.cx + V.cw / 2 - 2;
+  // u2: byarna direkt efter oljan, och Gåva och Mer som knappar med text
+  const lx = x + Math.max(60, px + 16 - x);
   A.icon(c, 'village', lx, y);
   text(c, `${S.lit}/${LAST_VILLAGE}`, lx + 18, y + 3, { color: PAL.lykt1, shadow: PAL.natt5 });
-  hit(lx - 2, y - 3, 48, 22, () => G.go('map'));
-  iconButton(c, V.cx + V.cw - 48, V.top + 2, 'gift', () => G.show('gift'), { size: 21, dot: giftReady(), kind: giftReady() ? 'go' : 'night' });
-  R('gift', V.cx + V.cw - 48, V.top + 2, 21, 21);
-  iconButton(c, V.cx + V.cw - 24, V.top + 2, 'gear', () => G.show('more'), { size: 21 });
+  const gl = fit(L(['Gift', 'Gåva']), 40), ml = fit(L(['More', 'Mer']), 40);
+  const mw = textW(ml) + 26, gw = textW(gl) + 26, mx = V.cx + V.cw - 3 - mw, gx = mx - 3 - gw;
+  button(c, gx, V.top + 2, gw, 21, gl, () => G.show('gift'), { kind: giftReady() ? 'go' : 'night', icon: 'gift', dot: giftReady() });
+  R('gift', gx, V.top + 2, gw, 21);
+  button(c, mx, V.top + 2, mw, 21, ml, () => G.show('more'), { kind: 'night', icon: 'gear' });
+  R('more', mx, V.top + 2, mw, 21);
 }
 // ---------- flikraden ----------
 const TABLIST = [['map', 'map', ['Map', 'Karta']], ['camp', 'tent', ['Camp', 'Lägret']], ['shop', 'bag', ['Shop', 'Butik']], ['friends', 'friends', ['Friends', 'Vänner']]];
@@ -80,17 +83,18 @@ export function drawTabs(c) {
 
 // ======================================================================= NATTKARTAN
 G.mapPage = 0;
-const mapY = () => area().y + 18;
+const mapY = () => area().y + 28;
 function villageXY(k, w, y0) { const v = VILLAGES[k]; return [Math.round(V.cx + 12 + v.x * (w - 24)), Math.round(y0 + 8 + v.y * (A.MAP_H - 20))]; }
 SCR.map = (c) => {
   const a = area(), pg = G.mapPage, frostOpen = S.lit >= 5;
   rect(c, 0, a.y, V.W, a.h, PAL.natt5);
   // regionflikarna
-  const tw = Math.floor((a.w - 8) / 2);
+  // u2: 24 punkter höga flikar, låset bredvid namnet i stället för över det
+  const tw = Math.floor((a.w - 12) / 2);
   REGIONS.forEach((r, i) => {
     const on = pg === i, lock = i === 1 && !frostOpen;
-    button(c, a.x + 4 + i * (tw + 0), a.y + 2, tw, 15, lock ? '' : L(r.name), () => { if (lock) { say1(L(['Light Stagfall to open the road to Frostvale.', 'Tänd Älgfallet så öppnas vägen till Frostdalen.']), 'bad'); return; } G.mapPage = i; G.onMapPage?.(i); }, { kind: on ? 'go' : 'night', icon: lock ? 'lock' : null, small: true });
-    if (lock) text(c, L(r.name), a.x + 4 + i * tw + tw / 2 + 8, a.y + 5, { align: 'c', color: PAL.natt0 });
+    button(c, a.x + 4 + i * (tw + 4), a.y + 2, tw, 24, fit(L(r.name), tw - (lock ? 26 : 8)), () => { if (lock) { say1(L(['Light Stagfall to open the road to Frostvale.', 'Tänd Älgfallet så öppnas vägen till Frostdalen.']), 'bad'); return; } G.mapPage = i; G.onMapPage?.(i); }, { kind: lock ? 'dark' : on ? 'go' : 'night', icon: lock ? 'lock' : null });
+    R('region_' + i, a.x + 4 + i * (tw + 4), a.y + 2, tw, 24);
   });
   const y0 = mapY(), mapH = Math.min(A.MAP_H, a.y + a.h - y0 - 74);
   c.save(); c.beginPath(); c.rect(V.cx, y0, a.w, mapH); c.clip();
@@ -119,7 +123,7 @@ SCR.map = (c) => {
     const lab = vName(k), lw = textW(lab);
     text(c, lab, x - lw / 2, y + 7, { color: lit ? PAL.lykt1 : next ? PAL.vit : PAL.natt0, outline: PAL.natt5 });
     if (VILLAGES[k].boss && !lit) A.icon(c, 'skull', x + 8, y - 26);
-    hit(x - 16, y - 22, 32, 36, () => { if (lit) G.show('village', { k }); else if (next) G.goRoad?.(); else say1(L(['Light the villages before it first.', 'Tänd byarna före den först.']), 'bad'); });
+    hit(x - 16, y - 22, 32, 36, () => { if (lit) { G.show('village', { k }); if (!S.seen.vilTip) { S.seen.vilTip = 1; persist(); } } else if (next) G.goRoad?.(); else say1(L(['Light the villages before it first.', 'Tänd byarna före den först.']), 'bad'); });
     R('vil_' + k, x - 16, y - 22, 32, 36);
   }
   // karavanen vid senaste tända byn (eller på vägen)
@@ -131,6 +135,15 @@ SCR.map = (c) => {
     blit(c, A.heroSpr(S.party[0] || 'igel', fr), cx - 10, cy - 22);
   }
   c.restore();
+  // u2: en lapp första gångerna efter guiden – tända byar har en affär och kan vandras igen
+  if (!G.guideOn?.() && S.lit >= 1 && !S.seen.vilTip && !S.road && pg === 0) {
+    const tw2 = Math.min(a.w - 40, 170), lines = wrap(L(['Tap a lit village to shop there or walk its road again.', 'Tryck på en tänd by för att handla i byns affär eller vandra vägen igen.']), tw2 - 12), th = lines.length * LINE + 8;
+    const tx = a.x + Math.round((a.w - tw2) / 2), ty = y0 + 4;
+    panel(c, tx, ty, tw2, th, 'pap');
+    lines.forEach((l, i) => text(c, l, tx + 6, ty + 4 + i * LINE, { color: PAL.ink }));
+    hit(tx, ty, tw2, th, () => { S.seen.vilTip = 1; persist(); });
+    R('vilTip', tx, ty, tw2, th);
+  }
   // kortet längst ner: nästa väg, dagens väg och veckans jätte
   let y = y0 + mapH + 4;
   const k = Math.min(LAST_VILLAGE, S.lit + 1);
