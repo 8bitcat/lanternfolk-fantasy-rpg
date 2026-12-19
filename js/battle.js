@@ -48,6 +48,8 @@ export function startBattle(opts) {
     phase: 'pick', sel: -1, ab: -1, anim: null, fx: [], t: 0, combos: 0, msg: null, auto: !!S.seen.auto, speed: S.seen.speed || 1, endT: 0, slept: [],
   };
   if (B.heroes.every((h) => h.down)) B.heroes.forEach((h) => { h.hp = Math.ceil(h.max * 0.3); h.down = false; });
+  // m3: efter guiden förklaras Auto, 2× och drycken, en lapp per strid
+  if (!G.guideOn?.()) { const k = ['auto', 'speed', 'potion'].find((q) => !S.seen['tip_' + q]); if (k) { B.tip = k; S.seen['tip_' + k] = 1; persist(); } }
   nextHero();
   G.go('battle');
 }
@@ -260,6 +262,7 @@ function drinkPotion() {
   const h = B.heroes[B.sel]; if (!h) return;
   if (S.potions <= 0) { say1(L(['No potions left. The daily gift gives more.', 'Inga drycker kvar. Dagens gåva ger fler.']), 'bad'); return; }
   if (h.hp >= h.max) { say1(L(['{0} is already at full health.', '{0} har redan fullt liv.'], L(HEROES[h.id].name)), 'bad'); return; }
+  if (B.tip === 'potion') B.tipGone = true;
   usePotion(); play('heal_glow'); h.acted = true; heal(h, h.max * 0.5); B.anim = { who: 'h', i: B.sel, t: B.t, d: 0.4, hitAt: 0.1, ranged: true, done: true, apply() {} };
 }
 
@@ -485,12 +488,30 @@ function drawPanel(c) {
   const potL = `${L(['Potion', 'Dryck'])} ${S.potions}`, potLab = textW(potL) + 22 <= bw ? potL : `${S.potions}`;
   button(c, cx + 4, by, bw, ch, potLab, drinkPotion, { kind: 'night', icon: 'potion', disabled: S.potions <= 0 || !h, quiet: S.potions <= 0 });
   G.rects.potion = { x: cx + 4, y: by, w: bw, h: ch };
-  button(c, cx + 8 + bw, by, bw, ch, L(['Auto', 'Auto']), () => { B.auto = !B.auto; S.seen.auto = B.auto; persist(); G.st8(B.auto ? 'auto_pa' : 'auto_av'); G.onBattleTip?.('auto'); }, { kind: B.auto ? 'go' : 'night' });
+  button(c, cx + 8 + bw, by, bw, ch, L(['Auto', 'Auto']), () => { B.auto = !B.auto; S.seen.auto = B.auto; persist(); G.st8(B.auto ? 'auto_pa' : 'auto_av'); G.onBattleTip?.('auto'); if (B.tip === 'auto') B.tipGone = true; }, { kind: B.auto ? 'go' : 'night' });
   G.rects.auto = { x: cx + 8 + bw, y: by, w: bw, h: ch };
   G.rects.speed = { x: cx + 12 + bw * 2, y: by, w: bw, h: ch };
   G.rects.flee = { x: cx + 16 + bw * 3, y: by, w: bw, h: ch };
-  button(c, cx + 12 + bw * 2, by, bw, ch, `${B.speed}×`, () => { B.speed = B.speed === 1 ? 2 : 1; S.seen.speed = B.speed; persist(); }, { kind: B.speed > 1 ? 'go' : 'night', icon: 'speed' });
+  button(c, cx + 12 + bw * 2, by, bw, ch, `${B.speed}×`, () => { B.speed = B.speed === 1 ? 2 : 1; S.seen.speed = B.speed; persist(); if (B.tip === 'speed') B.tipGone = true; }, { kind: B.speed > 1 ? 'go' : 'night', icon: 'speed' });
   button(c, cx + 16 + bw * 3, by, bw, ch, L(['Flee', 'Fly']), () => { if (B.phase === 'won' || B.phase === 'lost') return; if (!B.sure) { B.sure = B.t; say1(L(['Tap again to flee. The road starts over.', 'Tryck igen för att fly. Vägen börjar om.'])); return; } if (B.t - B.sure > 3) { B.sure = B.t; return; } B.phase = 'lost'; B.fled = true; B.endT = B.t - 1; }, { kind: 'red' });
+  drawTip(c);
+}
+const TIP = {
+  auto: ['Auto lets the party fight on its own. Tap again to choose yourself.', 'Auto låter gruppen slåss själv. Tryck igen för att välja själv.'],
+  speed: ['2× makes the battle twice as fast.', '2× gör striden dubbelt så snabb.'],
+  potion: ['Potion heals the one whose turn it is by half.', 'Drycken läker den som står på tur med hälften.'],
+};
+// m3: lappen pekar på knappen den förklarar och försvinner efter 8 sekunder eller vid ett tryck på den
+function drawTip(c) {
+  const k = B.tip; if (!k || B.tipGone || B.t > 8 || B.phase === 'won' || B.phase === 'lost') return;
+  const r = G.rects[k]; if (!r) return;
+  const w = Math.min(V.cw - 16, 170), lines = wrap(L(TIP[k]), w - 12), h = lines.length * LINE + 8;
+  const x = Math.max(V.cx + 6, Math.min(V.cx + V.cw - w - 6, Math.round(r.x + r.w / 2 - w / 2))), y = r.y - h - 7;
+  panel(c, x, y, w, h, 'pap');
+  lines.forEach((l, i) => text(c, l, x + 6, y + 4 + i * LINE, { color: PAL.ink }));
+  const ax = Math.round(r.x + r.w / 2); for (let i = 0; i < 4; i++) rect(c, ax - 3 + i, y + h + i, 7 - i * 2, 1, PAL.pap2);
+  hit(x, y, w, h, () => { B.tipGone = true; }, { quiet: true });
+  G.rects.battleTip = { x, y, w, h };
 }
 export const battleOn = () => !!B && G.screen === 'battle';
 export function endBattle() { B = null; }
