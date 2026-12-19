@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849148148';   // Lanternfolk
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1242×2208 (spelsessionen tar den)
-const REVIEW = "The shop opens with the SHOP tab in the tab bar at the bottom of the screen. Jar of Lantern Oil (consumable): 1,500 lantern oil, the game's only currency, used to level up companions. Starter Caravan (non-consumable): Luna the Moon Owl (a healer companion), 2,000 oil and a fourth place in the party. Lanternsmith's Store (non-consumable): the camp lantern gathers double oil and holds twice as much, forever. Frostvale Pack (non-consumable): two companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set. The Grand Caravan (non-consumable): all of the above plus Flicker the Firefly Mage and 10,000 oil. Everything can also be reached by playing. Restore purchases is at the bottom of the SHOP tab and under More (gear icon).";
+const REVIEW = "The shop opens with the SHOP tab in the tab bar at the bottom of the screen. Jar of Lantern Oil (consumable): 1,500 lantern oil, the game's only currency, used to level up companions. Starter Caravan (non-consumable): Luna the Moon Owl (a healer companion), 2,000 oil and a fourth place in the party. Lanternsmith's Store (non-consumable): the camp lantern gathers double oil and holds twice as much, forever. Frostvale Pack (non-consumable): two companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set. The Grand Caravan (non-consumable): all of the above plus Flicker the Firefly Mage and 10,000 oil. Everything can also be reached by playing. Sack of Lantern Oil (consumable): 5,000 lantern oil. Barrel of Lantern Oil (consumable): 12,000 lantern oil. Frost Wagon, Ember Wagon and Golden Wagon (non-consumable, cosmetic only): a new look for the caravan wagon, shown on the map and in the Camp; buy them in the SHOP tab or tap the wagon in the CAMP tab, which opens Caravan looks where owned wagons can be switched. Restore purchases is at the bottom of the SHOP tab and under More (gear icon).";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -53,6 +53,17 @@ const PRODUKTER = [
     'en-US': ['Frostvale Pack', 'Tuva, Vinja and the Snowstar gear'], sv: ['Regionspaket Frostdalen', 'Tuva, Vinja och Snöstjärnans utrustning'] } },
   { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
     'en-US': ['The Grand Caravan', 'Everything, Flicker and 10,000 oil'], sv: ['Stora karavanen', 'Allt, Flimmer och 10 000 olja'] } },
+  // 1.1 (rapportens p5 och p6): större oljeköp och karavanens utseenden. Följer med 1.1 i samma reviewSubmission.
+  { sku: PFX + 'sack', typ: 'CONSUMABLE', usd: 2.99, bild: 'olja11.jpg', loc: {
+    'en-US': ['Sack of Lantern Oil', '5,000 lantern oil for upgrades'], sv: ['Säck lyktolja', '5 000 lyktolja till uppgraderingar'] } },
+  { sku: PFX + 'tunna', typ: 'CONSUMABLE', usd: 5.99, bild: 'olja11.jpg', loc: {
+    'en-US': ['Barrel of Lantern Oil', '12,000 lantern oil for upgrades'], sv: ['Tunna lyktolja', '12 000 lyktolja till uppgraderingar'] } },
+  { sku: PFX + 'vagn_frost', typ: 'NON_CONSUMABLE', usd: 0.99, bild: 'vagn.jpg', loc: {
+    'en-US': ['Frost Wagon', 'Ice-blue caravan wagon, looks only'], sv: ['Frostvagnen', 'Isblå karavanvagn, bara utseende'] } },
+  { sku: PFX + 'vagn_glod', typ: 'NON_CONSUMABLE', usd: 0.99, bild: 'vagn.jpg', loc: {
+    'en-US': ['Ember Wagon', 'Sea-green caravan wagon, looks only'], sv: ['Glödvagnen', 'Havsgrön karavanvagn, bara utseende'] } },
+  { sku: PFX + 'vagn_guld', typ: 'NON_CONSUMABLE', usd: 1.99, bild: 'vagn.jpg', loc: {
+    'en-US': ['Golden Wagon', 'Golden wagon, starry canopy, looks only'], sv: ['Guldvagnen', 'Gyllene vagn med stjärnkapell, utseende'] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');

@@ -18,5 +18,25 @@
   "allt": [
     "Suuri karavaani",
     "Kaikki, Flicker ja 10 000 öljyä"
+  ],
+  "sack": [
+    "Säkki lyhtyöljyä",
+    "5 000 lyhtyöljyä parannuksiin"
+  ],
+  "tunna": [
+    "Tynnyri lyhtyöljyä",
+    "12 000 lyhtyöljyä parannuksiin"
+  ],
+  "vagn_frost": [
+    "Hallavaunu",
+    "Jäänsininen vaunu, vain ulkonäkö"
+  ],
+  "vagn_glod": [
+    "Hehkuvaunu",
+    "Merenvihreä vaunu, vain ulkonäkö"
+  ],
+  "vagn_guld": [
+    "Kultavaunu",
+    "Kultainen tähtivaunu, vain ulkonäkö"
   ]
 }

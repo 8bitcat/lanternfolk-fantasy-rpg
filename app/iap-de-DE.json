@@ -18,5 +18,25 @@
   "allt": [
     "Die große Karawane",
     "Alles, Flicker und 10.000 Öl"
+  ],
+  "sack": [
+    "Sack Laternenöl",
+    "5.000 Laternenöl für Verbesserungen"
+  ],
+  "tunna": [
+    "Fass Laternenöl",
+    "12.000 Laternenöl für Verbesserungen"
+  ],
+  "vagn_frost": [
+    "Frostwagen",
+    "Eisblauer Karawanenwagen, nur Aussehen"
+  ],
+  "vagn_glod": [
+    "Glutwagen",
+    "Meergrüner Karawanenwagen, nur Aussehen"
+  ],
+  "vagn_guld": [
+    "Goldwagen",
+    "Goldener Wagen mit Sternen, nur Aussehen"
   ]
 }

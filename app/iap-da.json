@@ -18,5 +18,25 @@
   "allt": [
     "Den store karavane",
     "Alt, Flicker og 10.000 olie"
+  ],
+  "sack": [
+    "Sæk med lygteolie",
+    "5.000 lygteolie til opgraderinger"
+  ],
+  "tunna": [
+    "Tønde med lygteolie",
+    "12.000 lygteolie til opgraderinger"
+  ],
+  "vagn_frost": [
+    "Frostvognen",
+    "Isblå karavanevogn, kun udseende"
+  ],
+  "vagn_glod": [
+    "Glødvognen",
+    "Havgrøn karavanevogn, kun udseende"
+  ],
+  "vagn_guld": [
+    "Guldvognen",
+    "Gylden vogn med stjerner, kun udseende"
   ]
 }

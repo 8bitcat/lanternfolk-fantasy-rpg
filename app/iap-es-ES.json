@@ -18,5 +18,25 @@
   "allt": [
     "La Gran Caravana",
     "Todo, Flicker y 10.000 de aceite"
+  ],
+  "sack": [
+    "Saco de aceite de farol",
+    "5.000 de aceite para mejoras"
+  ],
+  "tunna": [
+    "Barril de aceite de farol",
+    "12.000 de aceite para mejoras"
+  ],
+  "vagn_frost": [
+    "Carro Helado",
+    "Carro azul hielo, solo aspecto"
+  ],
+  "vagn_glod": [
+    "Carro Ascua",
+    "Carro verde mar, solo aspecto"
+  ],
+  "vagn_guld": [
+    "Carro Dorado",
+    "Carro dorado con estrellas, solo aspecto"
   ]
 }

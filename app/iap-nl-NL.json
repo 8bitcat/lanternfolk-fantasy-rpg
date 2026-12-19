@@ -18,5 +18,25 @@
   "allt": [
     "De grote karavaan",
     "Alles, Flicker en 10.000 olie"
+  ],
+  "sack": [
+    "Zak lampolie",
+    "5.000 lampolie voor verbeteringen"
+  ],
+  "tunna": [
+    "Ton lampolie",
+    "12.000 lampolie voor verbeteringen"
+  ],
+  "vagn_frost": [
+    "Vorstwagen",
+    "IJsblauwe karavaanwagen, alleen uiterlijk"
+  ],
+  "vagn_glod": [
+    "Gloedwagen",
+    "Zeegroene karavaanwagen, alleen uiterlijk"
+  ],
+  "vagn_guld": [
+    "Gouden wagen",
+    "Gouden sterrenwagen, alleen uiterlijk"
   ]
 }

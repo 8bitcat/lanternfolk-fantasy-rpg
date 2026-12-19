@@ -18,5 +18,25 @@
   "allt": [
     "La Grande Caravane",
     "Tout, Flicker et 10 000 huile"
+  ],
+  "sack": [
+    "Sac d’huile de lanterne",
+    "5 000 huile pour les améliorations"
+  ],
+  "tunna": [
+    "Tonneau d’huile",
+    "12 000 huile pour les améliorations"
+  ],
+  "vagn_frost": [
+    "Chariot de givre",
+    "Chariot bleu glace, apparence seule"
+  ],
+  "vagn_glod": [
+    "Chariot de braise",
+    "Chariot vert d’eau, apparence seule"
+  ],
+  "vagn_guld": [
+    "Chariot doré",
+    "Chariot doré étoilé, apparence seule"
   ]
 }

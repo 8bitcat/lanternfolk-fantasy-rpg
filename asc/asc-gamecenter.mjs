@@ -75,8 +75,16 @@ export const TOPPLISTOR = [
     'fr-FR': ['Combats gagnés', ' combats', ' combat'], 'es-ES': ['Batallas ganadas', ' batallas', ' batalla'], it: ['Battaglie vinte', ' battaglie', ' battaglia'],
     'pt-BR': ['Batalhas vencidas', ' batalhas', ' batalha'], 'nl-NL': ['Gewonnen gevechten', ' gevechten', ' gevecht'], da: ['Vundne kampe', ' kampe', ' kamp'],
     no: ['Vunne kamper', ' kamper', ' kamp'], fi: ['Voitetut taistelut', ' taistelua', ' taistelu'], pl: ['Wygrane bitwy', ' bitew', ' bitwa'],
-    tr: ['Kazanılan savaşlar', ' savaş', ' savaş'], id: ['Pertarungan dimenangkan', ' pertarungan', ' pertarungan'], ms: ['Pertarungan dimenangi', ' pertarungan', ' pertarungan'] } },
+    tr: ['Kazanılan savaşlar', ' savaş', ' savaş'], id: ['Pertarungan dimenangkan', ' pertarungan', ' pertarungan'], ms: ['Pertarungan dimenangi', ' pertarungan', ' pertarungan'] } },  // 1.1 (s1): Lykttornets högsta våning
+  { id: 'lanternfolk.lb.tower', ref: 'Lykttornet', text: {
+    'en-US': ['Lantern Tower', ' floors', ' floor'], sv: ['Lykttornet', ' våningar', ' våning'], 'de-DE': ['Laternenturm', ' Etagen', ' Etage'],
+    'fr-FR': ['Tour des lanternes', ' étages', ' étage'], 'es-ES': ['Torre de faroles', ' pisos', ' piso'], it: ['Torre delle lanterne', ' piani', ' piano'],
+    'pt-BR': ['Torre das lanternas', ' andares', ' andar'], 'nl-NL': ['Lantaarntoren', ' verdiepingen', ' verdieping'], da: ['Lygtetårnet', ' etager', ' etage'],
+    no: ['Lykttårnet', ' etasjer', ' etasje'], fi: ['Lyhtytorni', ' kerrosta', ' kerros'], pl: ['Wieża Latarni', ' pięter', ' piętro'],
+    tr: ['Fener Kulesi', ' kat', ' kat'], id: ['Menara Lentera', ' lantai', ' lantai'], ms: ['Menara Pelita', ' tingkat', ' tingkat'] } },
 ];
+// ENDAST=<id,id> gör att skapa bara rör de namngivna (t.ex. en ny topplista), så att de som redan är ute lämnas
+const endast = (x) => !process.env.ENDAST || process.env.ENDAST.split(',').includes(x.id);
 
 // Spelets egna översättningar (js/i18n/<id>.js, nyckel = engelska texten) går före texterna ovan, så att butiken och
 // spelet säger samma sak; texterna ovan är bara reserv när spelet saknar en rad. Ändelserna på topplistorna är kvar.
@@ -160,7 +168,7 @@ if (cmd === 'skapa') {
   }
   if (!d) throw new Error('inget gameCenterDetail');
   const harLb = await alla(`/v1/gameCenterDetails/${d.id}/gameCenterLeaderboards?limit=200`);
-  for (const t of TOPPLISTOR) {
+  for (const t of TOPPLISTOR.filter(endast)) {
     let lb = harLb.find((x) => x.attributes.vendorIdentifier === t.id);
     const attrs = { referenceName: t.ref, defaultFormatter: 'INTEGER', submissionType: 'BEST_SCORE', scoreSortType: 'DESC' };
     await steg(`topplista ${t.id}`, async () => {
@@ -182,7 +190,7 @@ if (cmd === 'skapa') {
     }
   }
   const harA = await alla(`/v1/gameCenterDetails/${d.id}/gameCenterAchievements?limit=200`);
-  for (const p of PRESTATIONER) {
+  for (const p of PRESTATIONER.filter(endast)) {
     let a = harA.find((x) => x.attributes.vendorIdentifier === p.id);
     await steg(`prestation ${p.id}`, async () => {
       if (a) { await call('PATCH', `/v1/gameCenterAchievements/${a.id}`, { data: { type: 'gameCenterAchievements', id: a.id, attributes: { referenceName: p.ref, points: p.poang, showBeforeEarned: true, repeatable: false } } }); return 'finns'; }

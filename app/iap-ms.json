@@ -18,5 +18,25 @@
   "allt": [
     "Karavan Agung",
     "Semuanya, Flicker dan 10,000 minyak"
+  ],
+  "sack": [
+    "Guni Minyak Pelita",
+    "5,000 minyak untuk naik taraf"
+  ],
+  "tunna": [
+    "Tong Minyak Pelita",
+    "12,000 minyak untuk naik taraf"
+  ],
+  "vagn_frost": [
+    "Kereta Fros",
+    "Kereta biru ais, rupa sahaja"
+  ],
+  "vagn_glod": [
+    "Kereta Bara",
+    "Kereta hijau laut, rupa sahaja"
+  ],
+  "vagn_guld": [
+    "Kereta Emas",
+    "Kereta emas berbintang, rupa sahaja"
   ]
 }

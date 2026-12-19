@@ -18,5 +18,25 @@
   "allt": [
     "Karavan Agung",
     "Semuanya, Flicker, dan 10.000 minyak"
+  ],
+  "sack": [
+    "Karung Minyak Lentera",
+    "5.000 minyak untuk peningkatan"
+  ],
+  "tunna": [
+    "Tong Minyak Lentera",
+    "12.000 minyak untuk peningkatan"
+  ],
+  "vagn_frost": [
+    "Gerobak Es",
+    "Gerobak biru es, hanya tampilan"
+  ],
+  "vagn_glod": [
+    "Gerobak Bara",
+    "Gerobak hijau laut, hanya tampilan"
+  ],
+  "vagn_guld": [
+    "Gerobak Emas",
+    "Gerobak emas berbintang, hanya tampilan"
   ]
 }

@@ -18,5 +18,25 @@
   "allt": [
     "Büyük Kervan",
     "Hepsi, Flicker ve 10.000 yağ"
+  ],
+  "sack": [
+    "Çuval Fener Yağı",
+    "Geliştirmeler için 5.000 yağ"
+  ],
+  "tunna": [
+    "Fıçı Fener Yağı",
+    "Geliştirmeler için 12.000 yağ"
+  ],
+  "vagn_frost": [
+    "Ayaz Arabası",
+    "Buz mavisi kervan arabası, görünüm"
+  ],
+  "vagn_glod": [
+    "Kor Arabası",
+    "Deniz yeşili kervan arabası, görünüm"
+  ],
+  "vagn_guld": [
+    "Altın Araba",
+    "Yıldızlı altın araba, yalnızca görünüm"
   ]
 }

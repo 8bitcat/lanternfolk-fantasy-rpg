@@ -18,5 +18,25 @@
   "allt": [
     "Wielka Karawana",
     "Wszystko, Flicker i 10 000 oleju"
+  ],
+  "sack": [
+    "Worek Oleju",
+    "5000 oleju na ulepszenia"
+  ],
+  "tunna": [
+    "Beczka Oleju",
+    "12 000 oleju na ulepszenia"
+  ],
+  "vagn_frost": [
+    "Mroźny Wóz",
+    "Lodowoniebieski wóz, tylko wygląd"
+  ],
+  "vagn_glod": [
+    "Żarowy Wóz",
+    "Morskozielony wóz, tylko wygląd"
+  ],
+  "vagn_guld": [
+    "Złoty Wóz",
+    "Złoty wóz z gwiazdami, tylko wygląd"
   ]
 }
