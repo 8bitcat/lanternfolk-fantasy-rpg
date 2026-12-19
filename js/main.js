@@ -89,7 +89,7 @@ function roadFight() {
           G.show('reward', { icon: 'road', title: L(['Road walked!', 'Vägen avklarad!']), body: L(['The road to {0} is safe again, and the oil you found is in your jar.', 'Vägen till {0} är trygg igen, och oljan du hittade ligger i krukan.'], vName(out.k)) });
         }
       } else {
-        G.show('win', { oil, drop, combos: res.combos, left: total - n - 1, next: roadFight });
+        G.show('win', { oil, drop, combos: res.combos, left: total - n - 1, next: roadFight, hp: res.hp });
         if (first && canAsk()) G.show('notis');
       }
     },
@@ -129,7 +129,7 @@ G.goDaily = () => {
         S.oil += 300; S.potions++; if (drop) S.inv.push(drop); persist();
         G.go('map'); play('gift'); G.st8('dagens_vag_klar');
         G.show('reward', { icon: 'sun', title: L(['Daily road done!', 'Dagens väg klar!']), body: L(['+300 oil and a potion', '+300 olja och en dryck']) + (drop ? ' · ' + L(ITEM[drop].n) : '') + '. ' + L(['A new road opens tomorrow.', 'En ny väg öppnar i morgon.']) });
-      } else G.show('win', { oil, combos: res.combos, left: 3 - n - 1, next: G.goDaily });
+      } else G.show('win', { oil, combos: res.combos, left: 3 - n - 1, next: G.goDaily, hp: res.hp });
     },
     onLose: () => { countLoss(); dailyHp = null; G.show('lost', { fled: !!B?.fled }); },
   });

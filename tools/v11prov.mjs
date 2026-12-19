@@ -96,7 +96,7 @@ const SCEN = {
   async butikny() { const { pg } = await ctx(); await ev(pg, () => { const { S, GUIDE_DONE } = window.__sh; S.guide = GUIDE_DONE; }); await go(pg, 'shop'); await shot(pg, 'butik-ny'); },
   async smed() { const { pg } = await mitt(); await show(pg, 'offer', { k: 'lyktsmed' }); await shot(pg, 'erbj-smed'); await close(pg); await show(pg, 'offer', { k: 'startkaravan' }); await shot(pg, 'erbj-start'); },
   async mer() { const { pg } = await mitt(); await show(pg, 'more'); await shot(pg, 'mer'); },
-  async seger() { const { pg } = await mitt(); await ev(pg, () => { const { G } = window.__sh; G.go('map'); G.show('win', { oil: 63, drop: 'w2', combos: 2, left: 2, next: () => {} }); }); await shot(pg, 'seger'); await ev(pg, () => { const { G } = window.__sh; G.modal = null; G.show('lost', { fled: false }); }); await shot(pg, 'retratt'); },
+  async seger() { const { pg } = await mitt(); await ev(pg, () => { const { G, S } = window.__sh; G.go('map'); S.inv.push('w4'); G.show('win', { oil: 63, drop: 'w4', combos: 2, left: 2, next: () => {}, hp: { igel: 60, groda: 12, skramma: 88 } }); }); await shot(pg, 'seger'); await tapRect(pg, 'giveDrop'); await shot(pg, 'seger-given'); await ev(pg, () => { const { G } = window.__sh; G.modal = null; G.show('lost', { fled: false }); }); await shot(pg, 'retratt'); },
 };
 for (const s of args) { try { await SCEN[s](); } catch (e) { errs.push(s + ': ' + e.message); } }
 console.log(errs.length ? 'FEL: ' + [...new Set(errs)].join(' | ') : 'inga fel');

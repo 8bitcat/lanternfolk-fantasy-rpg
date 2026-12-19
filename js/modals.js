@@ -172,20 +172,39 @@ M.village = (c) => {
 
 // ---------- efter striden ----------
 M.win = (c) => {
-  const d = G.mdata;
-  const r = modal(c, 206, 190, L(['Victory!', 'Seger!']), null, 'night');
+  const d = G.mdata, ids = S.party.filter((id) => S.heroes[id]);
+  // m4: ett fynd som är bättre än det någon i gruppen har kan ges direkt
+  const it = d.drop && ITEM[d.drop], slot = it && (it.s === 'w' ? 'w' : 'c');
+  const getter = it && !d.given && S.inv.includes(d.drop) ? ids.map((id) => ({ id, p: ITEM[S.heroes[id][slot]]?.p ?? -1 })).filter((q) => q.p < it.p).sort((p, q) => p.p - q.p)[0] : null;
+  const showHp = d.hp && d.left > 0;
+  const r = modal(c, 214, 130 + (it ? 14 : 0) + (getter ? 28 : 0) + (showHp ? 16 + ids.length * 12 : 0), L(['Victory!', 'Seger!']), null, 'night');
   const fr = Math.floor(G.t * 3) % 2;
   blit(c, A.chestSpr(true), r.x + r.w / 2 - 10, r.y + 4 - fr);
   let y = r.y + 26;
   text(c, `+${fmtN(d.oil)}`, r.x + r.w / 2 + 2, y, { align: 'c', color: PAL.lykt2, scale: 2 });
   A.icon(c, 'oil', r.x + r.w / 2 - textW(`+${fmtN(d.oil)}`, 2) / 2 - 18, y + 1);
   y += 22;
-  if (d.drop) { text(c, L(['Found: {0}', 'Hittade: {0}'], itemName(d.drop)), r.x + r.w / 2, y, { align: 'c', color: PAL.mossa }); y += 12; }
+  if (it) {
+    text(c, fit(L(['Found: {0} ({1})', 'Hittade: {0} ({1})'], itemName(d.drop), itemBonus(it)), r.w), r.x + r.w / 2, y, { align: 'c', color: PAL.mossa }); y += 13;
+    if (d.given) { text(c, L(['{0} took it on.', '{0} tog på den.'], heroName(d.given)), r.x + r.w / 2, y, { align: 'c', color: PAL.natt0 }); y += 12; }
+    else if (getter) {
+      button(c, r.x + 20, y, r.w - 40, 24, fit(L(['Give to {0}', 'Ge till {0}'], heroName(getter.id)), r.w - 50), () => { if (equip(getter.id, d.drop)) { d.given = getter.id; play('equip'); G.st8('fynd_given'); } }, { kind: 'moss', icon: A.SLOT_ICON[slot] });
+      G.rects.giveDrop = { x: r.x + 20, y, w: r.w - 40, h: 24 };
+      y += 28;
+    }
+  }
   if (d.combos) { text(c, L(['Combos: {0}', 'Kombinationer: {0}'], d.combos), r.x + r.w / 2, y, { align: 'c', color: PAL.lykt1 }); y += 12; }
-  if (d.left != null) text(c, L(['{0} battle(s) left on this road.', '{0} möte(n) kvar på vägen.'], d.left), r.x + r.w / 2, y, { align: 'c', color: PAL.natt0 });
-  const bw = Math.floor((r.w - 6) / 2);
-  button(c, r.x, r.y + r.h - 24, bw, 22, L(['To the map', 'Till kartan']), () => { close(); G.go('map'); }, { kind: 'night' });
-  button(c, r.x + bw + 6, r.y + r.h - 24, bw, 22, L(['Next battle', 'Nästa möte']), () => { close(); d.next?.(); }, { kind: 'go' });
+  if (d.left != null) { text(c, L(['{0} battle(s) left on this road.', '{0} möte(n) kvar på vägen.'], d.left), r.x + r.w / 2, y, { align: 'c', color: PAL.natt0 }); y += 12; }
+  // m5: livet följer med till nästa möte och fylls på i nästa by
+  if (showHp) {
+    const first = !S.seen.hpTip;
+    text(c, first ? L(['Health carries over! It refills in the next village.', 'Livet följer med! Det fylls på i nästa by.']) : L(['Health refills in the next village.', 'Livet fylls på i nästa by.']), r.x + r.w / 2, y + 2, { align: 'c', color: first ? PAL.lykt2 : PAL.natt0 });
+    y += 15;
+    ids.forEach((id) => { const mx = stat(id).hp, hp = Math.max(0, Math.min(mx, d.hp[id] ?? mx)); text(c, fit(heroName(id), 70), r.x + 4, y, { color: PAL.lykt1 }); meter(c, r.x + 78, y + 2, r.w - 120, 5, hp / mx, hp < mx * 0.3 ? 'rod' : 'gras'); text(c, `${hp}/${mx}`, r.x + r.w - 2, y, { align: 'r', color: PAL.natt0 }); y += 12; });
+  }
+  const bw = Math.floor((r.w - 6) / 2), seen = () => { if (showHp && !S.seen.hpTip) { S.seen.hpTip = 1; persist(); } };
+  button(c, r.x, r.y + r.h - 24, bw, 22, L(['To the map', 'Till kartan']), () => { seen(); close(); G.go('map'); }, { kind: 'night' });
+  button(c, r.x + bw + 6, r.y + r.h - 24, bw, 22, L(['Next battle', 'Nästa möte']), () => { seen(); close(); d.next?.(); }, { kind: 'go' });
   G.rects.nextFight = { x: r.x + bw + 6, y: r.y + r.h - 24, w: bw, h: 22 };
 };
 M.lit = (c) => {
