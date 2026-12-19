@@ -338,7 +338,7 @@ M.offer = (c) => {
   const rows = chipRows(shopChips(k), r.w);
   rows.forEach((row) => { const tw = row.reduce((t, ch) => t + ch.w + 3, -3); let x = mid - tw / 2; for (const ch of row) { chip(c, x, y, ch, true); x += ch.w + 3; } y += 21; });
   if (offerLeft(k) > 0) text(c, L(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], fmtTime(offerLeft(k))), mid, r.y + r.h - 62, { align: 'c', color: PAL.rod2 });
-  button(c, r.x + 10, r.y + r.h - 52, r.w - 20, 26, L(['Buy for {0}', 'Köp för {0}'], priceText(k)), async () => { const res = await doBuy(k); if (res === 'ok') G.close(); }, { kind: 'go' });
+  button(c, r.x + 10, r.y + r.h - 52, r.w - 20, 26, L(['Buy for {0}', 'Köp för {0}'], priceText(k)), async () => { const res = await doBuy(k, 'erbjudande'); if (res === 'ok') G.close(); }, { kind: 'go' });
   G.rects.offerBuy = { x: r.x + 10, y: r.y + r.h - 52, w: r.w - 20, h: 26 };
   button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 22, L(['Not now', 'Inte nu']), close, { kind: 'night' });
 };

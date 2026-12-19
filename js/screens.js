@@ -43,7 +43,9 @@ export const heroName = (id) => L(HEROES[id].name);
 export const productName = (k) => L(PRODUCTS[k].n);
 export const productDesc = (k) => L(PRODUCTS[k].d);
 export function newBadge(c, x, y) { const lab = L(['NEW', 'NY']), tw = textW(lab) + 6; rect(c, x, y, tw, 10, PAL.kontur); rect(c, x + 1, y + 1, tw - 2, 8, PAL.rod1); text(c, lab, x + 3, y + 1, { color: PAL.vit }); return tw; }
-export async function doBuy(k) {
+// p1: varifrån köpet kom (butik, erbjudande, retratt, lykta)
+export async function doBuy(k, from = 'butik') {
+  G.st8('kop_fran_' + from);
   const r = await buy(k);
   if (r === 'ok') play('buy');
   else if (r === 'web') say1(L(['Purchases work in the app.', 'Köp fungerar i appen.']), 'bad');
@@ -64,7 +66,7 @@ export function drawTop(c) {
   const px = x + 21 + ow;
   rect(c, px, y + 2, 9, 9, PAL.kontur); rect(c, px + 1, y + 3, 7, 7, PAL.mossa); rect(c, px + 1, y + 3, 7, 1, PAL.gras0);
   rect(c, px + 4, y + 4, 1, 5, PAL.natt5); rect(c, px + 2, y + 6, 5, 1, PAL.natt5);
-  hit(x - 2, y - 3, Math.max(56, px + 12 - x), 22, () => G.go('shop'));
+  hit(x - 2, y - 3, Math.max(56, px + 12 - x), 22, () => { G.shopFrom = 'olja'; G.go('shop'); });
   R('oil', x - 2, y - 3, Math.max(56, px + 12 - x), 22);
   // u2: byarna direkt efter oljan, och Gåva och Mer som knappar med text
   const lx = x + Math.max(60, px + 16 - x);

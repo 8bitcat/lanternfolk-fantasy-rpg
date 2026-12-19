@@ -203,7 +203,7 @@ G.onScreen = (s) => {
   if (s !== 'battle') endBattle();
   music(musicFor(s));
   miljo(s === 'camp' ? { lager: 1 } : {});
-  if (s === 'shop') G.st8('butik_oppnad');
+  if (s === 'shop') { G.st8('butik_oppnad'); G.st8('butik_fran_' + (G.shopFrom || 'flik')); G.shopFrom = null; }   // p1: platsen
   if (s === 'camp') { tipStep(8); G.st8('lagret_oppnat'); if (campFull() && !S.seen.campFull) { S.seen.campFull = 1; persist(); } if (!G.modal && offerDue() !== 'lyktsmed') maybeOffer(); }
   if (s === 'map') { tipStep(11); }
   if (s === 'friends') G.st8('vanner_oppnad');
