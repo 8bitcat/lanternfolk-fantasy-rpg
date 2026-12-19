@@ -36,7 +36,9 @@ M.hero = (c) => {
   const off = scroll(c, 'hero', r.x - 4, r.y, r.w + 8, r.h - 28, 400);
   let y = r.y + 2 - off;
   rect(c, r.x, y, 32, 32, PAL.natt5); rect(c, r.x + 1, y + 1, 30, 30, PAL.natt3);
-  shadow(c, r.x + 16, y + 29, 7, 1); blit(c, A.heroSpr(id, Math.floor(G.t * 1.5) % 2), r.x + 6, y + 5);
+  const la = G.lvlFx?.id === id ? G.t - G.lvlFx.t0 : 9, hop = la < 0.5 ? Math.round(Math.sin((la / 0.5) * Math.PI) * 5) : 0;
+  shadow(c, r.x + 16, y + 29, 7, 1); blit(c, A.heroSpr(id, Math.floor(G.t * 1.5) % 2), r.x + 6, y + 5 - hop);
+  if (la < 0.9) for (let s2 = 0; s2 < 4; s2++) blit(c, A.starSpr(s2 % 2), r.x + 2 + s2 * 8, y + Math.round(la * 28) - s2 * 2);
   text(c, L(H0.role), r.x + 38, y + 1, { color: PAL.lykt2 });
   text(c, L(['Level {0}', 'Nivå {0}'], h.lvl) + (h.lvl >= MAX_LV ? ' (max)' : ''), r.x + 38, y + 12, { color: PAL.lykt1 });
   text(c, `${L(['HP', 'Liv'])} ${s.hp} · ${L(['ATK', 'Anf'])} ${s.atk} · ${L(['DEF', 'Förs'])} ${s.def}`, r.x + 38, y + 23, { color: PAL.natt0 });
@@ -181,7 +183,10 @@ M.win = (c) => {
   const fr = Math.floor(G.t * 3) % 2;
   blit(c, A.chestSpr(true), r.x + r.w / 2 - 10, r.y + 4 - fr);
   let y = r.y + 26;
-  text(c, `+${fmtN(d.oil)}`, r.x + r.w / 2 + 2, y, { align: 'c', color: PAL.lykt2, scale: 2 });
+  const age = G.t - (d.t0 ??= G.t);
+  // a6: olja flyger ur kistan till talet
+  for (let k = 0; k < 5; k++) { const p = Math.max(0, Math.min(1, (age - k * 0.07) / 0.45)); if (p > 0 && p < 1) blit(c, A.starSpr(0), Math.round(r.x + r.w / 2 - 2 + (k - 2) * 8 * p), Math.round(r.y + 10 + 18 * p - Math.sin(p * Math.PI) * 14)); }
+  text(c, `+${fmtN(d.oil)}`, r.x + r.w / 2 + 2, y - (age > 0.4 && age < 0.6 ? 1 : 0), { align: 'c', color: PAL.lykt2, scale: 2 });
   A.icon(c, 'oil', r.x + r.w / 2 - textW(`+${fmtN(d.oil)}`, 2) / 2 - 18, y + 1);
   y += 22;
   if (it) {

@@ -441,6 +441,8 @@ export function drawBattle(c, dt) {
   c.restore();
   if (B.msg && B.t - B.msg.t < 1.4) { const tw = textW(B.msg.txt) + 12; panel(c, W / 2 - tw / 2, LAY.y0 + 6, tw, 16, 'night'); text(c, B.msg.txt, W / 2, LAY.y0 + 10, { align: 'c', color: PAL.lykt1 }); }
   drawPanel(c);
+  // a5: striden tonas in i tre steg efter vandringen
+  if (B.kind === 'road' && B.t < 0.3) rect(c, 0, 0, V.W, V.H, `rgba(20,26,51,${B.t < 0.1 ? 0.75 : B.t < 0.2 ? 0.5 : 0.25})`);
 }
 
 const AB_KIND = { enemy: ['one enemy', 'en fiende'], all: ['all enemies', 'alla fiender'], ally: ['one friend', 'en vän'], party: ['the party', 'gruppen'], self: ['self', 'sig själv'] };

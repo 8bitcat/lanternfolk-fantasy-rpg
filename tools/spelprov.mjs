@@ -46,6 +46,8 @@ await want(8, 'förklaringen');
 // resten av vägen med autostrid och 4× fart
 await ev(() => { window.__fart = 4; });
 for (let i = 0; i < 8; i++) {
+  // karavanen vandrar 0,8 s på kartan innan mötet börjar (a5)
+  await waitFor(() => !!window.__sh.B || !!window.__sh.G.modal, 8000);
   await ev(() => { const B = window.__sh.B; if (B) B.auto = true; });
   await waitFor(() => !!window.__sh.G.modal, 60000);
   const m = await ev(() => window.__sh.G.modal);

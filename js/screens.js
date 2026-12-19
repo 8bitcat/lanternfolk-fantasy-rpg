@@ -59,7 +59,8 @@ export function drawTop(c) {
   const x = V.cx + 4, y = V.top + 5;
   A.icon(c, 'oil', x, y);
   const ow = textW(fmtN(S.oil));
-  text(c, fmtN(S.oil), x + 18, y + 3, { color: PAL.lykt1, shadow: PAL.natt5 });
+  const bump = G.oilFly && G.t - G.oilFly.t0 > 0.45 && G.t - G.oilFly.t0 < 0.75 ? 1 : 0;
+  text(c, fmtN(S.oil), x + 18, y + 3 - bump, { color: bump ? PAL.lykt0 : PAL.lykt1, shadow: PAL.natt5 });
   const px = x + 21 + ow;
   rect(c, px, y + 2, 9, 9, PAL.kontur); rect(c, px + 1, y + 3, 7, 7, PAL.mossa); rect(c, px + 1, y + 3, 7, 1, PAL.gras0);
   rect(c, px + 4, y + 4, 1, 5, PAL.natt5); rect(c, px + 2, y + 6, 5, 1, PAL.natt5);
@@ -132,8 +133,11 @@ SCR.map = (c) => {
   const fr = Math.floor(G.t * 2) % 2;
   for (const k of ks) {
     const [x, y] = villageXY(k, a.w, oy), lit = k <= S.lit, next = k === S.lit + 1;
-    if (lit) blit(c, A.glowSpr(22, fr), x - 23, y - 8);
-    blit(c, A.villageSpr(lit, false, fr), x - 15, y - 20);
+    // a8: den nyss tända byn tänds på kartan: först mörk, sedan ett sken som växer och stjärnor runt
+    const la = G.mapLight?.k === k ? G.t - G.mapLight.t0 : 9, on = lit && la > 0.4;
+    if (on) { const gr = la < 1.2 ? Math.max(6, Math.round(6 + (la - 0.4) * 20)) : 22; blit(c, A.glowSpr(gr, fr), x - gr - 1, y - 8); }
+    blit(c, A.villageSpr(lit && la > 0.4, false, fr), x - 15, y - 20);
+    if (la > 0.4 && la < 1.8) for (let s2 = 0; s2 < 5; s2++) { const an = G.t * 2 + s2 * 1.26; blit(c, A.starSpr(s2 % 2), x + Math.cos(an) * 20 - 2, y - 10 + Math.sin(an) * 10); }
     const lab = vName(k), lw = textW(lab);
     text(c, lab, x - lw / 2, y + 7, { color: lit ? PAL.lykt1 : next ? PAL.vit : PAL.natt0, outline: PAL.natt5 });
     if (VILLAGES[k].boss && !lit) A.icon(c, 'skull', x + 8, y - 26);
@@ -144,9 +148,15 @@ SCR.map = (c) => {
   const at = S.road ? S.road.k : S.lit;
   if (VILLAGES[S.lit].r === pg || (S.road && VILLAGES[S.road.k].r === pg)) {
     let [cx, cy] = villageXY(Math.min(at, LAST_VILLAGE), a.w, oy);
-    if (S.road && !S.road.replay) { const [px, py] = villageXY(S.road.k - 1, a.w, oy); const q = (S.road.fight + 0.5) / fightsOn(S.road.k); cx = Math.round(px + (cx - px) * q); cy = Math.round(py + (cy - py) * q); }
+    if (S.road && (!S.road.replay || G.walk)) {
+      const prevK = S.road.k - 1 === 5 && pg === 1 ? 6 : S.road.k - 1, [px, py] = villageXY(prevK, a.w, oy), n0 = fightsOn(S.road.k);
+      let q = (S.road.fight + 0.5) / n0;
+      // a5: under vandringen glider karavanen från förra mötet till nästa
+      if (G.walk) { const p = Math.min(1, (G.t - G.walk.t0) / 0.7), q0 = S.road.fight ? (S.road.fight - 0.5) / n0 : 0; q = q0 + (q - q0) * p; }
+      cx = Math.round(px + (cx - px) * q); cy = Math.round(py + (cy - py) * q);
+    }
     shadow(c, cx + 2, cy + 2, 6, 1);
-    blit(c, A.heroSpr(S.party[0] || 'igel', fr), cx - 10, cy - 22);
+    blit(c, A.heroSpr(S.party[0] || 'igel', G.walk ? Math.floor(G.t * 8) % 2 : fr), cx - 10, cy - 22 - (G.walk ? Math.floor(G.t * 8) % 2 : 0));
   }
   c.restore();
   // m7: efter guiden pekar en lapp i taget på dagens gåva och dagens väg, sedan på byarnas affär (u2)
@@ -238,7 +248,9 @@ SCR.camp = (c) => {
     // u3: knappen säger vilken nivå man köper, och kortet visar om följeslagaren är med i gruppen
     const upW = 70, swW = inP ? 0 : 48, txtW = w - upW - swW - 32;
     panel(c, x, yy, w, rowH - 3, inP ? 'gold' : 'night');
-    A.heroFace(c, id, x + 3, yy + 5);
+    const la = G.lvlFx?.id === id ? G.t - G.lvlFx.t0 : 9, hop = la < 0.5 ? Math.round(Math.sin((la / 0.5) * Math.PI) * 4) : 0;
+    A.heroFace(c, id, x + 3, yy + 5 - hop);
+    if (la < 0.9) for (let s2 = 0; s2 < 4; s2++) blit(c, A.starSpr(s2 % 2), x + 4 + s2 * 6, yy + 2 + Math.round(la * 30) - s2 * 3);
     const ink = inP ? PAL.natt5 : PAL.lykt1, ink2 = inP ? PAL.ink2 : PAL.natt0;
     text(c, fit(`${heroName(id)} · ${L(['Lv {0}', 'Nv {0}'], h.lvl)}`, txtW), x + 25, yy + 4, { color: ink });
     text(c, fit(`${L(HEROES[id].role)} · ${L(['power {0}', 'styrka {0}'], power(id))}`, txtW), x + 25, yy + 14, { color: ink2 });
@@ -259,6 +271,11 @@ SCR.camp = (c) => {
     R('up_' + id, bx, yy + 3, upW, 30);
   });
   endScroll(c);
+  // a6: oljedroppar flyger från lyktan till räknaren uppe till vänster
+  if (G.oilFly && G.t - G.oilFly.t0 < 0.8) {
+    const o = PREV.oil || { x: V.cx + 4, y: V.top + 2, w: 40, h: 20 }, age = G.t - G.oilFly.t0;
+    for (let k = 0; k < 6; k++) { const p = Math.max(0, Math.min(1, (age - k * 0.06) / 0.55)); if (p <= 0 || p >= 1) continue; const e = p * p; const sx = lx + 10, sy = ly + 10; blit(c, A.starSpr(0), Math.round(sx + (o.x + 8 - sx) * e + Math.sin(p * Math.PI) * (k - 3) * 4), Math.round(sy + (o.y + 8 - sy) * e - Math.sin(p * Math.PI) * 20)); }
+  }
 };
 const flipCache = new Map();
 function flipped(id, f) {

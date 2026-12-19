@@ -47,6 +47,7 @@ function report() { vanner.rapportera({ dag: today(), stjarnor: Math.min(9, S.li
 function afterGuideWin() { if (S.guide >= 1 && S.guide < 8) { S.guide = 8; persist(); } }
 
 G.goRoad = (k) => {
+  if (G.walk) return;
   tipStep(0);
   if (k != null && k <= S.lit) startRoad(k, true);
   else if (!S.road) {
@@ -55,7 +56,14 @@ G.goRoad = (k) => {
   }
   roadFight();
 };
+// a5: karavanen vandrar en bit på kartan (0,8 s) innan mötet börjar
 function roadFight() {
+  const r = S.road; if (!r || G.walk) return;
+  G.mapPage = VILLAGES[r.k].r;
+  G.walk = { t0: G.t, k: r.k, n: r.fight, total: fightsOn(r.k), go: roadFight0 };
+  if (G.screen !== 'map') G.go('map');
+}
+function roadFight0() {
   const r = S.road; if (!r) return;
   const k = r.k, n = r.fight, total = fightsOn(k), last = n === total - 1, v = VILLAGES[k];
   if (n === 0) G.st8(r.replay ? 'vag_igen' : 'vag_' + k);
@@ -98,7 +106,8 @@ function roadFight() {
 }
 // efter rutan «En lykta är tänd!»: Frostdalen, erbjudanden och betygsfrågan
 G.afterLit = (d) => {
-  if (d.k === 5) G.mapPage = 1;
+  G.mapLight = { k: d.k, t0: G.t };   // a8: byn tänds på kartan när rutan stängs
+  if (d.k === 5) G.mapPage = 1; else G.mapPage = VILLAGES[d.k].r;
   if (d.k >= 2) happyMoment('by' + d.k, S.days.length);
   maybeOffer();
 };
@@ -153,13 +162,14 @@ G.goGiant = () => {
 G.collect = () => {
   const n = collectCamp();
   tipStep(9);
-  if (n > 0) { play('oil'); say1(L(['+{0} lantern oil', '+{0} lyktolja'], n)); G.st8('lagret_samlat'); if (!G.modal && offerDue() === 'lyktsmed') setTimeout(() => { if (!G.modal) maybeOffer(); }, 1200); }
+  if (n > 0) { play('oil'); G.oilFly = { t0: G.t, n }; say1(L(['+{0} lantern oil', '+{0} lyktolja'], n)); G.st8('lagret_samlat'); if (!G.modal && offerDue() === 'lyktsmed') setTimeout(() => { if (!G.modal) maybeOffer(); }, 1200); }
   else say1(L(['The lantern is still filling up.', 'Lyktan fylls fortfarande på.']));
 };
 G.upgrade = (id) => {
   const r = upgrade(id);
   if (!r) { play('fel'); say1(L(['Not enough oil.', 'Inte tillräckligt med olja.']), 'bad'); return; }
   play('levelup'); tipStep(10); G.st8('uppgradering');
+  G.lvlFx = { id, t0: G.t };   // a6: följeslagaren hoppar och stjärnor faller
   if (r.newStep) { const t = HEROES[id].tree[r.newStep - 1]; say1(L(['{0} learned: {1}', '{0} lärde sig: {1}'], heroName(id), L(t)), 'info'); G.st8('trad_' + r.newStep); }
   else say1(L(['{0} reached level {1}!', '{0} nådde nivå {1}!'], heroName(id), r.lvl));
 };
@@ -272,6 +282,7 @@ function frame(t) {
   G.rects = {};
   begin();
   drainNews();
+  if (G.walk && G.t - G.walk.t0 >= 0.8) { const w = G.walk; G.walk = null; w.go(); }
   drawScreen(ctx, G.modal ? 0 : dt);
   if (G.modal) drawModal(ctx);
   drawTips(ctx);
