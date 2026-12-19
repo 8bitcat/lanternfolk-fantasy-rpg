@@ -56,3 +56,11 @@ Varje öppen fråga fick det rekommenderade valet (startfilen: «fråga aldrig C
   - Från 3 tända byar: en ny våning varje dag man klarar en. Nivån är 4 + våningen, och belöningen är 80 + 40 × våningen i olja. Var femte våning har en boss (Älgen, efter våning 10 Väktaren) och utrustning, och efter våning 10 kommer frostens varelser. Knappen Lykttornet ligger på kartan och delar raden med Midvinterfesten när festen pågår.
   - Game Center: poängen skickas till topplistan lanternfolk.lb.tower. Rekommenderat val: topplistan skapas i App Store Connect och skickas med i 1.1. Fram till dess misslyckas skickandet tyst, och tornet fungerar ändå.
   - Översättningar: 15 nya texter på 13 språk.
+
+- **2026-12-20 · 1.0.5 (självuppdatering) – Glödkusten (s4).**
+  - Tredje regionen: Glödhamnen, Saltklippan, Snäckviken, Fyrudden och Tidvattnet (nivå 22–30). Nya nattvarelser: Glödkrabba (slår alla), Glödmanet (suger liv, svag mot ljus), Tångtroll (ylar sig starkare) och bossen Tidvattenormen, som kallar krabbor. Ny utrustning: Glödtreudd och Korallamulett. Högsta nivån är nu 40.
+  - Grafiken är ritad i Drömgårdens kit: fyra varelser, en strand med hav, fyr och glödande klippor i striden och sandöar med revlar på kartan.
+  - Rutan «lyser igen» säger vid by 10 att vägen till Glödkusten är öppen och vid by 15 att alla lyktor brinner. Frostdalspaketet visas fortfarande före Vinterborgen.
+  - Rekommenderat val: Glödkusten spelar kartans låt. Ingen ny AI-låt, så att släppet inte väntar på grafikkortets kö.
+  - Lykttornet: efter våning 20 kommer kustens varelser och Tidvattenormen som boss.
+  - Översättningar: 17 nya texter på 13 språk (i18n-koll utan fel; bilderna kollade på svenska och portugisiska). Spelprovet gav «inga fel» med guiden 12.
