@@ -102,7 +102,7 @@ function heroAct(hi, ai, ti) {
   h.acted = true; h.cd[ai] = cdOf(h.id, ai) + 1;
   if (a.snd) play(a.snd, 0.8);
   const ranged = a.t !== 'enemy' || ['beam', 'feather', 'arrow', 'aim', 'spark', 'snowball', 'slime'].includes(a.id);
-  B.anim = { who: 'h', i: hi, t: B.t, d: 0.62, hitAt: 0.32, ranged, beam: a.id === 'beam' || a.id === 'spark', ti, tside: a.t === 'ally' ? 'h' : 'f', done: false,
+  B.anim = { who: 'h', i: hi, abId: a.id, t: B.t, d: 0.62, hitAt: 0.32, ranged, beam: a.id === 'beam' || a.id === 'spark', ti, tside: a.t === 'ally' ? 'h' : 'f', done: false,
     apply: () => {
       if (a.t === 'enemy') {
         const f = B.foes[ti]; if (!f || f.down) return;
@@ -268,6 +268,12 @@ let LAY = { y0: 0, w: 216, x0: 0 };
 export function heroPos(i) { const n = B.heroes.length, col = [0.3, 0.17, 0.36, 0.12][i] ?? 0.2, row = n <= 3 ? [0, 1, 2][i] : i; return [Math.round(LAY.x0 + LAY.w * (n <= 3 ? [0.33, 0.2, 0.09][i] : col)), LAY.y0 + 124 + (n <= 3 ? [6, 18, 30][row] : [4, 12, 22, 32][i])]; }
 export function foePos(i) { const n = B.foes.length; const big = B.foes[i]?.boss; if (big) return [Math.round(LAY.x0 + LAY.w * 0.74), LAY.y0 + 150]; const slots = [[0.66, 132], [0.86, 140], [0.74, 158], [0.92, 160], [0.58, 156]]; const s = slots[(B.foes[0]?.boss ? i + 1 : i) % slots.length]; void n; return [Math.round(LAY.x0 + LAY.w * s[0]), LAY.y0 + s[1] - 8]; }
 
+// m2: ett tryck på en fiende (utanför målvalet) visar namnet, vad den gör och vad märkena betyder
+const ST_NAME = { slime: ['slimy', 'slemmig'], burn: ['burning', 'brinner'], stun: ['stunned', 'yr'], sleep: ['asleep', 'sover'], guard: ['guarding', 'skyddar'], cheer: ['cheered', 'peppad'], ward: ['warded', 'skyddad'], brk: ['cracked', 'spräckt'], howl: ['howling', 'ylar'] };
+function foeInfo(f) {
+  const st = Object.keys(f.st).filter((k) => ST_NAME[k]).map((k) => `${L(ST_NAME[k])} (${f.st[k]})`);
+  say1(`${L(f.name)} ${L(['lv', 'nv'])} ${f.lv}: ${foeTip(f)}${st.length ? '. ' + L(['Now: {0}', 'Nu: {0}'], st.join(', ')) : ''}`, 'info');
+}
 function statusIcons(c, u, x, y) {
   let dx = 0;
   const put = (col, ch) => { rect(c, x + dx, y, 7, 7, PAL.kontur); rect(c, x + dx + 1, y + 1, 5, 5, col); text(c, ch, x + dx + 2, y - 1, { color: PAL.natt5 }); dx += 8; };
@@ -353,7 +359,11 @@ export function drawBattle(c, dt) {
     const flash = B.t - f.flash < 0.12;
     const im = A.foeSpr(f.kind, B.anim?.who === 'f' && B.anim.i === i ? 2 : fr);
     if (flash) { c.save(); c.globalAlpha = 0.5; } blit(c, im, x - fw / 2 + dx, y - fh + fly); if (flash) c.restore();
-    if (f.st.slime) blit(c, A.slimeSpr(), x - 6 + dx, y - fh + fly - 2);
+    if (f.st.slime) {
+      blit(c, A.slimeSpr(), x - 6 + dx, y - fh + fly - 2);
+      // m2: slemmet droppar så länge fienden är slemmig
+      for (let k = 0; k < 3; k++) { const ph = (B.t * 0.9 + k * 0.37) % 1, ddx = x - fw / 2 + 4 + Math.round(((k * 7) % fw) * 0.8) + dx; rect(c, ddx, y - fh + fly + 4 + Math.round(ph * (fh - 4)), 2, 2 + (ph < 0.3 ? 1 : 0), k % 2 ? PAL.mossa : PAL.gras0); }
+    }
     if (f.st.sleep) blit(c, A.zzzSpr(), x + fw / 2 - 4, y - fh - 6 + Math.round(Math.sin(B.t * 2) * 2));
     if (f.st.burn && fr) rect(c, x - 2 + dx, y - fh + fly + 4, 3, 3, PAL.glod1);
     // livmätare och namn
@@ -363,7 +373,7 @@ export function drawBattle(c, dt) {
     const tgt = B.phase === 'target' && abOf(B.heroes[B.sel], B.ab)?.t === 'enemy';
     if (tgt) { const ay = by - 12 + Math.round(Math.sin(B.t * 6) * 2); rect(c, x - 2, ay, 5, 2, PAL.lykt2); rect(c, x - 1, ay + 2, 3, 2, PAL.lykt2); rect(c, x, ay + 4, 1, 1, PAL.lykt2); }
     const hw2 = Math.max(fw + 8, 30);
-    hit(x - hw2 / 2, y - fh - 12 + fly, hw2, fh + 16, () => chooseTarget('f', i), { quiet: !tgt });
+    hit(x - hw2 / 2, y - fh - 12 + fly, hw2, fh + 16, () => (B.phase === 'target' ? chooseTarget('f', i) : foeInfo(f)), { quiet: !tgt });
     G.rects['foe_' + i] = { x: x - hw2 / 2, y: y - fh - 12 + fly, w: hw2, h: fh + 16 };
   });
   // hjältar (ritas uppifrån och ned så att de längre fram hamnar överst)
@@ -391,7 +401,7 @@ export function drawBattle(c, dt) {
     const a = B.anim, p = Math.min(1, (B.t - a.t) / a.hitAt);
     const [sx, sy] = a.who === 'h' ? heroPos(a.i) : foePos(a.i), [tx, ty] = a.tside === 'h' ? heroPos(a.ti) : foePos(a.ti);
     if (a.beam) { for (let k = 0; k <= 20 * p; k++) { const q = k / 20; rect(c, sx + (tx - sx) * q, sy - 14 + (ty - sy) * q, 2, 2, k % 2 ? PAL.lykt1 : PAL.lykt3); } }
-    else { const px2 = sx + (tx - sx) * p, py2 = sy - 14 + (ty - sy) * p - Math.sin(p * Math.PI) * 10; rect(c, px2 - 1, py2 - 1, 3, 3, a.who === 'h' ? PAL.lykt1 : PAL.lila1); }
+    else { const px2 = sx + (tx - sx) * p, py2 = sy - 14 + (ty - sy) * p - Math.sin(p * Math.PI) * 10; drawShot(c, a, px2, py2, tx - sx); }
   }
   // flytande tal och stjärnor
   for (const f of B.fx) {
@@ -405,6 +415,20 @@ export function drawBattle(c, dt) {
 
 const AB_KIND = { enemy: ['one enemy', 'en fiende'], all: ['all enemies', 'alla fiender'], ally: ['one friend', 'en vän'], party: ['the party', 'gruppen'], self: ['self', 'sig själv'] };
 let BIG = false;
+// m2/a7: projektilerna har en egen form per förmåga, ritad i samma pixelstorlek
+function drawShot(c, a, x, y, dir) {
+  x = Math.round(x); y = Math.round(y);
+  const k = a.who === 'h' ? a.abId : 'foe';
+  const s = dir >= 0 ? 1 : -1;
+  if (k === 'slime') { rect(c, x - 3, y - 2, 6, 5, PAL.gras4); rect(c, x - 2, y - 2, 4, 4, PAL.mossa); rect(c, x - 1, y - 1, 2, 1, PAL.gras0); rect(c, x - 4 * s - (s < 0 ? 1 : 0), y + 1, 2, 2, PAL.mossa); return; }
+  if (k === 'arrow' || k === 'aim') { rect(c, x - 5 * s, y, 9 * s, 1, PAL.tra1); rect(c, x + 3 * s, y - 1, 2, 3, PAL.sten1); rect(c, x - 5 * s, y - 1, 1, 3, PAL.lykt2); return; }
+  if (k === 'feather') { rect(c, x - 3, y, 6, 2, PAL.vit); rect(c, x - 2, y - 1, 4, 1, PAL.natt0); rect(c, x + 3 * s, y + 1, 1, 1, PAL.tra1); return; }
+  if (k === 'snowball') { rect(c, x - 2, y - 2, 5, 5, PAL.vat1); rect(c, x - 2, y - 1, 4, 3, PAL.vit); rect(c, x - 1, y - 2, 2, 1, PAL.vit); return; }
+  if (k === 'nuts' || k === 'acorn') { rect(c, x - 2, y - 2, 4, 2, PAL.tra2); rect(c, x - 2, y, 4, 3, PAL.tra0); return; }
+  if (k === 'foe') { rect(c, x - 2, y - 2, 4, 4, PAL.lila1); rect(c, x - 1, y - 1, 2, 2, PAL.lila0 || PAL.vit); return; }
+  rect(c, x - 2, y - 2, 4, 4, PAL.lykt3); rect(c, x - 1, y - 1, 2, 2, PAL.lykt1);
+}
+
 function drawPanel(c) {
   const y0 = LAY.y0 + SCN, cx = V.cx, cw = V.cw, bot = V.H - V.bot;
   BIG = bot - y0 >= 176;
