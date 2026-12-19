@@ -7,7 +7,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, focusOnly } from './
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import * as A from './art.js';
-import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, fightsOn, CAMP } from './data.js';
+import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, fightsOn, CAMP, COMBOS, COMBO_OIL } from './data.js';
 import {
   S, persist, stat, power, upCost, treeSteps, setParty, partySize, equip, unequip, autoEquip, buyItem, giftReady, giftDay, takeGift,
   dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate, fest, festRoadOpen, hangLantern, FEST, EXPED, exped, onExped, expedLeft, expedHome, expedOil, canExped, sendExped, takeExped, ownedHeroes,
@@ -465,7 +465,7 @@ M.notis = (c) => {
 
 // ---------- Mer: inställningar ----------
 M.more = (c) => {
-  const r = modal(c, 214, 352, L(['More', 'Mer']), close, 'night');
+  const r = modal(c, 214, 392, L(['More', 'Mer']), close, 'night');
   const rows = [
     [musicOn() ? L(['Music: on', 'Musik: på']) : L(['Music: off', 'Musik: av']), 'music', () => setMusic(!musicOn())],
     [soundOn() ? L(['Sounds: on', 'Ljud: på']) : L(['Sounds: off', 'Ljud: av']), 'sound', () => setSfx(!soundOn())],
@@ -473,6 +473,7 @@ M.more = (c) => {
     [`${L(['Language', 'Språk'])}: ${langName(LANG)}`, 'globe', () => G.over('lang')],
     [L(['How to play', 'Så spelar du']), 'book', () => { G.guideStep = 0; G.close(); G.show('how'); }],
     [L(['Achievements', 'Prestationer']), 'medal', () => { G.close(); G.show('ach'); }],
+    [L(['Combo book {0}/{1}', 'Kombinationsboken {0}/{1}'], COMBOS.filter((x) => S.cbook?.[x.id]).length, COMBOS.length), 'star2', () => { G.close(); G.st8('kombobok'); G.show('cbook'); }],
     [L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'star', () => { G.close(); G.show('flerspel'); }],
     [L(['Restore purchases', 'Återställ köp']), 'bag', async () => { const n = await restore(); say1(n === 'web' ? L(['Purchases work in the app.', 'Köp fungerar i appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : L(['Purchases restored.', 'Köpen är återställda.'])); }],
     [L(['Rate Lanternfolk', 'Betygsätt Lanternfolk']), 'heart', () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`)],
@@ -520,6 +521,27 @@ M.ach = (c) => {
     text(c, fit(L(a.n), r.w - 70), r.x + 24, y + 4, { color: done ? PAL.natt5 : PAL.lykt1 });
     text(c, fit(L(a.d), r.w - 30), r.x + 24, y + 15, { color: done ? PAL.ink2 : PAL.natt0 });
     text(c, `+${a.p * 10}`, r.x + r.w - 4, y + 4, { align: 'r', color: done ? PAL.ink2 : PAL.lykt2 });
+  });
+  endScroll(c);
+};
+// ---------- s3: kombinationsboken ----------
+const ABN = (hero, id) => L(HEROES[hero].ab.find((a) => a.id === id).n);
+const STN = { slime: ['is slimy', 'är slemmig'], sleep: ['is asleep', 'sover'], burn: ['is burning', 'brinner'], stun: ['is stunned', 'är yr'] };
+M.cbook = (c) => {
+  const r = modal(c, 222, 380, L(['Combo book', 'Kombinationsboken']), close, 'night');
+  const found = COMBOS.filter((x) => S.cbook?.[x.id]).length;
+  text(c, L(['{0} of {1} · +{2} oil for each new one', '{0} av {1} · +{2} olja för varje ny'], found, COMBOS.length, COMBO_OIL), r.x + r.w / 2, r.y + 1, { align: 'c', color: PAL.natt0 });
+  const rowH = 52, off = scroll(c, 'cbook', r.x - 2, r.y + 12, r.w + 4, r.h - 14, COMBOS.length * rowH);
+  COMBOS.forEach((cb, i) => {
+    const y = r.y + 14 + i * rowH - off, done = !!S.cbook?.[cb.id], ink = done ? PAL.natt5 : PAL.lykt1, ink2 = done ? PAL.ink2 : PAL.natt0;
+    panel(c, r.x, y, r.w, rowH - 4, done ? 'gold' : 'dark');
+    const owned = (id) => !!S.heroes[id];
+    const face = (id, fx) => { c.globalAlpha = owned(id) ? 1 : 0.35; A.heroFace(c, id, fx, y + 4); c.globalAlpha = 1; };
+    face(cb.by[0], r.x + 3); text(c, '+', r.x + 24, y + 10, { color: ink2 }); face(cb.hero, r.x + 30);
+    text(c, fit(done ? L(cb.n) : '? ? ?', r.w - 60), r.x + 52, y + 4, { color: ink });
+    if (done) text(c, `×${S.cbook[cb.id]}`, r.x + r.w - 4, y + 4, { align: 'r', color: ink2 });
+    const how = L(['{0} ({1}), then {2} ({3}) on an enemy that {4}: ×2', '{0} ({1}), sedan {2} ({3}) på en fiende som {4}: ×2'], ABN(...cb.by), heroName(cb.by[0]), ABN(cb.hero, cb.ab), heroName(cb.hero), L(STN[cb.st]));
+    para(c, how, r.x + 52, y + 15, r.w - 56, { color: ink2 });
   });
   endScroll(c);
 };

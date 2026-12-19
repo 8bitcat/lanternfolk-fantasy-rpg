@@ -51,7 +51,7 @@ export const HEROES = {
     ab: [
       { id: 'arrow', n: ['Arrow', 'Pil'], t: 'enemy', m: 1.1, d: ['A fast arrow.', 'En snabb pil.'], snd: 'arrow' },
       { id: 'nuts', n: ['Nut Rain', 'Nötregn'], t: 'all', m: 0.5, cd: 2, d: ['Acorns rain on every enemy.', 'Ekollon regnar över alla fiender.'], snd: 'hit' },
-      { id: 'aim', n: ['Bullseye', 'Mitt i prick'], t: 'enemy', m: 2.0, cd: 3, d: ['A careful shot that hits very hard.', 'Ett noga siktat skott som slår mycket hårt.'], snd: 'crit' },
+      { id: 'aim', n: ['Bullseye', 'Mitt i prick'], t: 'enemy', m: 2.0, cd: 3, combo: 'sleep', d: ['A careful shot that hits very hard.', 'Ett noga siktat skott som slår mycket hårt.'], snd: 'crit' },
     ],
     tree: [['+15% health', '+15 % liv'], ['Sharper arrows', 'Vassare pilar'], ['Nut Rain slimes nothing, but hits harder', 'Nötregnet slår hårdare'], ['Bullseye waits 1 round', 'Mitt i prick väntar 1 runda'], ['Eagle eye: crits more often', 'Örnöga: fler fullträffar']],
     voice: 'arrow',
@@ -59,7 +59,7 @@ export const HEROES = {
   rav: {
     name: ['Rufus', 'Rufus'], role: ['Fox Bard', 'Rävbarden'], tag: 'buff', hp: 36, atk: 9, def: 3, spd: 7, recruit: 4,
     ab: [
-      { id: 'jab', n: ['Lute Bonk', 'Lutslag'], t: 'enemy', m: 0.95, d: ['A bonk with the lute. Still in tune.', 'Ett slag med lutan. Fortfarande stämd.'], snd: 'hit' },
+      { id: 'jab', n: ['Lute Bonk', 'Lutslag'], t: 'enemy', m: 0.95, combo: 'slime', d: ['A bonk with the lute. Still in tune.', 'Ett slag med lutan. Fortfarande stämd.'], snd: 'hit' },
       { id: 'song', n: ['Marching Song', 'Marschvisa'], t: 'party', fx: 'cheer', cd: 3, d: ['The party deals +35% damage for 2 rounds.', 'Gruppen gör +35 % skada i 2 rundor.'], snd: 'recruit' },
       { id: 'lull', n: ['Lullaby', 'Vaggvisa'], t: 'all', fx: 'sleep', cd: 4, d: ['Every enemy falls asleep until it is hit.', 'Alla fiender somnar tills de blir slagna.'], snd: 'recruit' },
     ],
@@ -69,7 +69,7 @@ export const HEROES = {
   gravling: {
     name: ['Bruno', 'Bruno'], role: ['Badger Smith', 'Grävlingssmed'], tag: 'tank', hp: 52, atk: 11, def: 5, spd: 3, recruit: 7,
     ab: [
-      { id: 'hammer', n: ['Hammer', 'Hammare'], t: 'enemy', m: 1.2, d: ['A heavy hammer blow.', 'Ett tungt hammarslag.'], snd: 'golem' },
+      { id: 'hammer', n: ['Hammer', 'Hammare'], t: 'enemy', m: 1.2, combo: 'stun', d: ['A heavy hammer blow.', 'Ett tungt hammarslag.'], snd: 'golem' },
       { id: 'temper', n: ['Temper Armour', 'Härda rustning'], t: 'party', fx: 'ward', cd: 3, d: ['The whole party takes 30% less damage for 2 rounds.', 'Hela gruppen tar 30 % mindre skada i 2 rundor.'], snd: 'shield' },
       { id: 'crack', n: ['Crack', 'Krossa'], t: 'enemy', m: 0.8, fx: 'break', cd: 2, d: ['Cracks the armour: the enemy takes +50% damage for 2 rounds.', 'Spräcker rustningen: fienden tar +50 % skada i 2 rundor.'], snd: 'crit' },
     ],
@@ -80,7 +80,7 @@ export const HEROES = {
     name: ['Flicker', 'Flimmer'], role: ['Firefly Mage', 'Eldflugemagiker'], tag: 'magic', hp: 30, atk: 13, def: 2, spd: 9, streak: true,
     ab: [
       { id: 'spark', n: ['Spark', 'Gnista'], t: 'enemy', m: 1.25, pierce: true, d: ['A spark that slips past any armour.', 'En gnista som tar sig förbi all rustning.'], snd: 'lantern_beam' },
-      { id: 'swarm', n: ['Swarm', 'Svärm'], t: 'all', m: 0.7, cd: 2, d: ['A cloud of fireflies stings every enemy.', 'Ett moln av eldflugor sticker alla fiender.'], snd: 'moth' },
+      { id: 'swarm', n: ['Swarm', 'Svärm'], t: 'all', m: 0.7, cd: 2, combo: 'burn', d: ['A cloud of fireflies stings every enemy.', 'Ett moln av eldflugor sticker alla fiender.'], snd: 'moth' },
       { id: 'bath', n: ['Light Bath', 'Ljusbad'], t: 'party', heal: 0.7, cd: 3, d: ['Warm light heals the whole party.', 'Varmt ljus läker hela gruppen.'], snd: 'heal_glow' },
     ],
     tree: [['+15% health', '+15 % liv'], ['Hotter spark', 'Hetare gnista'], ['Bigger swarm', 'Större svärm'], ['Light Bath waits 1 round', 'Ljusbadet väntar 1 runda'], ['Glow heart: +20% damage', 'Glödhjärta: +20 % skada']],
@@ -99,7 +99,7 @@ export const HEROES = {
   snohare: {
     name: ['Vinja', 'Vinja'], role: ['Snow Hare Mage', 'Snöharemagiker'], tag: 'magic', hp: 32, atk: 13, def: 2, spd: 9, shop: 'frostpaket',
     ab: [
-      { id: 'snowball', n: ['Snowball', 'Snöboll'], t: 'enemy', m: 1.2, d: ['A snowball packed with magic.', 'En snöboll packad med magi.'], snd: 'frost' },
+      { id: 'snowball', n: ['Snowball', 'Snöboll'], t: 'enemy', m: 1.2, combo: 'burn', d: ['A snowball packed with magic.', 'En snöboll packad med magi.'], snd: 'frost' },
       { id: 'blizzard', n: ['Blizzard', 'Snöstorm'], t: 'all', m: 0.7, cd: 2, d: ['A swirling storm hits every enemy.', 'En virvlande storm träffar alla fiender.'], snd: 'frost' },
       { id: 'tea', n: ['Warm Tea', 'Varmt te'], t: 'party', heal: 0.8, cd: 3, d: ['A cup of tea heals the whole party.', 'En kopp te läker hela gruppen.'], snd: 'heal_glow' },
     ],
@@ -188,6 +188,17 @@ export const GIFTS = [
 export const CAMP = { rate: 40, perVillage: 12, cap: 500 };   // olja per timme (+ per tänd by), taket (×2 med Lyktsmedens förråd)
 
 // ======================================================================= PRESTATIONER (Game Center lanternfolk.ach.<id>)
+// s3: kombinationerna och boken. Förmågan (hero/ab) gör dubbel skada på en fiende som har märket st, som vännens förmåga (by) ger.
+export const COMBOS = [
+  { id: 'c1', hero: 'igel', ab: 'roll', st: 'slime', by: ['groda', 'slime'], n: ['Slime and Spikes', 'Slem och taggar'] },
+  { id: 'c2', hero: 'ekorre', ab: 'aim', st: 'sleep', by: ['rav', 'lull'], n: ['Wake-up Call', 'Väckarklockan'] },
+  { id: 'c3', hero: 'flimmer', ab: 'swarm', st: 'burn', by: ['skramma', 'glow'], n: ['Firestorm', 'Eldstormen'] },
+  { id: 'c4', hero: 'gravling', ab: 'hammer', st: 'stun', by: ['skramma', 'scare'], n: ['Ringing Hammer', 'Ringande hammaren'] },
+  { id: 'c5', hero: 'snohare', ab: 'snowball', st: 'burn', by: ['skramma', 'glow'], n: ['Steam Cloud', 'Ångmolnet'] },
+  { id: 'c6', hero: 'rav', ab: 'jab', st: 'slime', by: ['groda', 'slime'], n: ['Sticky Note', 'Klibbig ton'] },
+];
+export const COMBO_OIL = 100;
+
 export const ACHS = [
   { id: 'first_win', p: 10, n: ['First Light', 'Första ljuset'], d: ['Win your first battle.', 'Vinn din första strid.'] },
   { id: 'combo', p: 10, n: ['Slime and Spikes', 'Slem och taggar'], d: ['Land a double-damage combo.', 'Gör en kombination med dubbel skada.'] },

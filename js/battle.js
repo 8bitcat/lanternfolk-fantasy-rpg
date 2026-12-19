@@ -10,7 +10,7 @@ import * as A from './art.js';
 import { G, say1 } from './app.js';
 import { L } from './i18n.js';
 import { play } from './sound.js';
-import { HEROES, ENEMIES, VILLAGES, DAILY_FOES } from './data.js';
+import { HEROES, ENEMIES, VILLAGES, DAILY_FOES, COMBOS, COMBO_OIL } from './data.js';
 import { S, persist, stat, has, rng, usePotion } from './state.js';
 
 export let B = null;
@@ -113,14 +113,14 @@ function heroAct(hi, ai, ti) {
     apply: () => {
       if (a.t === 'enemy') {
         const f = B.foes[ti]; if (!f || f.down) return;
-        if (a.m) { const r = damage(h, f, a.m * m, { combo: a.combo, shadowX: a.shadowX, pierce: a.pierce }); hurt(f, r.d, 'f', r); if (r.combo) { B.combos++; play('crit'); } }
+        if (a.m) { const r = damage(h, f, a.m * m, { combo: a.combo, shadowX: a.shadowX, pierce: a.pierce }); hurt(f, r.d, 'f', r); if (r.combo) comboHit(h, a, f); }
         if (a.fx === 'slime') { addSt(f, 'slime', dur(h.id, 2) + 1); }
         if (a.fx === 'stun' && !f.down) { addSt(f, 'stun', 1); if (f.boss) f.st.stun = 0; }
         if (a.fx === 'break') addSt(f, 'brk', 3);
         if (h.id === 'igel' && f.st.guard) { /* ingen */ }
       } else if (a.t === 'all') {
         for (const f of alive(B.foes)) {
-          if (a.m) { const r = damage(h, f, a.m * m, { canCrit: false }); hurt(f, r.d, 'f', r); }
+          if (a.m) { const r = damage(h, f, a.m * m, { canCrit: false, combo: a.combo }); hurt(f, r.d, 'f', r); if (r.combo) comboHit(h, a, f); }
           if (a.fx === 'burn' && !f.down) addSt(f, 'burn', dur(h.id, 2) + 1);
           if (a.fx === 'sleep' && !f.down && !f.boss) addSt(f, 'sleep', 2);
           if (a.fx === 'stun' && !f.down && !f.boss) addSt(f, 'stun', 1);
@@ -152,11 +152,11 @@ function autoPick(h) {
     if (a.t === 'party' && a.heal && party.filter((p) => p.hp < p.max * 0.6).length >= 2) return [i, -1];
     if (a.t === 'ally' && weakest && weakest.hp < weakest.max * 0.5) return [i, B.heroes.indexOf(weakest)];
   }
-  const slimed = foes.find((f) => f.st.slime > 0);
-  const rollI = ab.findIndex((a) => a.combo);
-  if (rollI >= 0 && ready(rollI) && slimed) return [rollI, B.foes.indexOf(slimed)];
+  // s3: en redo kombination mot en fiende som har rätt märke går först
+  const cbI = ab.findIndex((a) => a.combo);
+  if (cbI >= 0 && ready(cbI)) { const ab0 = ab[cbI], hitF = foes.find((f) => f.st[ab0.combo] > 0); if (hitF) return [cbI, ab0.t === 'all' ? -1 : B.foes.indexOf(hitF)]; }
   const slimeI = ab.findIndex((a) => a.fx === 'slime');
-  const hasRoller = B.heroes.some((x) => !x.down && HEROES[x.id].ab.some((a) => a.combo));
+  const hasRoller = B.heroes.some((x) => !x.down && HEROES[x.id].ab.some((a) => a.combo === 'slime'));
   const target = foes.slice().sort((p, q) => (q.boss ? 1 : 0) - (p.boss ? 1 : 0) || p.hp - q.hp)[0];
   if (slimeI >= 0 && hasRoller && !target.st.slime) return [slimeI, B.foes.indexOf(target)];
   for (let i = 2; i >= 0; i--) { const a = ab[i]; if (!ready(i)) continue; if (a.t === 'all' && (foes.length >= 2 || a.fx)) return [i, -1]; if (a.fx === 'cheer' || a.fx === 'ward') { if (!party.some((p) => p.st[a.fx] > 0) && foes.length) return [i, -1]; continue; } if (a.t === 'self' && foes.length >= 2 && !h.st.guard) return [i, -1]; }
@@ -445,6 +445,19 @@ export function drawBattle(c, dt) {
   if (B.kind === 'road' && B.t < 0.3) rect(c, 0, 0, V.W, V.H, `rgba(20,26,51,${B.t < 0.1 ? 0.75 : B.t < 0.2 ? 0.5 : 0.25})`);
 }
 
+const COMBO_SUB = { slime: ['×2 vs slime', '×2 mot slem'], sleep: ['×2 vs asleep', '×2 mot sovande'], burn: ['×2 vs burning', '×2 mot brinnande'], stun: ['×2 vs stunned', '×2 mot yr'] };
+// s3: en kombination räknas, och första gången fylls boken i och ger olja
+function comboHit(h, a, f) {
+  B.combos++; play('crit');
+  const cb = COMBOS.find((x) => x.hero === h.id && x.ab === a.id); if (!cb) return;
+  if (!S.cbook) S.cbook = {};
+  if (S.cbook[cb.id]) { S.cbook[cb.id]++; return; }
+  S.cbook[cb.id] = 1; S.oil += COMBO_OIL; persist();
+  const [x, y] = foePos(B.foes.indexOf(f));
+  B.fx.push({ x, y: y - 62, txt: L(['NEW COMBO!', 'NY KOMBINATION!']), col: PAL.lykt2, t: B.t + 0.2, big: true, keep: true });
+  say1(L(['New combo: {0}! +{1} oil · in the combo book', 'Ny kombination: {0}! +{1} olja · i kombinationsboken'], L(cb.n), COMBO_OIL), 'info');
+  G.st8('kombo_ny'); G.st8('kombo_' + cb.id);
+}
 const AB_KIND = { enemy: ['one enemy', 'en fiende'], all: ['all enemies', 'alla fiender'], ally: ['one friend', 'en vän'], party: ['the party', 'gruppen'], self: ['self', 'sig själv'] };
 let BIG = false;
 // m2/a7: projektilerna har en egen form per förmåga, ritad i samma pixelstorlek
@@ -495,7 +508,7 @@ function drawPanel(c) {
       const lines = wrap(nm, bw - 6);
       if (BIG) {
         // u1: en rad om vad förmågan gör under namnet
-        const sub = cd > 0 ? L(['wait {0}', 'väntar {0}'], cd) : a.combo ? L(['×2 vs slime', '×2 mot slem']) : L(AB_KIND[a.t] || AB_KIND.enemy);
+        const sub = cd > 0 ? L(['wait {0}', 'väntar {0}'], cd) : a.combo ? L(COMBO_SUB[a.combo] || COMBO_SUB.slime) : L(AB_KIND[a.t] || AB_KIND.enemy);
         const nl = lines.slice(0, 2), y1 = y + (nl.length > 1 ? 3 : 6);
         nl.forEach((l, k) => text(c, l, x + bw / 2, y1 + k * 10, { align: 'c', color: col }));
         text(c, wrap(sub, bw - 6)[0] || '', x + bw / 2, y1 + nl.length * 10 + 1, { align: 'c', color: sel ? PAL.ink2 : cd > 0 ? PAL.natt1 : i === 2 ? PAL.gras4 : PAL.natt0 });
