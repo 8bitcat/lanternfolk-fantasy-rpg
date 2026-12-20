@@ -1,42 +1,34 @@
-# Överlämning – Lanternfolk: Fantasy RPG (20 dec 2026, natt)
+# Överlämning – Lanternfolk: Fantasy RPG (20 dec 2026)
 
 ## Läget nu
-- **Alla 33 förslagen ur rapporten är byggda** (tornets mätare står på 33/33).
+- **1.1 är godkänd och ute i App Store:** version 1.1, bygge 3, READY_FOR_SALE (AFTER_APPROVAL).
+- **Alla tio köp är APPROVED** (`node asc/asc-iap.mjs lista`), också de fem nya: sack, tunna, vagn_frost, vagn_glod och vagn_guld.
+  - De nya köpen visas i appen när App Store skickar priserna (hasProduct i shop.js).
+  - Att de syns i butiken och i rutan Karavanens utseende är inte kollat på en riktig telefon.
+- **Självuppdateringen** står på 1.0.6 (GitHub Pages, version.json). Den har samma spelversion som bygget 1.1.
+- **Alla 33 rapportförslag är byggda** (tornets mätare 33/33).
 - Inget pågår: ingen vakt, ingen loop, inget bakgrundsskal, inget i byggkön och inget i grafikkortets kö.
-- **Ute som självuppdatering** (GitHub Pages, version.json = 1.0.6, zipens sha kollad):
-  - 1.0.1–1.0.4: u1–u7, m1–m7, a1–a8, p1, p3, p4, s1, s2, s3, s5 och s6 (se BESLUT.md).
-  - 1.0.5: s4 Glödkusten, den tredje regionen (by 11–15) med Tidvattenormen.
-  - 1.0.6: koden för p5 och p6. Den gratis vagnen syns direkt. De nya köpen visas först när App Store har dem (hasProduct).
-- **1.1 inskickad 20 dec cirka 00:35:**
-  - Bygge 3, inskick 052c8cc5-0967-482d-8ac3-b3b5830878b7, WAITING_FOR_REVIEW, AFTER_APPROVAL.
-  - Med i inskicket: fem nya köp (Säck 2,99 $, Tunna 5,99 $, Frostvagnen 0,99 $, Glödvagnen 0,99 $, Guldvagnen 1,99 $) och topplistan lanternfolk.lb.tower.
-  - TestFlight: bygge 3 IN_BETA_TESTING, Carl INSTALLED.
 
 ## Väntar på
-- Inget. 1.1 är godkänd och ute (20 dec), alla tio köp APPROVED.
+- Ingenting. Apple har inget att granska.
 
 ## Nästa steg när jag väcks
-- **Godkänd (släpps själv, AFTER_APPROVAL):**
-  - Kolla med `node asc/asc-iap.mjs lista` att de fem köpen står som APPROVED.
-  - Kolla att de visas i butiken och i rutan Karavanens utseende.
-  - Skicka en klart-notis (klart.mjs) och skriv en rad i BESLUT.md.
-- **Avslag:**
-  - Läs D:\GamesProjects\APPLE-FEL.md, rätta och skicka in igen med `node asc/asc-app.mjs skicka`.
-  - Ett 4.3-avslag besvaras inte förrän Carl har sett en plan.
+- Det finns ingen ny version att skicka in.
+- Nästa arbete kräver nya förslag från Carl eller en ny rapport (se `C:\Users\palss\.claude\rules\rapport.md`).
+- Vid ett nytt bygge: följ appstore.md, kolla mot APPLE-FEL.md, skicka in med `node asc/asc-app.mjs skicka` och ge Carl en TestFlight-inbjudan med `asc-testflight.mjs`.
+- **Ändra aldrig priserna på de tio köp som är ute.**
 
 ## Öppna frågor
-- Inga som behöver Carl. De rekommenderade valen står i BESLUT.md:
-  - tre vagnar,
-  - de nya köpen ingår inte i Stora karavanen,
-  - Glödkusten spelar kartans låt.
+- Inga.
 
 ## Bevis
-- BESLUT.md har en rad per del, med inskicks-id och kollarna (likhet 12 % och 11 %, inskickskoll 0 fel, i18n-koll 0 fel).
+- BESLUT.md, sista raden: 1.1 godkänd, alla köp APPROVED (20 dec).
+- Kollat 20 dec med `node asc/asc-app.mjs`: «version 1.1 READY_FOR_SALE, bygge 3 VALID».
+- Kollat 20 dec med `node asc/asc-iap.mjs lista`: alla tio köp har state APPROVED.
+- Klart-notisen (typ slappt) är skickad till tornet.
 - Commits och taggarna v1.0.1–v1.0.6 finns i git log.
-- Provbilder ligger i prov-v11/ (`node tools/v11prov.mjs kust|vagn`, LANG8=de|pt).
-- Granskningsbilderna för köpen ligger i app/store/iap/ (olja11.jpg, vagn.jpg).
 
 ## Verktyg
 - Spelprov: `node tools/spelprov.mjs`.
 - Game Center, bara nya poster: `ENDAST=<id> node asc/asc-gamecenter.mjs skapa`.
-- Push: med 8bitcats nyckel utan att byta konto (minnesfilen lanternfolk-push-8bitcat).
+- Push: med 8bitcats nyckel, utan att byta konto (minnesfilen lanternfolk-push-8bitcat).
