@@ -13,7 +13,7 @@
   - TestFlight: bygge 3 IN_BETA_TESTING, Carl INSTALLED.
 
 ## Väntar på
-- **Apple:** beslut om 1.1 och de fem köpen. Tornet väcker appen när läget ändras.
+- Inget. 1.1 är godkänd och ute (20 dec), alla tio köp APPROVED.
 
 ## Nästa steg när jag väcks
 - **Godkänd (släpps själv, AFTER_APPROVAL):**
