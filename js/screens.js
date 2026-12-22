@@ -451,10 +451,9 @@ SCR.friends = (c) => {
     const yy = y + i * rowH - off;
     panel(c, x, yy, w, rowH - 3, f.me ? 'gold' : 'night');
     const ink = f.me ? PAL.natt5 : PAL.lykt1;
-    text(c, `${i + 1}`, x + 9, yy + 9, { align: 'c', color: i === 0 ? PAL.glod2 : ink });
-    if (i === 0) A.icon(c, 'crown', x + 1, yy - 6);
-    rect(c, x + 16, yy + 4, 4, 4, PAL.kontur); rect(c, x + 17, yy + 5, 2, 2, f.inne ? PAL.gras1 : PAL.natt2);
-    text(c, fit(f.me ? L(['{0} (you)', '{0} (du)'], f.namn) : f.namn || '?', w - 120), x + 23, yy + 4, { color: ink });
+    if (i === 0) A.icon(c, 'crown', x + 4, yy + 5); else text(c, `${i + 1}`, x + 12, yy + 9, { align: 'c', color: ink });
+    rect(c, x + 22, yy + 6, 4, 4, PAL.kontur); rect(c, x + 23, yy + 7, 2, 2, f.inne ? PAL.gras1 : PAL.natt2);
+    text(c, fit(f.me ? L(['{0} (you)', '{0} (du)'], f.namn) : f.namn || '?', w - 126), x + 29, yy + 4, { color: ink });
     text(c, L(['{0} villages lit', '{0} byar tända'], litOf(f)) + (f.streak ? ` · ${L(['best run {0}', 'bästa svit {0}'], f.streak)}` : ''), x + 23, yy + 15, { color: f.me ? PAL.ink2 : PAL.natt0 });
     if (f.me) return;
     const sent = f.gav || fr.gav?.[f.kod] === today();

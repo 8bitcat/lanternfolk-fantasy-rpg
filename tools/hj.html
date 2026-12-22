@@ -1,8 +1,0 @@
-<!doctype html><meta charset="utf-8"><body style="margin:0;background:#2e4e28"><canvas id="game" style="image-rendering:pixelated"></canvas><script src="../js/kit.js"></script>
-<script type="module">
-const q = new URLSearchParams(location.search), M = await import('../js/' + q.get('m') + '.js'), ids = q.get('ids').split(','), Z = +(q.get('z') || 5), F = (q.get('f') || '0,1,2,3,4').split(',').map(Number);
-const S = (k, f) => (M.heroSpr || M.foeSpr)(k, f); const im = ids.map((k) => F.map((f) => S(k, f)));
-const cols = +(q.get('c') || 1), cw = Math.max(...im.map((r) => r.reduce((t, i) => t + i.width + 2, 0))), rh = Math.max(...im.flat().map((i) => i.height)) + 3;
-const W = cw * cols, H = rh * Math.ceil(ids.length / cols), c = document.getElementById('game'); c.width = W; c.height = H; c.style.width = W * Z + 'px'; c.style.height = H * Z + 'px';
-const g = c.getContext('2d'); im.forEach((r, i) => { let x = (i % cols) * cw; r.forEach((s) => { g.drawImage(s, x, Math.floor(i / cols) * rh + rh - 3 - s.height); x += s.width + 2; }); }); window.klar = 1;
-</script>

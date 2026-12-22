@@ -60,5 +60,15 @@ export function del(P, fn, dx = 0, dy = 0, skarv = 1) {
   if (L.lamp) P.lamp = [L.lamp[0] + dx, L.lamp[1] + dy];
   return L;
 }
+// som del(), men lagret är bara en liten ruta kring fotpunkten (x, y): mycket snabbare för träd på stora bilder
+export function lokal(P, x, y, fn, rx = 15, upp = 34, ner = 4) {
+  const w = rx * 2 + 1, h = upp + ner + 1, L = A.Pix(w, h), x0 = Math.round(x) - rx, y0 = Math.round(y) - upp; fn(L, rx, upp);
+  const l = (i, j) => (i < 0 || j < 0 || i >= w || j >= h ? -1 : L.d[j * w + i]);
+  for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) {
+    if (l(i, j) >= 0) continue; const u = P.get(x0 + i, y0 + j); if (u < 0) continue;
+    if (l(i, j - 1) >= 0 || l(i - 1, j) >= 0) P.px(x0 + i, y0 + j, A.mix(A.mul(u, 0.58), 0x2a1c2e, 0.06)); else if (l(i, j + 1) >= 0 || l(i + 1, j) >= 0) P.px(x0 + i, y0 + j, A.mul(u, 0.74));
+  }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = l(i, j); if (c >= 0) P.px(x0 + i, y0 + j, c); }
+}
 // ta bort en pixel
 export const hal = (P, x, y) => { if (x >= 0 && y >= 0 && x < P.w && y < P.h) P.d[y * P.w + x] = -1; };

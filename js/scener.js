@@ -1,5 +1,5 @@
 // Miljöerna i omritningen: stridens scener, nattkartorna, byarna, lägret, vagnarna och effekterna.
-import { A, PL, ell, cap, kurva, poly, kant, karta, del } from './form.js';
+import { A, PL, ell, cap, kurva, poly, kant, karta, del, lokal } from './form.js';
 import { VILLAGES } from './data.js';
 const K = PL.kontur, V = PL.vitt, TRA = PL.tra, ROD = PL.rod, GUL = PL.gul, BLA = PL.bla, GRAS = PL.gras;
 const LY = [0xfffbe0, 0xffe896, 0xf8bc3c, 0xd8801e, 0x9a4e1c], GLOD = [0xffc890, 0xfa9448, 0xe0602c, 0xaa3c22, 0x70261e];
@@ -173,7 +173,7 @@ export function mapBg(w, region) {
     const T = [];
     for (let i = 0; i < 900 && T.length < w * 1.25; i++) { const x = Math.floor(r() * (w + 10)) - 5, y = Math.floor(r() * (h + 8)) + 6; if (nara(x, y - 3, 10, 27) || F.some(([a, b]) => (a - x) ** 2 + (b - y) ** 2 < 95) || (Math.hypot((x - w * (frost ? 0.76 : 0.82)) / 2, y - h * (frost ? 0.77 : 0.8)) < 15)) continue; if (Math.sin(x / 19 + region) + Math.sin(y / 23) + r() * 1.5 < 0.35) continue; if (T.some((t) => Math.abs(t[0] - x) < 6 && Math.abs(t[1] - y) < 4)) continue; T.push([x, y, r()]); }
     T.sort((a, b) => a[1] - b[1]);
-    for (const [x, y, q] of T) { platt(P, x + 2, y + 1, 6, 2.2, frost ? 0x5478ac : 0x142a2a, 0.6); if (q < (frost ? 0.93 : 0.62)) del(P, (L) => gran(L, x, y, 15 + Math.round(q * 9), frost ? [0x8cc4b8, 0x5a9a98, 0x3c747e, 0x2c5868] : [0x5ca468, 0x3c8058, 0x2a604c, 0x1e4640], frost, r)); else if (q < 0.94 && !frost) del(P, (L) => lovtrad(L, x, y, 0.72, q < 0.78 ? LOV : [0xb0c864, 0x7aa04c, 0x567c44, 0x3a5c3c], r)); else if (frost) del(P, (L) => { for (const [dx, hh] of [[-4, 6], [0, 11], [4, 7]]) { poly(L, [[x + dx - 2, y], [x + dx, y - hh], [x + dx + 3, y]], 0x6cb0e4); L.linje(x + dx, y - hh, x + dx - 1, y - 1, V[0]); } }); else del(P, (L) => svamp(L, x, y, ROD, 4)); }
+    for (const [x, y, q] of T) { platt(P, x + 2, y + 1, 6, 2.2, frost ? 0x5478ac : 0x142a2a, 0.6); if (q < (frost ? 0.93 : 0.62)) lokal(P, x, y, (L, x, y) => gran(L, x, y, 15 + Math.round(q * 9), frost ? [0x8cc4b8, 0x5a9a98, 0x3c747e, 0x2c5868] : [0x5ca468, 0x3c8058, 0x2a604c, 0x1e4640], frost, r)); else if (q < 0.94 && !frost) lokal(P, x, y, (L, x, y) => lovtrad(L, x, y, 0.72, q < 0.78 ? LOV : [0xb0c864, 0x7aa04c, 0x567c44, 0x3a5c3c], r)); else if (frost) lokal(P, x, y, (L, x, y) => { for (const [dx, hh] of [[-4, 6], [0, 11], [4, 7]]) { poly(L, [[x + dx - 2, y], [x + dx, y - hh], [x + dx + 3, y]], 0x6cb0e4); L.linje(x + dx, y - hh, x + dx - 1, y - 1, V[0]); } }); else lokal(P, x, y, (L, x, y) => svamp(L, x, y, ROD, 4)); }
     // berg i nordkanten
     del(P, (L) => { for (const [x, q] of frost ? [[8, 30], [30, 22], [w - 10, 36], [w - 34, 26]] : [[6, 24], [w - 8, 30], [w - 30, 20]]) { const y = 28; poly(L, [[x - q * 0.8, y], [x, y - q], [x + q * 0.8, y]], frost ? 0x6888b4 : 0x3c4c70); poly(L, [[x - q * 0.8, y], [x, y - q], [x - q * 0.1, y]], frost ? 0x94b4d8 : 0x56699a); poly(L, [[x - q * 0.26, y - q * 0.66], [x, y - q], [x + q * 0.28, y - q * 0.64], [x + q * 0.1, y - q * 0.56], [x - q * 0.06, y - q * 0.68]], SNO[1]); } });
     for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h; P.px(x, y, frost ? V[0] : LY[1]); if (!frost) { P.px(x + 1, y, LY[2], 0.5); P.px(x - 1, y, LY[2], 0.5); } }
@@ -197,7 +197,7 @@ function kustkarta(P, w, h, r, byar, vag, nara) {
   // grönskan, palmerna och glödstenarna på öarna
   for (const [x, y, a, b] of oar) {
     const by = a > 25; if (by) { for (const s of [-1, 1]) { platt(P, x + s * a * 0.62, y - 3, 9, 5, 0x3c7c50); platt(P, x + s * a * 0.62 - 1, y - 4, 7, 3.4, 0x5ca45c); } }
-    const palm = (px, py) => del(P, (L) => { kurva(L, [[px, py, 1.2], [px + 1, py - 6, 0.9], [px + 3, py - 11, 0.8]], TRA.slice(1)); for (const [dx, dy] of [[-7, 2], [-5, -4], [1, -6], [7, -3], [6, 3]]) kurva(L, [[px + 3, py - 11, 0.9], [px + 3 + dx * 0.6, py - 12 + dy * 0.8, 1.2], [px + 3 + dx, py - 10 + dy, 0.5]], [0x94d478, 0x5ca85c, 0x3a7c50]); });
+    const palm = (px, py) => lokal(P, px, py, (L, px, py) => { kurva(L, [[px, py, 1.2], [px + 1, py - 6, 0.9], [px + 3, py - 11, 0.8]], TRA.slice(1)); for (const [dx, dy] of [[-7, 2], [-5, -4], [1, -6], [7, -3], [6, 3]]) kurva(L, [[px + 3, py - 11, 0.9], [px + 3 + dx * 0.6, py - 12 + dy * 0.8, 1.2], [px + 3 + dx, py - 10 + dy, 0.5]], [0x94d478, 0x5ca85c, 0x3a7c50]); });
     if (by) { palm(x - 25, y + 1); palm(x + 23, y - 1); palm(x + 17, y - 9); } else if (a > 9) palm(x, y); else if (r() < 0.5) { ell(P, x, y - 1, 3, 2.4, STEN); P.px(x, y - 1, GLOD[1]); P.px(x + 1, y, LY[1]); }
     if (by) for (let i = 0; i < 6; i++) { const qx = x - a * 0.7 + r() * a * 1.4, qy = y + b * 0.35 + r() * b * 0.4; P.rect(qx, qy, 2, 1, i % 2 ? GLOD[1] : 0xf8c0c4); P.px(qx, qy - 1, i % 2 ? LY[1] : V[0]); }
   }

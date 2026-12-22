@@ -27,15 +27,15 @@ function natt(P, w, h, cx, cy, r, ground) {
   for (let x = 0; x < w; x++) if (Math.abs(x - cx) < r * 0.7 && ARK.bayer(x, ground + 1) < 0.5) P.px(x, ground + 1, MOSS[2]);
 }
 function ikon() {
-  const N = 32, P = ARK.Pix(N, N);
-  natt(P, N, N, 15, 17, 16, 27);
+  const N = 64, P = ARK.Pix(N, N);
+  natt(P, N, N, 31, 34, 33, 55);
   // månen
-  P.ellips(26, 6, 3, 3, LYKT[1]); P.ellips(25, 5, 2, 2, LYKT[0]); P.px(27, 7, LYKT[2]);
+  P.ellips(53, 11, 6, 6, LYKT[1]); P.ellips(52, 10, 4, 4, LYKT[0]); P.rect(54, 13, 2, 2, LYKT[2]); P.rect(51, 8, 2, 1, LYKT[2]);
   const c = document.createElement('canvas'); c.width = N; c.height = N;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   g.drawImage(P.canvas(), 0, 0);
-  g.fillStyle = 'rgba(42,28,30,0.5)'; g.fillRect(9, 27, 13, 2);
-  g.drawImage(A.miniSpr('igel', 0), 6, 7);
+  g.fillStyle = 'rgba(42,28,30,0.5)'; g.fillRect(15, 56, 30, 2);
+  A.heroAt(g, 'igel', 0, 30, 57, { glow: 1 });
   const ut = document.createElement('canvas'); ut.width = 1024; ut.height = 1024;
   const u = ut.getContext('2d'); u.imageSmoothingEnabled = false; u.drawImage(c, 0, 0, 1024, 1024);
   return ut;

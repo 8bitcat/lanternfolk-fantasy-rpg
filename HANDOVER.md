@@ -1,11 +1,18 @@
-# Överlämning – Lanternfolk: Fantasy RPG (20 dec 2026)
+# Överlämning – Lanternfolk: Fantasy RPG (22 dec 2026)
+
+## Omritningen (22 dec, Opus 5.6) – självuppdatering 1.0.7
+- All grafik är omritad i kod enligt `D:\GamesProjects\OMRITNING.md`. Före och efter: https://kingensdator.taildec823.ts.net/rapport/lanternfolk-fantasy-rpg-omritning/
+- Filerna: `js/form.js` (formverktyg), `js/hjaltar.js`, `js/varelser.js`, `js/scener.js`, `js/ikoner.js`. `js/art.js` samlar dem.
+- Bilder: `node tools/omritning.mjs efter [scen]`. Tornsidan: `python tools/tornsida.py`. Rittid och nätfel: `node tools/ritprov.mjs`.
+- **Tas i nästa appversion:** App Store-bilderna, prestationsbilderna i Game Center och appikonen i bygget visar ännu den gamla stilen. Nya `assets/ui/appicon.png` och `splash.png` är klara.
+- `tools/utan-nat.mjs`, `stridprov.mjs` och `kop-prov.mjs` kraschar, även på 1.0.6: de är skrivna för ett annat spels skal. Köpen är därför bara provade i `v11prov.mjs` och `spelprov.mjs`.
 
 ## Läget nu
 - **1.1 är godkänd och ute i App Store:** version 1.1, bygge 3, READY_FOR_SALE (AFTER_APPROVAL).
 - **Alla tio köp är APPROVED** (`node asc/asc-iap.mjs lista`), också de fem nya: sack, tunna, vagn_frost, vagn_glod och vagn_guld.
   - De nya köpen visas i appen när App Store skickar priserna (hasProduct i shop.js).
   - Att de syns i butiken och i rutan Karavanens utseende är inte kollat på en riktig telefon.
-- **Självuppdateringen** står på 1.0.6 (GitHub Pages, version.json). Den har samma spelversion som bygget 1.1.
+- **Självuppdateringen** står på 1.0.7 (GitHub Pages, version.json). Bygget 1.1 innehåller 1.0.6 och hämtar 1.0.7 själv.
 - **Alla 33 rapportförslag är byggda** (tornets mätare 33/33).
 - Inget pågår: ingen vakt, ingen loop, inget bakgrundsskal, inget i byggkön och inget i grafikkortets kö.
 

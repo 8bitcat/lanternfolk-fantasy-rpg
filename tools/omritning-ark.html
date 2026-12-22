@@ -5,16 +5,11 @@ import * as A from '../js/art.js';
 const ark = (id, w, h, f, bg = '#2e4e28') => { const c = document.createElement('canvas'); c.id = id; c.width = w; c.height = h; c.style.width = w * 4 + 'px'; c.style.height = h * 4 + 'px'; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, w, h); f(g); document.body.append(c); };
 const HJ = ['igel', 'groda', 'skramma', 'uggla', 'ekorre', 'rav', 'gravling', 'flimmer', 'isbjorn', 'snohare'];
 const FR = A.HERO_FRAMES || 3;
-ark('hjaltar', 5 * 74 + 4, 2 * 34 + 4, (g) => HJ.forEach((id, i) => { for (let f = 0; f < 3; f++) g.drawImage(A.heroSpr(id, f), 4 + (i % 5) * 74 + f * 23, 6 + Math.floor(i / 5) * 34); }));
-ark('varelser', 372, 126, (g) => ['wolf', 'moth', 'golem', 'wisp', 'bat', 'wolf2', 'moth2', 'golem2', 'ghost', 'crab', 'jelly', 'kelp'].forEach((k, i) => { for (let f = 0; f < 3; f++) { const im = A.foeSpr(k, f); g.drawImage(im, 4 + (i % 4) * 92 + f * 29, 40 + Math.floor(i / 4) * 40 - im.height); } }));
-ark('bossar', 372, 116, (g) => ['stag', 'warden', 'giant', 'serpent'].forEach((k, i) => { for (let f = 0; f < 3; f++) { const im = A.foeSpr(k, f); g.drawImage(im, 4 + (i % 2) * 184 + f * 60, 54 + Math.floor(i / 2) * 58 - im.height); } }));
-const IC = ['oil','lantern','village','road','map','tent','bag','friends','gift','gear','sun','giant','trophy','star','heart','potion','sword','charm','armor','shield','chest','crown','owl','snow','flame','paw','sack','barrel','vagn_bas','vagn_frost','vagn_glod','vagn_guld','hammer','anvil','book','medal','lock','key','check','close','plus','up','back','speed','auto','skull','bell','note','music','sound','globe','eye','clock','moon','share','news','tasks','banner','coin','bow','hat','helm','hood','harp','shell','curio','bed','risk','rep','blossom','guild','heroes','horse'];
+ark('hjaltar', 5 * 118 + 4, 2 * 50 + 4, (g) => HJ.forEach((id, i) => { [0, 2].forEach((f, j) => A.heroAt(g, id, f, 26 + (i % 5) * 118 + j * 56, 46 + Math.floor(i / 5) * 50)); }));
+ark('varelser', 4 * 146, 150, (g) => ['wolf', 'moth', 'golem', 'wisp', 'bat', 'wolf2', 'moth2', 'golem2', 'ghost', 'crab', 'jelly', 'kelp'].forEach((k, i) => { [0, 2].forEach((f, j) => { const im = A.foeSpr(k, f); g.drawImage(im, 36 + (i % 4) * 146 + j * 66 - (im.width >> 1), 48 + Math.floor(i / 4) * 49 - im.height); }); }));
+ark('bossar', 4 * 172, 90, (g) => ['stag', 'warden', 'giant', 'serpent'].forEach((k, i) => { [0, 2].forEach((f, j) => { const im = A.foeSpr(k, f); g.drawImage(im, 44 + i * 172 + j * 85 - (im.width >> 1), 88 - im.height); }); }));
+const IC = A.ICONS;
 ark('ikoner', 15 * 20 + 4, 5 * 20 + 4, (g) => IC.forEach((k, i) => A.icon(g, k, 4 + (i % 15) * 20, 4 + Math.floor(i / 15) * 20)), '#28385c');
-ark('byggnader', 372, 132, (g) => {
-  g.drawImage(A.villageSpr(false), 4, 20); g.drawImage(A.villageSpr(true), 44, 20); g.drawImage(A.villageSpr(true, false, 1), 84, 20);
-  ['bas', 'vagn_frost', 'vagn_glod', 'vagn_guld'].forEach((k, i) => g.drawImage(A.wagonSpr(k, 0), 130 + i * 40, 20)); g.drawImage(A.chestSpr(false), 300, 26); g.drawImage(A.chestSpr(true), 328, 26);
-  ['smedja', 'kok', 'torn'].forEach((k, j) => { for (let l = 0; l < 4; l++) { const im = A.buildSpr(k, l); g.drawImage(im, 4 + [0, 0, 280][j] + l * [40, 40, 22][j], [92, 128, 128][j] - im.height); } });
-  g.drawImage(A.campLantern(0), 180, 80); g.drawImage(A.campLantern(0.5), 206, 80); g.drawImage(A.campLantern(1), 232, 80); g.drawImage(A.fireSpr(0), 182, 58); g.drawImage(A.fireSpr(2), 210, 58);
-});
+const REG = 16; ark('byggnader', 8 * 50 + 4, 220, (g) => { for (let k = 0; k < REG; k++) g.drawImage(A.villageSpr(true, false, 0, k), 4 + (k % 8) * 50, 2 + Math.floor(k / 8) * 46); let x = 4; for (const k of ['smedja', 'kok']) for (const l of [1, 2, 3]) { const im = A.buildSpr(k, l); g.drawImage(im, x, 142 - im.height); x += im.width + 4; } for (const l of [1, 2, 3]) { const im = A.buildSpr('torn', l); g.drawImage(im, x, 164 - im.height); x += 29; } ['bas', 'vagn_frost', 'vagn_glod', 'vagn_guld'].forEach((k, i) => g.drawImage(A.wagonSpr(k, 0), 4 + i * 58, 174)); g.drawImage(A.chestSpr(false), 240, 184); g.drawImage(A.chestSpr(true), 278, 184); g.drawImage(A.fireSpr(0), 316, 184); g.drawImage(A.campLantern(1), 352, 158); });
 window.klar = 1;
 </script>
