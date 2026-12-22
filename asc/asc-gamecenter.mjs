@@ -217,8 +217,9 @@ if (cmd === 'bilder') {
   const d = await detalj();
   if (!d) throw new Error('Game Center är inte påslaget – kör skapa först');
   const harA = await alla(`/v1/gameCenterDetails/${d.id}/gameCenterAchievements?limit=200`);
+  const BARA = (process.env.BARA || '').split(',').filter(Boolean);   // BARA=combo,stag … bilder – så att flera spår kan köra samtidigt
   let klara = 0, nya = 0;
-  for (const p of PRESTATIONER) {
+  for (const p of PRESTATIONER.filter((x) => !BARA.length || BARA.includes(x.id.split('.').pop()))) {
     const a = harA.find((x) => x.attributes.vendorIdentifier === p.id);
     const fil = path.join(mapp, p.id.split('.').pop() + '.png');
     if (!a || !fs.existsSync(fil)) { console.log(`✗ ${p.id}: ${a ? 'bild saknas ' + fil : 'prestationen finns inte'}`); process.exitCode = 1; continue; }

@@ -10,9 +10,9 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 async function call(method, p, body) {
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 30; i++) {
     const r = await fetch('https://api.appstoreconnect.apple.com' + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-    if (r.status === 429) { await new Promise((res) => setTimeout(res, 20000 * (i + 1))); continue; }
+    if (r.status === 429) { await new Promise((res) => setTimeout(res, Math.min(180000, 30000 * (i + 1)))); continue; }
     const t = await r.text(); if (!r.ok) throw new Error(`${method} ${p} → ${r.status}: ${t.slice(0, 500)}`);
     return t ? JSON.parse(t) : null;
   }
