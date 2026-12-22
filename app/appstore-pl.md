@@ -59,13 +59,12 @@ latarnia,przytulna,przygoda,taktyka,strategia,bohater,zwierzęta,drużyna,retro,
 
 **What's New**
 ```
-Nowości w 1.1:
-• Żarowe Wybrzeże: trzecia kraina z pięcioma nowymi wioskami, krabami, meduzami, wodorostowymi trollami i Wężem Przypływu
-• Wieża Latarni: wspinaj się co dzień o nowe piętro, z rankingiem w Game Center
-• Święto Środka Zimy do 6 stycznia i wyprawy dla towarzyszy, którzy zostają w obozie
-• Pięć nowych kombinacji, księga kombinacji i obóz, który rośnie o kuźnię, kuchnię i wieżę strażniczą
-• Nowe wozy dla karawany i większe paczki oleju w sklepie
-• Większe przyciski, czytelniejsze bitwy i wiele nowych animacji
+Nowości w 1.2: cała gra narysowana od nowa
+• Wszyscy towarzysze, nocne stwory i bossowie w nowej, większej i bardziej szczegółowej grafice pikselowej
+• Nowe sceny bitew dla wszystkich trzech krain
+• Mapy narysowane od nowa, na których każda wioska ma własny znak rozpoznawczy
+• Nowy obóz, nowe wozy i osobna ikona dla każdego elementu wyposażenia
+• Czytelniejsze przyciski i panele oraz nowa ikona aplikacji
 ```
 
 **Support URL**

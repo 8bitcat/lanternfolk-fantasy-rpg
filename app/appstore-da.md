@@ -58,13 +58,12 @@ lygte,hyggelig,eventyr,taktik,strategi,helte,dyr,quest,hold,retro,offline,rolles
 
 **What's New**
 ```
-Nyt i 1.1:
-• Glødkysten: en tredje region med fem nye landsbyer, glødkrabber, glødvandmænd, tangtrolde og Tidevandsormen
-• Lygtetårnet: klatr en ny etage hver dag, med rangliste i Game Center
-• Midvinterfesten til 6. januar og ekspeditioner for følgesvende, der bliver i lejren
-• Fem nye kombinationer, kombinationsbogen og en lejr, der vokser med smedje, køkken og udkigstårn
-• Nye vogne til karavanen og større oliepakker i butikken
-• Større knapper, tydeligere kampe og mange nye animationer
+Nyt i 1.2: hele spillet er tegnet om
+• Alle følgesvende, natvæsener og bosser har ny, større og mere detaljeret pixelgrafik
+• Nye kampscener til alle tre regioner
+• Nytegnede kort, hvor hver landsby har sit eget vartegn
+• Ny lejr, nye vogne og et eget ikon til hvert stykke udstyr
+• Tydeligere knapper og paneler og et nyt appikon
 ```
 
 **Support URL**

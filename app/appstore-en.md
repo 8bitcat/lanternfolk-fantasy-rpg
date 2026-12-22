@@ -61,13 +61,12 @@ lantern,cozy,adventure,party,tactics,strategy,hero,animal,quest,squad,retro,offl
 
 **What's New** (only used from the first update on)
 ```
-New in 1.1:
-• The Ember Coast: a third region with five new villages, ember crabs, glow jellies, kelp trolls and the Tide Serpent
-• The Lantern Tower: climb a new floor every day, with a Game Center leaderboard
-• Midwinter Festival until 6 January, and expeditions for companions who stay in camp
-• Five new combos, the combo book, and a camp that grows with a forge, a kitchen and a lookout
-• New wagon looks for your caravan and bigger oil packs in the shop
-• Bigger buttons, clearer battles and lots of new animations
+New in 1.2: the whole game is redrawn
+• Every companion, night creature and boss has new, larger and more detailed pixel art
+• New battle scenes for Gloomwood, Frostvale and the Ember Coast
+• Redrawn maps where every village has its own landmark
+• New camp, new wagons and a separate icon for every piece of gear
+• Clearer buttons and panels, and a new app icon
 ```
 
 **Support URL**
@@ -93,7 +92,7 @@ https://8bitcat.github.io/lanternfolk-fantasy-rpg/
 
 3) Daily features: the gift icon at the top right opens the daily gift (7 cards). On the MAP, "Daily road" (after the first village) gives 3 battles once a day with a bonus, and "The Night Giant" (after the second village) is a weekly boss that can be tried once a day.
 
-4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Jar of Lantern Oil (consumable): 1,500 lantern oil. Starter Caravan (non-consumable): Luna the Moon Owl (a healer), 2,000 oil and a fourth place in the party. Lanternsmith's Store (non-consumable): the camp lantern gathers double oil and holds twice as much, forever. Frostvale Pack (non-consumable): two companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set. The Grand Caravan (non-consumable): all of the above plus Flicker the Firefly Mage and 10,000 oil. Everything in the game can also be reached by playing. "Restore purchases" is at the bottom of the SHOP tab and under More. New in 1.1: Sack of Lantern Oil (consumable, 5,000 oil) and Barrel of Lantern Oil (consumable, 12,000 oil), and three cosmetic caravan looks (non-consumable): Frost Wagon, Ember Wagon and Golden Wagon. The wagon is shown on the MAP and in the CAMP tab; tap the wagon in the CAMP to open Caravan looks and switch between owned wagons.
+4) In-app purchases: the SHOP tab in the tab bar at the bottom of the screen. Jar of Lantern Oil (consumable): 1,500 lantern oil. Starter Caravan (non-consumable): Luna the Moon Owl (a healer), 2,000 oil and a fourth place in the party. Lanternsmith's Store (non-consumable): the camp lantern gathers double oil and holds twice as much, forever. Frostvale Pack (non-consumable): two companions, Tuva the Polar Bear Cub and Vinja the Snow Hare, and the Snowstar gear set. The Grand Caravan (non-consumable): all of the above plus Flicker the Firefly Mage and 10,000 oil. Everything in the game can also be reached by playing. "Restore purchases" is at the bottom of the SHOP tab and under More. Added in 1.1: Sack of Lantern Oil (consumable, 5,000 oil) and Barrel of Lantern Oil (consumable, 12,000 oil), and three cosmetic caravan looks (non-consumable): Frost Wagon, Ember Wagon and Golden Wagon. The wagon is shown on the MAP and in the CAMP tab; tap the wagon in the CAMP to open Caravan looks and switch between owned wagons.
 
 5) Friends (optional, FRIENDS tab): no accounts. Each install gets a random six-digit code; players cannot type names or messages. With a friend's code you see the friend's lit villages and can send one gift (40 oil) a day. Data is stored on my own server lanternfolk.8bitcat.io and contains no personal information.
 
@@ -101,5 +100,7 @@ https://8bitcat.github.io/lanternfolk-fantasy-rpg/
 
 7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 
-8) Game Center is optional: 14 achievements and three leaderboards (villages lit, longest win streak, battles won), reported only when the player is signed in. The button is under More → Game Center.
+8) Game Center is optional: 14 achievements and four leaderboards (villages lit, longest win streak, battles won, Lantern Tower), reported only when the player is signed in. The button is under More → Game Center.
+
+9) New in 1.2: all graphics in the game are redrawn (companions, creatures, battle scenes, maps, camp, icons, panels), with a new app icon, new screenshots and new achievement images. The gameplay and the in-app purchases are unchanged.
 ```

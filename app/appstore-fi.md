@@ -59,13 +59,12 @@ lyhty,kodikas,seikkailu,taktiikka,strategia,sankari,eläimet,roolipeli,retro,off
 
 **What's New**
 ```
-Uutta versiossa 1.1:
-• Hehkurannikko: kolmas alue, jossa on viisi uutta kylää, hehkurapuja, hehkumeduusoja, leväpeikkoja ja Vuorovesikäärme
-• Lyhtytorni: nouse uusi kerros joka päivä, tulostaulu Game Centerissä
-• Keskitalven juhla 6. tammikuuta asti ja retket leiriin jääville kumppaneille
-• Viisi uutta yhdistelmää, yhdistelmäkirja ja leiri, joka kasvaa pajalla, keittiöllä ja tähystystornilla
-• Uusia vaunuja karavaanille ja isompia öljypaketteja kaupassa
-• Isommat painikkeet, selkeämmät taistelut ja paljon uusia animaatioita
+Uutta versiossa 1.2: koko peli on piirretty uudelleen
+• Kaikilla kumppaneilla, yön olennoilla ja pomoilla on uusi, suurempi ja yksityiskohtaisempi pikseligrafiikka
+• Uudet taistelunäkymät kaikille kolmelle alueelle
+• Uudelleen piirretyt kartat, joissa jokaisella kylällä on oma maamerkkinsä
+• Uusi leiri, uudet vaunut ja oma kuvake jokaiselle varusteelle
+• Selkeämmät painikkeet ja paneelit sekä uusi sovelluskuvake
 ```
 
 **Support URL**

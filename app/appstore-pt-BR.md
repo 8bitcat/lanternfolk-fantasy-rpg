@@ -58,13 +58,12 @@ lanterna,aconchegante,aventura,tática,estratégia,heróis,animais,missão,equip
 
 **What's New**
 ```
-Novidades da 1.1:
-• A Costa Brasa: uma terceira região com cinco vilas novas, caranguejos, águas-vivas, trolls de algas e a Serpente das Marés
-• A Torre das lanternas: suba um andar novo por dia, com placar no Game Center
-• Festa do Meio do Inverno até 6 de janeiro, e expedições para os companheiros que ficam no acampamento
-• Cinco combos novos, o livro de combos e um acampamento que cresce com forja, cozinha e torre de vigia
-• Carroças novas para sua caravana e pacotes de óleo maiores na loja
-• Botões maiores, batalhas mais claras e muitas animações novas
+Novidades da 1.2: o jogo inteiro redesenhado
+• Todos os companheiros, criaturas da noite e chefes em pixel art nova, maior e mais detalhada
+• Novos cenários de batalha para as três regiões
+• Mapas redesenhados em que cada vila tem seu próprio marco
+• Novo acampamento, novas carroças e um ícone para cada equipamento
+• Botões e painéis mais claros, e um novo ícone do app
 ```
 
 **Support URL**

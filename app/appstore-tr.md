@@ -59,13 +59,12 @@ fener,sevimli,macera,taktik,strateji,kahraman,hayvan,görev,retro,çevrimdışı
 
 **What's New**
 ```
-1.1'de yenilikler:
-• Kor Kıyısı: beş yeni köy, kor yengeçler, kor denizanaları, yosun trolleri ve Gelgit Yılanı ile üçüncü bölge
-• Fener Kulesi: her gün yeni bir kata tırman, Game Center sıralamasıyla
-• 6 Ocak'a kadar Kış Ortası Şenliği ve kampta kalan yol arkadaşları için seferler
-• Beş yeni kombo, kombo kitabı ve demirhane, mutfak ve gözetleme kulesiyle büyüyen bir kamp
-• Kervanın için yeni arabalar ve dükkânda daha büyük yağ paketleri
-• Daha büyük düğmeler, daha anlaşılır savaşlar ve birçok yeni animasyon
+1.2'de yenilikler: tüm oyun yeniden çizildi
+• Tüm yol arkadaşları, gece yaratıkları ve boss'lar yeni, daha büyük ve daha ayrıntılı piksel grafiklerle
+• Üç bölgenin hepsi için yeni savaş sahneleri
+• Her köyün kendi simgesinin olduğu yeniden çizilmiş haritalar
+• Yeni kamp, yeni arabalar ve her ekipman için ayrı bir simge
+• Daha anlaşılır düğmeler ve paneller, ayrıca yeni bir uygulama simgesi
 ```
 
 **Support URL**

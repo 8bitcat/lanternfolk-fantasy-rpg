@@ -58,13 +58,12 @@ lanterne,mignon,aventure,tactique,stratégie,héros,animaux,quête,équipe,rétr
 
 **What's New**
 ```
-Nouveautés de la 1.1 :
-• La Côte-Braise : une troisième région avec cinq nouveaux villages, des crabes de braise, des méduses, des trolls des algues et le Serpent des marées
-• La Tour des lanternes : un nouvel étage chaque jour, avec classement Game Center
-• La fête du Milieu de l'hiver jusqu'au 6 janvier, et des expéditions pour les compagnons restés au camp
-• Cinq nouveaux combos, le livre des combos et un camp qui grandit avec une forge, une cuisine et une tour de guet
-• De nouveaux chariots pour ta caravane et de plus gros lots d'huile dans la boutique
-• Des boutons plus grands, des combats plus clairs et beaucoup de nouvelles animations
+Nouveautés de la 1.2 : tout le jeu est redessiné
+• Tous les compagnons, créatures de la nuit et boss en pixel art plus grand et plus détaillé
+• De nouveaux décors de combat pour les trois régions
+• Des cartes redessinées où chaque village a son propre monument
+• Un nouveau camp, de nouveaux chariots et une icône pour chaque équipement
+• Des boutons et panneaux plus clairs, et une nouvelle icône d'app
 ```
 
 **Support URL**

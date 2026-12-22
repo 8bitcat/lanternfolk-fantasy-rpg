@@ -58,13 +58,12 @@ lanterna,avventura,tattica,strategia,eroi,animali,missione,squadra,retro,offline
 
 **What's New**
 ```
-Novità della 1.1:
-• La Costa di Brace: una terza regione con cinque nuovi villaggi, granchi di brace, meduse ardenti, troll delle alghe e il Serpente delle Maree
-• La Torre delle lanterne: sali un piano nuovo ogni giorno, con classifica Game Center
-• La Festa di Mezzinverno fino al 6 gennaio e spedizioni per i compagni che restano al campo
-• Cinque nuove combo, il libro delle combo e un campo che cresce con fucina, cucina e torre di vedetta
-• Nuovi carri per la tua carovana e confezioni di olio più grandi nel negozio
-• Pulsanti più grandi, battaglie più chiare e tante nuove animazioni
+Novità della 1.2: tutto il gioco ridisegnato
+• Tutti i compagni, le creature notturne e i boss in una pixel art nuova, più grande e dettagliata
+• Nuovi scenari di battaglia per le tre regioni
+• Mappe ridisegnate dove ogni villaggio ha il suo simbolo
+• Nuovo campo, nuovi carri e un'icona per ogni pezzo di equipaggiamento
+• Pulsanti e pannelli più chiari, e una nuova icona dell'app
 ```
 
 **Support URL**

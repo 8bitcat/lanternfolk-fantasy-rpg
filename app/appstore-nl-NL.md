@@ -58,13 +58,12 @@ lantaarn,gezellig,avontuur,tactiek,strategie,helden,dieren,quest,team,retro,offl
 
 **What's New**
 ```
-Nieuw in 1.1:
-• De Gloedkust: een derde gebied met vijf nieuwe dorpen, gloedkrabben, gloedkwallen, wiertrollen en de Getijdenslang
-• De Lantaarntoren: elke dag een nieuwe verdieping, met ranglijst in Game Center
-• Midwinterfeest tot 6 januari, en expedities voor metgezellen die in het kamp blijven
-• Vijf nieuwe combo's, het combo-boek en een kamp dat groeit met smidse, keuken en uitkijktoren
-• Nieuwe wagens voor je karavaan en grotere oliepakketten in de winkel
-• Grotere knoppen, duidelijkere gevechten en veel nieuwe animaties
+Nieuw in 1.2: het hele spel is opnieuw getekend
+• Alle metgezellen, nachtwezens en bazen in nieuwe, grotere en gedetailleerdere pixelart
+• Nieuwe gevechtsscènes voor alle drie de gebieden
+• Opnieuw getekende kaarten waarop elk dorp een eigen herkenningspunt heeft
+• Nieuw kamp, nieuwe wagens en een eigen pictogram voor elk uitrustingsstuk
+• Duidelijkere knoppen en vensters, en een nieuw app-pictogram
 ```
 
 **Support URL**

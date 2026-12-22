@@ -13,14 +13,14 @@ const MOSS = [0xb8e07a, 0x7ac74f, 0x58a03c, 0x3c7a30, 0x2a5a26];
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
 // natthimmel med sken: platta band och Bayer-övergångar, inga gradienter
-function natt(P, w, h, cx, cy, r, ground) {
+function natt(P, w, h, cx, cy, r, ground, varm = [NATT[4], NATT[3], 0x4a4660]) {
   P.rect(0, 0, w, h, NATT[5]);
   P.rect(0, Math.round(h * 0.45), w, h, NATT[4]);
   P.dither(0, Math.round(h * 0.38), w, Math.round(h * 0.07) + 1, NATT[5], NATT[4], 0.5);
   const rr = ARK.rng(w * 31 + h);
   for (let i = 0; i < w * h / 40; i++) { const x = Math.floor(rr() * w), y = Math.floor(rr() * h * 0.6); P.px(x, y, rr() < 0.3 ? LYKT[1] : NATT[1]); }
   // lyktans sken: tre platta ringar, varmast innerst
-  P.ellips(cx, cy, r, r, NATT[4]); P.ellips(cx, cy, Math.round(r * 0.78), Math.round(r * 0.78), NATT[3]); P.ellips(cx, cy, Math.round(r * 0.52), Math.round(r * 0.52), 0x4a4660);
+  P.ellips(cx, cy, r, r, varm[0]); P.ellips(cx, cy, Math.round(r * 0.78), Math.round(r * 0.78), varm[1]); P.ellips(cx, cy, Math.round(r * 0.52), Math.round(r * 0.52), varm[2]);
   // marken: mossa med ljus kant uppe
   P.rect(0, ground, w, h - ground, MOSS[4]); P.rect(0, ground, w, 1, MOSS[3]);
   if (h - ground > 12) { P.rect(0, ground + 8, w, h, 0x1e3a22); P.rect(0, ground + 20, w, h, NATT[5]); }
@@ -28,7 +28,7 @@ function natt(P, w, h, cx, cy, r, ground) {
 }
 function ikon() {
   const N = 64, P = ARK.Pix(N, N);
-  natt(P, N, N, 31, 34, 33, 55);
+  natt(P, N, N, 31, 34, 33, 55, [0x2a2f52, 0x4a4060, 0x8a5a4a]);   // varmare sken, så att ikonen syns på hemskärmen
   // månen
   P.ellips(53, 11, 6, 6, LYKT[1]); P.ellips(52, 10, 4, 4, LYKT[0]); P.rect(54, 13, 2, 2, LYKT[2]); P.rect(51, 8, 2, 1, LYKT[2]);
   const c = document.createElement('canvas'); c.width = N; c.height = N;

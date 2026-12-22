@@ -59,13 +59,12 @@ tanglung,santai,pengembaraan,taktik,strategi,wira,haiwan,pasukan,retro,offline,p
 
 **What's New**
 ```
-Baharu dalam 1.1:
-• Pantai Bara: wilayah ketiga dengan lima kampung baharu, ketam bara, obor-obor bara, troll rumpai laut dan Ular Pasang
-• Menara Pelita: naik satu tingkat baharu setiap hari, dengan papan pendahulu Game Center
-• Pesta Pertengahan Musim Sejuk hingga 6 Januari, dan ekspedisi untuk rakan yang tinggal di kem
-• Lima kombo baharu, buku kombo dan kem yang berkembang dengan bengkel, dapur dan menara tinjau
-• Kereta baharu untuk karavan anda dan pek minyak lebih besar di kedai
-• Butang lebih besar, pertempuran lebih jelas dan banyak animasi baharu
+Baharu dalam 1.2: seluruh permainan dilukis semula
+• Semua rakan, makhluk malam dan bos dengan seni piksel baharu yang lebih besar dan terperinci
+• Latar pertempuran baharu untuk ketiga-tiga wilayah
+• Peta yang dilukis semula, setiap kampung ada mercu tandanya sendiri
+• Kem baharu, kereta baharu dan ikon tersendiri untuk setiap kelengkapan
+• Butang dan panel lebih jelas, serta ikon aplikasi baharu
 ```
 
 **Support URL**

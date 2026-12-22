@@ -59,13 +59,12 @@ lentera,santai,petualangan,taktik,strategi,pahlawan,hewan,misi,tim,retro,offline
 
 **What's New**
 ```
-Baru di 1.1:
-• Pantai Bara: wilayah ketiga dengan lima desa baru, kepiting bara, ubur-ubur bara, troll rumput laut, dan Ular Pasang
-• Menara Lentera: naik satu lantai baru setiap hari, dengan papan peringkat Game Center
-• Festival Pertengahan Musim Dingin sampai 6 Januari, dan ekspedisi untuk teman yang tinggal di kemah
-• Lima kombo baru, buku kombo, dan kemah yang tumbuh dengan bengkel, dapur, dan menara pengintai
-• Gerobak baru untuk karavanmu dan paket minyak lebih besar di toko
-• Tombol lebih besar, pertarungan lebih jelas, dan banyak animasi baru
+Baru di 1.2: seluruh game digambar ulang
+• Semua teman, makhluk malam, dan bos dengan pixel art baru yang lebih besar dan lebih detail
+• Latar pertarungan baru untuk ketiga wilayah
+• Peta yang digambar ulang, setiap desa punya ciri khasnya sendiri
+• Kemah baru, gerobak baru, dan ikon tersendiri untuk setiap perlengkapan
+• Tombol dan panel lebih jelas, serta ikon aplikasi baru
 ```
 
 **Support URL**

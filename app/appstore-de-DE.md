@@ -58,13 +58,12 @@ laterne,gemütlich,abenteuer,taktik,strategie,helden,tiere,gruppe,quest,retro,of
 
 **What's New**
 ```
-Neu in 1.1:
-• Die Glutküste: eine dritte Region mit fünf neuen Dörfern, Glutkrabben, Glutquallen, Tangtrollen und der Gezeitenschlange
-• Der Laternenturm: jeden Tag eine neue Etage, mit Bestenliste im Game Center
-• Mittwinterfest bis zum 6. Januar und Expeditionen für Gefährten, die im Lager bleiben
-• Fünf neue Kombos, das Kombobuch und ein Lager, das mit Schmiede, Küche und Aussichtsturm wächst
-• Neue Wagen für deine Karawane und größere Ölpakete im Laden
-• Größere Knöpfe, klarere Kämpfe und viele neue Animationen
+Neu in 1.2: Das ganze Spiel ist neu gezeichnet
+• Alle Gefährten, Nachtwesen und Bosse in neuer, größerer und detaillierterer Pixelgrafik
+• Neue Kampfszenen für Düsterwald, Frosttal und Glutküste
+• Neu gezeichnete Karten, auf denen jedes Dorf sein eigenes Wahrzeichen hat
+• Neues Lager, neue Wagen und ein eigenes Symbol für jeden Ausrüstungsgegenstand
+• Klarere Knöpfe und Fenster und ein neues App-Symbol
 ```
 
 **Support URL**

@@ -58,13 +58,12 @@ farol,linterna,aventura,táctica,estrategia,héroes,animales,misión,equipo,retr
 
 **What's New**
 ```
-Novedades de la 1.1:
-• La Costa Ascua: una tercera región con cinco aldeas nuevas, cangrejos, medusas, troles de algas y la Serpiente de las Mareas
-• La Torre de faroles: sube un piso nuevo cada día, con clasificación en Game Center
-• Fiesta de Pleno Invierno hasta el 6 de enero y expediciones para los compañeros que se quedan en el campamento
-• Cinco combos nuevos, el libro de combos y un campamento que crece con forja, cocina y atalaya
-• Nuevos carros para tu caravana y packs de aceite más grandes en la tienda
-• Botones más grandes, combates más claros y muchas animaciones nuevas
+Novedades de la 1.2: todo el juego redibujado
+• Todos los compañeros, criaturas nocturnas y jefes con un pixel art nuevo, más grande y detallado
+• Nuevos escenarios de combate para las tres regiones
+• Mapas redibujados donde cada aldea tiene su propio monumento
+• Nuevo campamento, nuevos carros y un icono propio para cada pieza de equipo
+• Botones y paneles más claros, y un nuevo icono de la app
 ```
 
 **Support URL**

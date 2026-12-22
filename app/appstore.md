@@ -61,13 +61,12 @@ lykta,mysig,äventyr,taktik,strategi,hjälte,djur,uppdrag,retro,offline,rollspel
 
 **What's New** (only used from the first update on)
 ```
-Nytt i 1.1:
-• Glödkusten: en tredje region med fem nya byar, glödkrabbor, glödmaneter, tångtroll och Tidvattenormen
-• Lykttornet: klättra en ny våning varje dag, med topplista i Game Center
-• Midvinterfesten till 6 januari, och expeditioner för följeslagarna som stannar i lägret
-• Fem nya kombinationer, kombinationsboken och ett läger som växer med smedja, kök och utkikstorn
-• Nya vagnar till karavanen och större oljeköp i butiken
-• Större knappar, tydligare strider och många nya animationer
+Nytt i 1.2: hela spelet är omritat
+• Alla följeslagare, nattvarelser och bossar har ny, större och mer detaljerad pixelgrafik
+• Nya stridsscener för Mörkskogen, Frostdalen och Glödkusten
+• Omritade kartor där varje by har sitt eget landmärke
+• Nytt läger, nya vagnar och en egen ikon för varje utrustning
+• Tydligare knappar och paneler, och en ny appikon
 ```
 
 **Support URL**

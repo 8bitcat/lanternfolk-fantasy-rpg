@@ -59,13 +59,12 @@ lykt,koselig,eventyr,taktikk,strategi,helter,dyr,rollespill,lag,retro,offline,ka
 
 **What's New**
 ```
-Nytt i 1.1:
-• Glødkysten: et tredje område med fem nye landsbyer, glødkrabber, glødmaneter, tangtroll og Tidevannsormen
-• Lykttårnet: klatre en ny etasje hver dag, med toppliste i Game Center
-• Midtvinterfesten til 6. januar, og ekspedisjoner for følgesvenner som blir i leiren
-• Fem nye kombinasjoner, kombinasjonsboka og en leir som vokser med smie, kjøkken og utkikkstårn
-• Nye vogner til karavanen og større oljepakker i butikken
-• Større knapper, tydeligere kamper og mange nye animasjoner
+Nytt i 1.2: hele spillet er tegnet på nytt
+• Alle følgesvenner, nattskapninger og bosser har ny, større og mer detaljert pikselgrafikk
+• Nye kampscener for alle tre områdene
+• Nytegnede kart der hver landsby har sitt eget landemerke
+• Ny leir, nye vogner og et eget ikon for hvert utstyr
+• Tydeligere knapper og paneler, og et nytt appikon
 ```
 
 **Support URL**
