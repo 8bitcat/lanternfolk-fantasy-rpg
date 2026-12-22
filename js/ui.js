@@ -175,13 +175,14 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   const sank = nere ? lapp : 0;
   const top = y + sank;
 
-  rect(c, x + 1, y + h, w - 2, 1, PAL.skugga);
+  rect(c, x + 2, y + h, w - 4, 1, PAL.skugga);
   slab(c, x, top, w, h - sank, P.kant);
-  rect(c, x + 1, top + 1, w - 2, h - 2 - sank, P.kropp);
-  if (!nere) rect(c, x + 1, y + h - 1 - lapp, w - 2, lapp, P.lapp);
-  rect(c, x + 2, top + 1, w - 4, 1, P.list || P.ljus);
-  rect(c, x + 1, top + 2, 1, Math.max(1, h - 5 - lapp), P.ljus);
-  if (P.list && w > 8) { px(c, x + 1, top + 1, P.ljus); px(c, x + w - 2, top + 1, P.ljus); }
+  slab(c, x + 1, top + 1, w - 2, h - 2 - sank, nere ? P.kropp : P.lapp);
+  slab(c, x + 1, top + 1, w - 2, h - 2 - lapp, P.kropp);
+  // blank överkant: en ljus list och en glimt i vänstra hörnet
+  rect(c, x + 3, top + 1, w - 6, 1, P.list || P.ljus);
+  rect(c, x + 1, top + 3, 1, Math.max(1, h - 7 - lapp), P.ljus);
+  px(c, x + 2, top + 2, P.ljus); if (w > 20 && h > 14) { rect(c, x + 3, top + 2, 3, 1, P.ljus); px(c, x + w - 3, top + 2, P.ljus); }
 
   // innehållet: ikon (16) + 2 luft + text, centrerat ovanför läppen
   const ikonB = o.icon ? (label ? 18 : 16) : 0;

@@ -101,8 +101,9 @@ export function px(c, x, y, col) {
 }
 // platta med avfasade hörn: ett kryss av två rektanglar (används av paneler, knappar och bubblor)
 export function slab(c, x, y, w, h, col) {
-  rect(c, x + 1, y, w - 2, h, col);
-  rect(c, x, y + 1, w, h - 2, col);
+  if (w < 8 || h < 8) { rect(c, x + 1, y, w - 2, h, col); rect(c, x, y + 1, w, h - 2, col); return; }
+  // rundade hörn i två steg
+  rect(c, x + 2, y, w - 4, h, col); rect(c, x + 1, y + 1, w - 2, h - 2, col); rect(c, x, y + 2, w, h - 4, col);
 }
 
 // Fröfunktionerna måste ge exakt samma tal som förut: bildcacher och dagens frön bygger på dem.
@@ -168,24 +169,22 @@ function list(c, x, y, w, h, ljus, mork) {
 export function panel(c, x, y, w, h, kind = 'pap') {
   [x, y, w, h] = [x, y, w, h].map(Math.round);
   const S = SORTER[kind] || SORTER.pap;
-  rect(c, x + 1, y + h, w - 1, 1, PAL.skugga);
+  rect(c, x + 2, y + h, w - 3, 1, PAL.skugga);
   slab(c, x, y, w, h, S.kontur);
-  rect(c, x + 1, y + 1, w - 2, h - 2, S.kropp);
-  // ljus från vänster ovan, skugga längst ner
-  rect(c, x + 1, y + 1, w - 2, 1, S.ljus);
-  rect(c, x + 1, y + 2, 1, h - 4, S.ljus);
-  rect(c, x + 1, y + h - 3, w - 2, 2, S.mork);
-  // lyktguldet: en tunn list två punkter in, bara där den får plats utan att trängas
-  if (S.list && w > 14 && h > 12) list(c, x + 2, y + 2, w - 4, h - 4, S.listLjus, S.list);
-  if (S.prydnad && w > 30 && h > 24) {
-    // små vinklar i hörnen, pekar inåt
-    const hor = [[x + 3, y + 3, 1, 1], [x + w - 4, y + 3, -1, 1], [x + 3, y + h - 5, 1, -1], [x + w - 4, y + h - 5, -1, -1]];
-    for (const [hx, hy, ix, iy] of hor) {
-      px(c, hx, hy, S.prydnad);
-      px(c, hx + ix, hy, S.prydnad);
-      px(c, hx, hy + iy, S.prydnad);
-    }
+  if (S.list && w > 14 && h > 12) {
+    // en guldram mellan konturen och ytan: ljus uppe till vänster, mörk nere till höger, med en nit i varje hörn
+    slab(c, x + 1, y + 1, w - 2, h - 2, S.list);
+    rect(c, x + 3, y + 1, w - 6, 1, S.listLjus); rect(c, x + 1, y + 3, 1, h - 6, S.listLjus);
+    slab(c, x + 2, y + 2, w - 4, h - 4, S.mork);
+    rect(c, x + 3, y + 3, w - 6, h - 6, S.kropp);
+    rect(c, x + 3, y + 3, w - 6, 1, S.ljus); rect(c, x + 3, y + h - 4, w - 6, 1, S.mork);
+    if (w > 30 && h > 20) for (const [nx, ny] of [[x + 2, y + 2], [x + w - 4, y + 2], [x + 2, y + h - 4], [x + w - 4, y + h - 4]]) { rect(c, nx, ny, 2, 2, S.prydnad); px(c, nx, ny, PAL.lykt0); }
+    return;
   }
+  slab(c, x + 1, y + 1, w - 2, h - 2, S.kropp);
+  // ljus från vänster ovan, skugga längst ner
+  rect(c, x + 3, y + 1, w - 6, 1, S.ljus); rect(c, x + 1, y + 3, 1, h - 6, S.ljus); px(c, x + 2, y + 2, S.ljus);
+  rect(c, x + 3, y + h - 2, w - 6, 1, S.mork); rect(c, x + 2, y + h - 3, w - 4, 1, S.mork); rect(c, x + w - 2, y + 3, 1, h - 6, S.mork);
   if (S.adring) for (let ay = y + 6; ay < y + h - 3; ay += 6) rect(c, x + 2, ay, w - 4, 1, S.adring);
 }
 

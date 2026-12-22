@@ -201,5 +201,5 @@ export function foeSpr(kind, f = 0) {
   return c;
 }
 // ansiktsrutan i turordningen (18×15)
-const ANS = { wolf: [0, 1], wolf2: [0, 1], moth: [0, 7], moth2: [0, 7], golem: [6, 11], golem2: [6, 11], wisp: [5, 13], bat: [14, 2], ghost: [6, 5], stag: [3, 16], warden: [24, 13], giant: [24, 13], crab: [11, 2], jelly: [4, 7], kelp: [6, 6], serpent: [3, 7] };
+const ANS = { wolf: [0, 1], wolf2: [0, 1], moth: [0, 7], moth2: [0, 7], golem: [6, 11], golem2: [6, 11], wisp: [5, 13], bat: [14, 2], ghost: [6, 5], stag: [3, 16], warden: [24, 13], giant: [24, 13], crab: [11, 2], jelly: [4, 7], kelp: [6, 6], serpent: [9, 2] };
 export function foeFace(c, kind, x, y) { const [sx, sy] = ANS[kind] || [0, 0]; c.drawImage(foeSpr(kind, 0), sx, sy, 18, 15, Math.round(x), Math.round(y), 18, 15); }

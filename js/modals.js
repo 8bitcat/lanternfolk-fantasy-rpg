@@ -25,12 +25,32 @@ import { moreGames, loadMore, moreIcon, openStore } from './flerspel.js';
 export const M = {};
 const close = () => G.close();
 const itemName = (id) => L(ITEM[id].n);
+// en liten scen bakom figurer och byar: natthimmel med träd eller hav och mark längst ner
+function scenruta(c, x, y, w, h, region, boss = false) {
+  x = Math.round(x); y = Math.round(y);
+  rect(c, x, y, w, h, PAL.lykt4); rect(c, x + 1, y + 1, w - 2, h - 2, PAL.natt5);
+  const im = A.sceneBg(w, 0, region, boss); c.drawImage(im, 1, 142 - h, w - 2, h - 2, x + 1, y + 1, w - 2, h - 2);
+}
+// en bild till varje steg i «Så spelar du» och till dagens väg
+function howBild(c, x, y, w, h, ic) {
+  const fr = Math.floor(G.t * 2) % 2, m = Math.round(x + w / 2), g = y + h - 9;
+  scenruta(c, x, y, w, h, 0); c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
+  const hj = (id, hx, f, flip) => { shadow(c, hx, g + 1, 12, 2); A.heroAt(c, id, f ?? A.heroIdle(G.t, hx), hx, g, { flip, glow: fr }); };
+  const fi = (k, fx) => { const [fw, fh] = A.foeSize(k); shadow(c, fx, g + 1, Math.round(fw / 2.6), 2); blit(c, A.foeSpr(k, fr), fx - fw / 2, g - fh); };
+  if (ic === 'road' || ic === 'sun') { const wb = Math.floor(G.t * 5) % 2; shadow(c, m - 40, g + 1, 22, 2); blit(c, A.wagonSpr(wagon(), wb), m - 68, g - 38); blit(c, A.wagonGlow(wagon()), m - 38, g - 46); hj(S.party[0] || 'igel', m + 6, 4 + wb); if (ic === 'sun') fi('wolf', m + 62); }
+  else if (ic === 'sword') { hj('igel', m - 34, G.t % 1.6 < 0.4 ? 2 : 0); fi('wolf', m + 30); if (G.t % 1.6 < 0.24) blit(c, A.slagSpr(Math.floor((G.t % 1.6) / 0.06)), m + 2, g - 32); }
+  else if (ic === 'star') { hj('groda', m - 62); hj('igel', m - 24, G.t % 2 < 0.4 ? 2 : 0); fi('golem', m + 40); blit(c, A.slimeSpr(), m + 28, g - 42); text(c, '×2', m + 40, g - 53, { align: 'c', color: PAL.mossa, outline: PAL.natt5 }); }
+  else if (ic === 'village') { blit(c, A.glowSpr(34, fr), m - 36, g - 26); blit(c, A.villageSpr(true, false, fr, 2), m - A.BYX, g - A.BYY); }
+  else if (ic === 'tent') { blit(c, A.tentSpr(0), m - 66, g - 38); blit(c, A.fireSpr(Math.floor(G.t * 8) % 4), m - 15, g - 26); hj('uggla', m + 32, undefined, true); }
+  else { blit(c, A.glowSpr(26, fr), m - 28, g - 24); blit(c, A.chestSpr(true), m - 17, g - 28); }
+  c.restore();
+}
 const slotName = (s) => (s === 'w' ? L(['Weapon', 'Vapen']) : L(['Charm', 'Amulett']));
 const itemBonus = (it) => (it.s === 'w' ? L(['+{0} attack', '+{0} anfall'], it.p) : L(['+{0} health', '+{0} liv'], it.p));
 
 // ---------- p6: karavanens utseende (tryck på vagnen i Lägret) ----------
 M.look = (c) => {
-  const list = WAGONS.filter((k) => k === 'bas' || ownsWagon(k) || hasProduct(k)), rowH = 46;
+  const list = WAGONS.filter((k) => k === 'bas' || ownsWagon(k) || hasProduct(k)), rowH = 52;
   const r = modal(c, 222, 52 + list.length * rowH, L(['Caravan looks', 'Karavanens utseende']), close, 'night');
   let y = r.y + 2;
   y += para(c, L(['Looks only. The wagon rolls on the map and stands in the Camp.', 'Bara utseende. Vagnen rullar på kartan och står i Lägret.']), r.x, y, r.w, { align: 'c', color: PAL.natt0 }) * LINE + 6;
@@ -38,11 +58,11 @@ M.look = (c) => {
   list.forEach((k) => {
     const own = ownsWagon(k), on = cur === k, name = k === 'bas' ? L(WAGON_BAS) : L(PRODUCTS[k].n);
     panel(c, r.x, y, r.w, rowH - 4, on ? 'gold' : 'dark');
-    shadow(c, r.x + 21, y + 34, 14, 2);
-    blit(c, A.wagonSpr(k, on ? fr : 0), r.x + 4, y + 10);
-    text(c, fit(name, r.w - 112), r.x + 42, y + 8, { color: on ? PAL.natt5 : PAL.lykt1 });
-    text(c, fit(on ? L(['In use', 'I bruk']) : own ? L(['Yours', 'Din']) : L(['Looks only', 'Bara utseende']), r.w - 112), r.x + 42, y + 21, { color: on ? PAL.ink2 : PAL.natt0 });
-    const bx = r.x + r.w - 66, by = y + 9;
+    shadow(c, r.x + 26, y + 41, 21, 2);
+    blit(c, A.wagonSpr(k, on ? fr : 0), r.x + 2, y + 3);
+    text(c, fit(name, r.w - 126), r.x + 58, y + 11, { color: on ? PAL.natt5 : PAL.lykt1 });
+    text(c, fit(on ? L(['In use', 'I bruk']) : own ? L(['Yours', 'Din']) : L(['Looks only', 'Bara utseende']), r.w - 126), r.x + 58, y + 24, { color: on ? PAL.ink2 : PAL.natt0 });
+    const bx = r.x + r.w - 66, by = y + 12;
     if (on) A.icon(c, 'check', bx + 22, by + 4);
     else if (own) button(c, bx, by, 60, 24, L(['Use', 'Använd']), () => { if (useWagon(k)) { play('gift'); G.st8('vagn_byt_' + k); } }, { kind: 'go' });
     else button(c, bx, by, 60, 24, priceText(k), async () => { if ((await doBuy(k, 'vagn')) === 'ok') G.close(); }, { kind: 'gold' });
@@ -57,16 +77,17 @@ M.hero = (c) => {
   if (!h) { close(); return; }
   const r = modal(c, 224, 372, heroName(id), close, 'night');
   const s = stat(id), inP = S.party.includes(id);
-  const off = scroll(c, 'hero', r.x - 4, r.y, r.w + 8, r.h - 28, 400);
+  const off = scroll(c, 'hero', r.x - 4, r.y, r.w + 8, r.h - 28, 412);
   let y = r.y + 2 - off;
-  rect(c, r.x, y, 32, 32, PAL.natt5); rect(c, r.x + 1, y + 1, 30, 30, PAL.natt3);
+  rect(c, r.x, y, 50, 46, PAL.lykt4); rect(c, r.x + 1, y + 1, 48, 44, PAL.natt5); c.drawImage(A.nattBg(46, 42), r.x + 2, y + 2); rect(c, r.x + 2, y + 38, 46, 6, PAL.gras4);
   const la = G.lvlFx?.id === id ? G.t - G.lvlFx.t0 : 9, hop = la < 0.5 ? Math.round(Math.sin((la / 0.5) * Math.PI) * 5) : 0;
-  shadow(c, r.x + 16, y + 29, 7, 1); blit(c, A.heroSpr(id, Math.floor(G.t * 1.5) % 2), r.x + 6, y + 5 - hop);
-  if (la < 0.9) for (let s2 = 0; s2 < 4; s2++) blit(c, A.starSpr(s2 % 2), r.x + 2 + s2 * 8, y + Math.round(la * 28) - s2 * 2);
-  text(c, L(H0.role), r.x + 38, y + 1, { color: PAL.lykt2 });
-  text(c, L(['Level {0}', 'Nivå {0}'], h.lvl) + (h.lvl >= MAX_LV ? ' (max)' : ''), r.x + 38, y + 12, { color: PAL.lykt1 });
-  text(c, `${L(['HP', 'Liv'])} ${s.hp} · ${L(['ATK', 'Anf'])} ${s.atk} · ${L(['DEF', 'Förs'])} ${s.def}`, r.x + 38, y + 23, { color: PAL.natt0 });
-  y += 38;
+  shadow(c, r.x + 24, y + 42, 12, 1); c.save(); c.beginPath(); c.rect(r.x + 1, y + 1, 48, 44); c.clip(); A.heroAt(c, id, A.heroIdle(G.t), r.x + 22, y + 42 - hop, { glow: 0 }); c.restore();
+  if (la < 0.9) for (let s2 = 0; s2 < 4; s2++) blit(c, A.starSpr(s2 % 2), r.x + 2 + s2 * 11, y + Math.round(la * 38) - s2 * 2);
+  text(c, L(H0.role), r.x + 56, y + 1, { color: PAL.lykt2 });
+  text(c, L(['Level {0}', 'Nivå {0}'], h.lvl) + (h.lvl >= MAX_LV ? ' (max)' : ''), r.x + 56, y + 12, { color: PAL.lykt1 });
+  text(c, `${L(['HP', 'Liv'])} ${s.hp} · ${L(['ATK', 'Anf'])} ${s.atk}`, r.x + 56, y + 23, { color: PAL.natt0 });
+  text(c, `${L(['DEF', 'Förs'])} ${s.def}`, r.x + 56, y + 34, { color: PAL.natt0 });
+  y += 51;
   const cost = upCost(h.lvl), bw = Math.floor((r.w - 6) / 2);
   // u4: knappen säger vad den gör: «Höj till nivå 8» och priset under
   const upMax = h.lvl >= MAX_LV, upOk = !upMax && S.oil >= cost;
@@ -90,7 +111,7 @@ M.hero = (c) => {
   for (const slot of ['w', 'c']) {
     const cur = h[slot] && ITEM[h[slot]];
     panel(c, r.x, y, r.w, 26, 'dark');
-    A.icon(c, A.SLOT_ICON[slot], r.x + 3, y + 5);
+    A.icon(c, cur ? cur.id : A.SLOT_ICON[slot], r.x + 3, y + 5, cur ? {} : { alpha: 0.4 });
     // u4: raden ser ut som en knapp: «Byt →» i högerkanten
     const sw = L(['Change', 'Byt']) + ' →', swW = textW(sw);
     text(c, fit(cur ? `${itemName(cur.id)} (${itemBonus(cur)})` : `${slotName(slot)}: ${L(['empty', 'tomt'])}`, r.w - 34 - swW), r.x + 22, y + 9, { color: cur ? PAL.lykt1 : PAL.natt0 });
@@ -138,7 +159,7 @@ M.items = (c) => {
   list.sort((a, b) => ITEM[b].p - ITEM[a].p).forEach((x, i) => {
     const it = ITEM[x], yy = y + i * 30 - off, better = !cur || it.p > cur.p;
     panel(c, r.x, yy, r.w, 27, better ? 'gold' : 'dark');
-    A.icon(c, A.SLOT_ICON[slot], r.x + 3, yy + 3);
+    A.icon(c, x, r.x + 3, yy + 5);
     text(c, fit(itemName(x), r.w - 90), r.x + 22, yy + 3, { color: better ? PAL.natt5 : PAL.lykt1 });
     text(c, itemBonus(it), r.x + 22, yy + 12, { color: better ? PAL.ink2 : PAL.natt0 });
     button(c, r.x + r.w - 52, yy + 2, 48, 23, L(['Equip', 'Ta på']), () => { if (equip(id, x)) { play('equip'); close(); } }, { kind: 'go' });
@@ -170,13 +191,13 @@ M.swap = (c) => {
 // ---------- byn ----------
 M.village = (c) => {
   const k = G.mdata.k, v = VILLAGES[k];
-  const r = modal(c, 220, 340, vName(k), close, 'night');
+  const r = modal(c, 220, 206 + shopItems(k).length * 27, vName(k), close, 'night');
   let y = r.y + 2;
-  rect(c, r.x, y, r.w, 40, PAL.natt4);
+  scenruta(c, r.x, y, r.w, 54, v.r);
   const fr = Math.floor(G.t * 2) % 2;
-  blit(c, A.glowSpr(22, fr), r.x + r.w / 2 - 23, y + 22);
-  blit(c, A.villageSpr(true, false, fr), r.x + r.w / 2 - 15, y + 10);
-  y += 46;
+  c.save(); c.beginPath(); c.rect(r.x + 1, y + 1, r.w - 2, 52); c.clip(); blit(c, A.glowSpr(34, fr), r.x + r.w / 2 - 36, y + 24); c.restore();
+  blit(c, A.villageSpr(true, false, fr, k), r.x + r.w / 2 - A.BYX, y + 8);
+  y += 60;
   para(c, k === 0 ? L(['Your home village. The camp lantern burns here, and every road starts from it.', 'Din hemby. Här brinner lägrets lykta, och alla vägar börjar här.']) : L(['The big lantern burns again, and the villagers have opened their shop.', 'Den stora lyktan brinner igen, och byborna har öppnat sin affär.']), r.x, y, r.w, { color: PAL.natt0 });
   y += 26;
   text(c, L(['Shop', 'Affären']), r.x, y, { color: PAL.lykt1 });
@@ -184,7 +205,7 @@ M.village = (c) => {
   for (const id of shopItems(k)) {
     const it = ITEM[id], cost = itemCost(it);
     panel(c, r.x, y, r.w, 24, 'dark');
-    A.icon(c, A.SLOT_ICON[it.s], r.x + 3, y + 4);
+    A.icon(c, id, r.x + 3, y + 4);
     text(c, fit(itemName(id), r.w - 100), r.x + 22, y + 3, { color: PAL.lykt1 });
     text(c, itemBonus(it), r.x + 22, y + 13, { color: PAL.natt0 });
     button(c, r.x + r.w - 66, y + 3, 62, 18, fmtN(cost), () => { if (buyItem(id)) { play('coins'); say1(L(['Bought! Give it to a companion in the Camp.', 'Köpt! Ge den till en följeslagare i Lägret.'])); } }, { kind: 'go', icon: 'oil', disabled: S.oil < cost, onDisabled: () => say1(L(['Not enough oil.', 'Inte tillräckligt med olja.']), 'bad') });
@@ -204,10 +225,10 @@ M.win = (c) => {
   const it = d.drop && ITEM[d.drop], slot = it && (it.s === 'w' ? 'w' : 'c');
   const getter = it && !d.given && S.inv.includes(d.drop) ? ids.map((id) => ({ id, p: ITEM[S.heroes[id][slot]]?.p ?? -1 })).filter((q) => q.p < it.p).sort((p, q) => p.p - q.p)[0] : null;
   const showHp = d.hp && d.left > 0;
-  const r = modal(c, 214, 130 + (it ? 14 : 0) + (getter ? 28 : 0) + (showHp ? 16 + ids.length * 12 : 0), L(['Victory!', 'Seger!']), null, 'night');
+  const r = modal(c, 214, 142 + (it ? 14 : 0) + (getter ? 28 : 0) + (showHp ? 16 + ids.length * 12 : 0), L(['Victory!', 'Seger!']), null, 'night');
   const fr = Math.floor(G.t * 3) % 2;
-  blit(c, A.chestSpr(true), r.x + r.w / 2 - 10, r.y + 4 - fr);
-  let y = r.y + 26;
+  blit(c, A.glowSpr(26, fr), r.x + r.w / 2 - 28, r.y + 8); blit(c, A.chestSpr(true), r.x + r.w / 2 - 17, r.y + 5 - fr);
+  let y = r.y + 38;
   const age = G.t - (d.t0 ??= G.t);
   // a6: olja flyger ur kistan till talet
   for (let k = 0; k < 5; k++) { const p = Math.max(0, Math.min(1, (age - k * 0.07) / 0.45)); if (p > 0 && p < 1) blit(c, A.starSpr(0), Math.round(r.x + r.w / 2 - 2 + (k - 2) * 8 * p), Math.round(r.y + 10 + 18 * p - Math.sin(p * Math.PI) * 14)); }
@@ -239,12 +260,13 @@ M.win = (c) => {
 };
 M.lit = (c) => {
   const d = G.mdata, age = G.t - (d.t0 ??= G.t);
-  const r = modal(c, 214, 236, L(['A lantern is lit!', 'En lykta är tänd!']), null, 'night');
+  const r = modal(c, 214, 200, L(['A lantern is lit!', 'En lykta är tänd!']), null, 'night');
   const fr = Math.floor(G.t * 2) % 2, on = age > 0.7;
   if (on && !d.snd) { d.snd = 1; play('village_lit'); }
-  rect(c, r.x, r.y + 2, r.w, 58, PAL.natt4);
-  if (on) blit(c, A.glowSpr(Math.min(30, 10 + Math.round((age - 0.7) * 40)), fr), r.x + r.w / 2 - Math.min(30, 10 + Math.round((age - 0.7) * 40)) - 1, r.y + 32);
-  blit(c, A.villageSpr(on, false, fr), r.x + r.w / 2 - 15, r.y + 24);
+  scenruta(c, r.x, r.y + 2, r.w, 58, VILLAGES[d.k].r);
+  const gr = Math.min(40, 10 + Math.round((age - 0.7) * 50));
+  if (on) { c.save(); c.beginPath(); c.rect(r.x + 1, r.y + 3, r.w - 2, 56); c.clip(); blit(c, A.glowSpr(gr, fr), r.x + r.w / 2 - gr - 2, r.y + 44 - Math.round(gr * 0.65)); c.restore(); }
+  blit(c, A.villageSpr(on, false, fr, d.k), r.x + r.w / 2 - A.BYX, r.y + 14);
   if (on) for (let i = 0; i < 6; i++) { const a = G.t * 1.5 + i; blit(c, A.starSpr(i % 2), r.x + r.w / 2 + Math.cos(a) * 34, r.y + 30 + Math.sin(a * 1.3) * 14); }
   let y = r.y + 66;
   text(c, L(['{0} shines again!', '{0} lyser igen!'], vName(d.k)), r.x + r.w / 2, y, { align: 'c', color: PAL.lykt1 });
@@ -257,11 +279,11 @@ M.lit = (c) => {
 M.recruit = (c) => {
   const id = G.mdata.id;
   const abH = HEROES[id].ab.reduce((t, a) => t + wrap(`${L(a.n)}: ${L(a.d)}`, 190).length * LINE, 0);
-  const r = modal(c, 206, 138 + abH, L(['New companion!', 'Ny följeslagare!']), null, 'night');
-  rect(c, r.x + r.w / 2 - 20, r.y + 2, 40, 36, PAL.natt4);
-  shadow(c, r.x + r.w / 2, r.y + 34, 8, 1); blit(c, A.heroSpr(id, Math.floor(G.t * 2) % 2), r.x + r.w / 2 - 10, r.y + 10);
-  text(c, `${heroName(id)}, ${L(HEROES[id].role)}`, r.x + r.w / 2, r.y + 44, { align: 'c', color: PAL.lykt1 });
-  let y = r.y + 58;
+  const r = modal(c, 206, 152 + abH, L(['New companion!', 'Ny följeslagare!']), null, 'night');
+  scenruta(c, r.x, r.y + 2, r.w, 50, HEROES[id].tag === 'tank' && id === 'isbjorn' || id === 'snohare' ? 1 : 0);
+  shadow(c, r.x + r.w / 2, r.y + 48, 13, 2); A.heroAt(c, id, G.t % 3 > 2.5 ? 2 : A.heroIdle(G.t), r.x + r.w / 2 - 3, r.y + 47, { glow: Math.floor(G.t * 2) % 2 });
+  text(c, `${heroName(id)}, ${L(HEROES[id].role)}`, r.x + r.w / 2, r.y + 57, { align: 'c', color: PAL.lykt1 });
+  let y = r.y + 71;
   for (const a of HEROES[id].ab) { y += para(c, `${L(a.n)}: ${L(a.d)}`, r.x, y, r.w, { color: PAL.natt0 }) * LINE; }
   const inP = S.party.includes(id);
   para(c, inP ? L(['Joined the party.', 'Gick med i gruppen.']) : L(['Waits at camp, or take them along now.', 'Väntar i lägret, eller ta med hen nu.']), r.x, y + 4, r.w, { color: PAL.mossa, align: 'c' });
@@ -316,20 +338,20 @@ M.needOil = (c) => {
 
 // ---------- s5: lägret växer ----------
 M.build = (c) => {
-  const r = modal(c, 222, 300, L(['The camp grows', 'Lägret växer']), close, 'night');
+  const r = modal(c, 222, 262, L(['The camp grows', 'Lägret växer']), close, 'night');
   let y = r.y + 2;
   y += para(c, buildOpen() ? L(['Build with lantern oil. Each building has three levels and helps the whole caravan.', 'Bygg med lyktolja. Varje byggnad har tre nivåer och hjälper hela karavanen.']) : L(['Light {0} villages to start building.', 'Tänd {0} byar så kan du börja bygga.'], BUILD_LIT), r.x, y, r.w, { color: PAL.natt0, align: 'c' }) * LINE + 4;
   BUILD_ORDER.forEach((k) => {
     const b = BUILD[k], lv = buildLv(k), cost = buildCost(k), max = cost == null, can = buildOpen() && !max && S.oil >= cost;
     panel(c, r.x, y, r.w, 62, lv ? 'gold' : 'dark');
     const ink = lv ? PAL.natt5 : PAL.lykt1, ink2 = lv ? PAL.ink2 : PAL.natt0;
-    const im = A.buildSpr(k, Math.max(1, lv)), sc0 = Math.min(1, 40 / im.height);
-    c.save(); if (!lv) c.globalAlpha = 0.45; c.drawImage(im, r.x + 4, y + 4 + Math.round(40 - im.height * sc0), Math.round(im.width * sc0), Math.round(im.height * sc0)); c.restore();
-    text(c, fit(L(b.n), r.w - 90), r.x + 42, y + 5, { color: ink });
+    const im = A.buildSpr(k, Math.max(1, lv)), sy = Math.max(0, Math.min(im.height - 56, 4)), sh = Math.min(im.height, 56);
+    c.save(); if (!lv) c.globalAlpha = 0.45; c.drawImage(im, 0, sy, im.width, sh, r.x + 3 + Math.round((46 - im.width) / 2), y + 58 - sh, im.width, sh); c.restore();
+    text(c, fit(L(b.n), r.w - 84), r.x + 53, y + 5, { color: ink });
     for (let i = 0; i < 3; i++) rect(c, r.x + r.w - 26 + i * 7, y + 7, 5, 4, i < lv ? PAL.mossa : lv ? PAL.pap3 : PAL.natt2);
     const pct = (n) => Math.round(n * b.per * 100);
-    text(c, fit(lv ? L(b.eff, pct(lv)) + (max ? '' : `  → ${pct(lv + 1)} %`) : L(b.eff, pct(1)), r.w - 46), r.x + 42, y + 16, { color: ink2 });
-    const bx = r.x + 42, bw = r.w - 48;
+    text(c, fit(lv ? L(b.eff, pct(lv)) + (max ? '' : `  → ${pct(lv + 1)} %`) : L(b.eff, pct(1)), r.w - 57), r.x + 53, y + 16, { color: ink2 });
+    const bx = r.x + 53, bw = r.w - 58;
     if (max) text(c, L(['Fully built!', 'Färdigbyggd!']), bx + bw / 2, y + 40, { align: 'c', color: PAL.gras4 });
     else {
       button(c, bx, y + 30, bw, 26, fit(`${lv ? L(['Raise to level {0}', 'Höj till nivå {0}'], lv + 1) : L(['Build', 'Bygg'])} · ${fmtN(cost)} ${L(['oil', 'olja'])}`, bw - 8), () => {
@@ -346,7 +368,7 @@ M.build = (c) => {
 // ---------- s2: expeditioner ----------
 M.exped = (c) => {
   const ids = ownedHeroes().filter((id) => !S.party.includes(id) || onExped(id));
-  const r = modal(c, 222, 400, L(['Expeditions', 'Expeditioner']), close, 'night');
+  const r = modal(c, 222, Math.min(400, 116 + Math.max(1, ids.length) * 52), L(['Expeditions', 'Expeditioner']), close, 'night');
   let y = r.y + 2;
   y += para(c, L(['Companions who stay in camp can go out. 4 and 8 hours also bring back gear.', 'Följeslagare som stannar i lägret kan gå ut. 4 och 8 timmar ger också utrustning.']), r.x, y, r.w, { color: PAL.natt0, align: 'c' }) * LINE + 4;
   if (!ids.length) para(c, L(['Everyone is in the party. Companions you leave in camp can go on expeditions.', 'Alla är med i gruppen. Följeslagare du lämnar i lägret kan gå på expedition.']), r.x, y + 10, r.w, { color: PAL.lykt1, align: 'c' });
@@ -370,7 +392,7 @@ M.exped = (c) => {
       const p = 1 - expedLeft(id) / (e.h * 3600e3);
       rect(c, r.x + 6, yy + 31, r.w - 12, 6, PAL.natt4); rect(c, r.x + 6, yy + 31, Math.round((r.w - 12) * p), 6, PAL.lykt2);
       const wx = r.x + 6 + Math.round((r.w - 20) * p);
-      blit(c, A.heroSpr(id, Math.floor(G.t * 4) % 2), wx - 6, yy + 18);
+      blit(c, A.miniSpr(id, Math.floor(G.t * 4) % 2), Math.min(r.x + r.w - 24, wx - 8), yy + 14);
     } else {
       text(c, fit(L(['Choose how long:', 'Välj hur länge:']), r.w - 30), r.x + 25, yy + 14, { color: PAL.natt0 });
       const bw = Math.floor((r.w - 12 - 8) / 3);
@@ -440,10 +462,10 @@ M.gift = (c) => {
 // ---------- dagens väg och veckans jätte ----------
 M.daily = (c) => {
   const d = dailyRoad();
-  const r = modal(c, 210, 200, L(['Daily road', 'Dagens väg']), close, 'night');
-  A.icon(c, 'sun', r.x + r.w / 2 - 8, r.y + 2);
-  para(c, L(['A new road with random night creatures every day. Win all 3 battles for a bonus: 300 oil, a potion and maybe gear.', 'En ny väg med slumpade nattvarelser varje dag. Vinn alla 3 möten för en bonus: 300 olja, en dryck och kanske utrustning.']), r.x, r.y + 22, r.w, { color: PAL.lykt1, align: 'c' });
-  text(c, d.done ? L(['Done today. A new road opens at midnight.', 'Klar i dag. En ny väg öppnar vid midnatt.']) : L(['Battle {0} of 3', 'Möte {0} av 3'], d.fight + 1), r.x + r.w / 2, r.y + 90, { align: 'c', color: d.done ? PAL.mossa : PAL.natt0 });
+  const r = modal(c, 210, 236, L(['Daily road', 'Dagens väg']), close, 'night');
+  howBild(c, r.x, r.y + 2, r.w, 62, 'sun');
+  para(c, L(['A new road with random night creatures every day. Win all 3 battles for a bonus: 300 oil, a potion and maybe gear.', 'En ny väg med slumpade nattvarelser varje dag. Vinn alla 3 möten för en bonus: 300 olja, en dryck och kanske utrustning.']), r.x, r.y + 71, r.w, { color: PAL.lykt1, align: 'c' });
+  text(c, d.done ? L(['Done today. A new road opens at midnight.', 'Klar i dag. En ny väg öppnar vid midnatt.']) : L(['Battle {0} of 3', 'Möte {0} av 3'], d.fight + 1), r.x + r.w / 2, r.y + r.h - 40, { align: 'c', color: d.done ? PAL.mossa : PAL.natt0 });
   button(c, r.x + 20, r.y + r.h - 24, r.w - 40, 22, d.fight ? L(['Go on', 'Fortsätt']) : L(['Go!', 'Gå!']), () => { close(); G.goDaily?.(); }, { kind: 'go', icon: 'road', disabled: !dailyOpen(), quiet: !dailyOpen() });
 };
 // ---------- s1: Lykttornet ----------
@@ -451,20 +473,22 @@ M.tower = (c) => {
   const t = tower(), next = t.floor + 1, ready = towerReady();
   const r = modal(c, 214, 300, L(['Lantern Tower', 'Lykttornet']), close, 'night');
   // tornet: våningar staplade uppåt, den klarade lyser och nästa blinkar
-  const tw = 46, fh = 12, show = 7, base = Math.max(1, next - 3), tx = r.x + 8, ty = r.y + 4;
+  const tw = 50, fh = 14, show = 6, base = Math.max(1, next - 3), tx = r.x + 8, ty = r.y + 20;
+  scenruta(c, r.x, r.y + 2, tw + 16, show * fh + 24, 0);
   for (let i = 0; i < show; i++) {
-    const fl = base + i, fy = ty + (show - 1 - i) * fh, done = fl <= t.floor, cur = fl === next;
-    rect(c, tx, fy, tw, fh - 1, done ? PAL.sten1 : PAL.natt3); rect(c, tx, fy, tw, 1, done ? PAL.sten0 : PAL.natt2);
-    rect(c, tx + 6, fy + 3, 5, 5, done ? PAL.lykt2 : cur && Math.floor(G.t * 3) % 2 ? PAL.lykt3 : PAL.natt5);
-    rect(c, tx + tw - 11, fy + 3, 5, 5, done ? PAL.lykt2 : PAL.natt5);
-    text(c, String(fl), tx + tw / 2, fy + 2, { align: 'c', color: done ? PAL.natt5 : cur ? PAL.lykt1 : PAL.natt1 });
+    const fl = base + i, fy = ty + (show - 1 - i) * fh, done = fl <= t.floor, cur = fl === next, [a0, b0, c0, d0] = done ? [PAL.sten0, PAL.sten1, PAL.sten2, PAL.sten3] : [PAL.natt1, PAL.natt2, PAL.natt3, PAL.natt4];
+    rect(c, tx, fy, tw, fh, PAL.kontur); rect(c, tx + 1, fy, tw - 2, fh - 1, b0); rect(c, tx + 1, fy, 3, fh - 1, a0); rect(c, tx + tw - 5, fy, 4, fh - 1, c0);
+    rect(c, tx - 1, fy, tw + 2, 2, a0); rect(c, tx - 1, fy + 2, tw + 2, 1, d0);
+    for (const [bx, by] of [[17, 5], [29, 9], [6, 11], [38, 11]]) rect(c, tx + bx, fy + by, 4, 1, c0);
+    for (const wx of [tx + 6, tx + tw - 13]) { const on = done || (cur && Math.floor(G.t * 3) % 2); rect(c, wx, fy + 4, 7, 8, PAL.kontur); rect(c, wx + 1, fy + 5, 5, 7, on ? PAL.lykt3 : PAL.natt5); if (on) rect(c, wx + 2, fy + 6, 2, 4, PAL.lykt1); }
+    text(c, String(fl), tx + tw / 2, fy + 4, { align: 'c', color: done ? PAL.natt5 : cur ? PAL.lykt1 : PAL.natt0 });
   }
-  for (let i = 0; i < 6; i++) rect(c, tx - 2 + i, ty - 6 + i, tw + 4 - i * 2, 1, PAL.rod2);
-  const px = tx + tw + 8, pw = r.w - tw - 16;
+  for (let i = 0; i < 12; i++) { const bw = Math.round(6 + (tw + 6 - 6) * (i / 11)); rect(c, tx + tw / 2 - bw / 2, ty - 12 + i, bw, 1, i === 11 ? PAL.rod3 : i % 4 === 3 ? PAL.rod2 : PAL.rod1); rect(c, tx + tw / 2 - bw / 2, ty - 12 + i, Math.max(1, bw * 0.3), 1, i % 4 === 3 ? PAL.rod1 : PAL.rod0); }
+  const px = tx + tw + 16, pw = r.w - tw - 24;
   text(c, L(['Highest floor', 'Högsta våningen']), px, r.y + 6, { color: PAL.natt0 });
   text(c, String(t.floor), px, r.y + 17, { color: PAL.lykt1, scale: 2 });
   para(c, L(['A new floor every day you clear one. Every fifth floor has a boss and gear. Game Center counts the highest floor.', 'En ny våning varje dag du klarar en. Var femte våning har en boss och utrustning. Game Center räknar den högsta våningen.']), px, r.y + 40, pw, { color: PAL.natt0 });
-  let y = ty + show * fh + 8;
+  let y = ty + show * fh + 12;
   panel(c, r.x, y, r.w, 34, 'dark');
   text(c, fit(L(['Floor {0} · level {1}', 'Våning {0} · nivå {1}'], next, towerLevel(next)) + (next % 5 === 0 ? ' · ' + L(['boss!', 'boss!']) : ''), r.w - 10), r.x + 6, y + 5, { color: next % 5 === 0 ? PAL.rod0 : PAL.lykt1 });
   text(c, fit(L(['Reward: +{0} oil', 'Belöning: +{0} olja'], towerOil(next)) + (next % 5 === 0 ? ' + ' + L(['gear', 'utrustning']) : ''), r.w - 10), r.x + 6, y + 18, { color: PAL.natt0 });
@@ -476,11 +500,11 @@ M.tower = (c) => {
 };
 M.giant = (c) => {
   const g = giantState();
-  const r = modal(c, 210, 220, L(['The Night Giant', 'Nattjätten']), close, 'night');
-  rect(c, r.x + r.w / 2 - 24, r.y + 2, 48, 54, PAL.natt4);
-  blit(c, A.foeSpr('giant', Math.floor(G.t * 2) % 2), r.x + r.w / 2 - 21, r.y + 4);
-  para(c, L(['A giant shared by every caravan this week. Try once a day. Beat it for 800 oil. The leaderboard counts your longest run of wins without a loss.', 'En jätte som alla karavaner möter den här veckan. Försök en gång om dagen. Besegra den för 800 olja. Topplistan räknar din längsta svit av segrar utan förlust.']), r.x, r.y + 62, r.w, { color: PAL.lykt1, align: 'c' });
-  text(c, L(['Best run: {0} wins', 'Bästa svit: {0} segrar'], S.stats.bestRow), r.x + r.w / 2, r.y + 130, { align: 'c', color: PAL.natt0 });
+  const r = modal(c, 210, 252, L(['The Night Giant', 'Nattjätten']), close, 'night');
+  scenruta(c, r.x, r.y + 2, r.w, 88, 0, true); shadow(c, r.x + r.w / 2, r.y + 86, 30, 2);
+  blit(c, A.foeSpr('giant', Math.floor(G.t * 1.6) % 2), r.x + r.w / 2 - 38, r.y + 8);
+  para(c, L(['A giant shared by every caravan this week. Try once a day. Beat it for 800 oil. The leaderboard counts your longest run of wins without a loss.', 'En jätte som alla karavaner möter den här veckan. Försök en gång om dagen. Besegra den för 800 olja. Topplistan räknar din längsta svit av segrar utan förlust.']), r.x, r.y + 95, r.w, { color: PAL.lykt1, align: 'c' });
+  text(c, L(['Best run: {0} wins', 'Bästa svit: {0} segrar'], S.stats.bestRow), r.x + r.w / 2, r.y + 163, { align: 'c', color: PAL.natt0 });
   button(c, r.x + 20, r.y + r.h - 24, r.w - 40, 22, g.done ? L(['Beaten this week!', 'Besegrad den här veckan!']) : giantOpen() ? L(['Challenge', 'Utmana']) : L(['Come back tomorrow', 'Kom tillbaka i morgon']), () => { close(); G.goGiant?.(); }, { kind: 'red', icon: 'giant', disabled: !giantOpen(), quiet: !giantOpen() });
 };
 
@@ -488,36 +512,36 @@ M.giant = (c) => {
 const SHOP_ICON = { startkaravan: 'owl', lyktsmed: 'lantern', frostpaket: 'snow', allt: 'crown', olja: 'oil' };
 M.offer = (c) => {
   const k = G.mdata.k;
-  const r = modal(c, 214, 232, productName(k), close, 'gold');
+  const r = modal(c, 214, 248, productName(k), close, 'gold');
   // u6: visa vad man får i stället för samma mening två gånger
   const fr = Math.floor(G.t * 2) % 2, mid = r.x + r.w / 2;
   let y = r.y + 2;
-  rect(c, r.x, y, r.w, 62, PAL.natt4); rect(c, r.x, y, r.w, 1, PAL.natt5);
+  scenruta(c, r.x, y, r.w, 78, k === 'frostpaket' ? 1 : 0);
   if (k === 'lyktsmed') {
     const cap = campCap(), capW = cap + CAMP.cap, rate = campRate();
-    blit(c, A.campLantern(1, fr), mid - 62, y + 6);
-    text(c, '→', mid - 4, y + 24, { color: PAL.lykt1, scale: 2 });
-    blit(c, A.campLantern(1, fr), mid + 18, y + 6); blit(c, A.campLantern(1, 1 - fr), mid + 40, y + 6);
-    text(c, fmtN(cap), mid - 50, y + 52, { align: 'c', color: PAL.natt0 });
-    text(c, fmtN(capW), mid + 40, y + 52, { align: 'c', color: PAL.lykt2 });
-    y += 68;
+    blit(c, A.campLantern(1, fr), mid - 68, y + 4);
+    text(c, '→', mid - 18, y + 24, { color: PAL.lykt1, scale: 2 });
+    blit(c, A.campLantern(1, fr), mid + 12, y + 4); blit(c, A.campLantern(1, 1 - fr), mid + 46, y + 4);
+    text(c, fmtN(cap), mid - 53, y + 66, { align: 'c', color: PAL.lykt1, outline: PAL.natt5 });
+    text(c, fmtN(capW), mid + 44, y + 66, { align: 'c', color: PAL.lykt2, outline: PAL.natt5 });
+    y += 84;
     text(c, L(['The camp lantern is full!', 'Lägrets lykta är full!']), mid, y, { align: 'c', color: PAL.natt5 });
     y += 12;
     text(c, L(['{0} → {1} oil per hour', '{0} → {1} olja i timmen'], rate, rate * 2), mid, y, { align: 'c', color: PAL.ink2 });
   } else {
     if (k === 'startkaravan') {
       // gruppen i dag + Luna på den fjärde platsen
-      const row = S.party.slice(0, 3), x0 = mid - (row.length * 24 + 34) / 2;
-      row.forEach((pid, i) => { shadow(c, x0 + i * 24 + 10, y + 47, 7, 1); blit(c, A.heroSpr(pid, (fr + i) % 2), x0 + i * 24, y + 24); });
-      const lx = x0 + row.length * 24 + 12;
-      text(c, '+', lx - 9, y + 32, { color: PAL.lykt1 });
-      rect(c, lx - 2, y + 20, 24, 32, PAL.lykt4); rect(c, lx - 1, y + 21, 22, 30, PAL.natt3);
-      shadow(c, lx + 10, y + 47, 7, 1); blit(c, A.heroSpr('uggla', fr), lx, y + 24);
-      text(c, L(['4th place', 'plats 4']), lx + 10, y + 7, { align: 'c', color: PAL.lykt2 });
+      const row = S.party.slice(0, 3), bw3 = Math.min(38, Math.floor((r.w - 56) / Math.max(1, row.length))), x0 = Math.round(mid - (row.length * bw3 + 52) / 2);
+      row.forEach((pid, i) => { shadow(c, x0 + i * bw3 + 17, y + 71, 12, 2); A.heroAt(c, pid, A.heroIdle(G.t, i), x0 + i * bw3 + 17, y + 70, { glow: fr }); });
+      const lx = x0 + row.length * bw3 + 10;
+      text(c, '+', lx - 7, y + 48, { color: PAL.lykt1, outline: PAL.natt5 });
+      rect(c, lx, y + 20, 42, 56, PAL.lykt2); rect(c, lx + 1, y + 21, 40, 54, PAL.lykt4); rect(c, lx + 2, y + 22, 38, 52, PAL.natt3);
+      shadow(c, lx + 21, y + 71, 11, 2); A.heroAt(c, 'uggla', A.heroIdle(G.t, 3), lx + 19, y + 70, { glow: fr });
+      text(c, L(['4th place', 'plats 4']), lx + 21, y + 7, { align: 'c', color: PAL.lykt2, outline: PAL.natt5 });
     } else {
-      ['isbjorn', 'snohare'].forEach((id, i) => { const x = mid - 30 + i * 40; shadow(c, x + 10, y + 50, 8, 1); blit(c, A.heroSpr(id, (fr + i) % 2), x, y + 26); });
+      ['isbjorn', 'snohare'].forEach((id, i) => { const x = mid - 28 + i * 54; shadow(c, x, y + 71, 13, 2); A.heroAt(c, id, A.heroIdle(G.t, i), x, y + 70, { glow: fr }); });
     }
-    y += 68;
+    y += 84;
     text(c, k === 'startkaravan' ? L(['Luna heals the whole party.', 'Luna läker hela gruppen.']) : L(['The Winter Warden waits ahead.', 'Vinterväktaren väntar längre fram.']), mid, y, { align: 'c', color: PAL.natt5 });
     y += 12;
   }
@@ -568,7 +592,7 @@ M.more = (c) => {
 };
 export function openUrl(u) { try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) B.open({ url: u }); else window.open(u, '_blank'); } catch { location.href = u; } }
 M.lang = (c) => {
-  const r = modal(c, 200, 330, L(['Language', 'Språk']), close, 'night');
+  const r = modal(c, 200, 26 + Math.ceil(LANGS.length / 2) * 25, L(['Language', 'Språk']), close, 'night');
   const cw = Math.floor((r.w - 4) / 2);
   LANGS.forEach(([id, name], i) => button(c, r.x + (i % 2) * (cw + 4), r.y + 2 + Math.floor(i / 2) * 25, cw, 21, name, () => { if (id !== LANG) setLang(id); else G.close(); }, { kind: id === LANG ? 'go' : 'night' }));
 };
@@ -582,9 +606,9 @@ const HOW = [
 ];
 M.how = (c) => {
   const n = HOW.length, i = Math.max(0, Math.min(n - 1, G.guideStep | 0)), [ic, t, body] = HOW[i];
-  const r = modal(c, 214, 236, L(t), close, 'night');
-  A.icon(c, ic, r.x + r.w / 2 - 8, r.y + 4);
-  para(c, L(body), r.x, r.y + 26, r.w, { color: PAL.lykt1, align: 'c' });
+  const r = modal(c, 214, 272, L(t), close, 'night');
+  howBild(c, r.x, r.y + 2, r.w, 66, ic);
+  para(c, L(body), r.x, r.y + 76, r.w, { color: PAL.lykt1, align: 'c' });
   for (let k = 0; k < n; k++) rect(c, r.x + r.w / 2 - n * 5 + k * 10, r.y + r.h - 56, 6, 4, k === i ? PAL.lykt3 : PAL.natt2);
   button(c, r.x + 20, r.y + r.h - 50, r.w - 40, 20, L(['Show the guide again', 'Visa guiden igen']), () => { S.guide = 0; persist(); G.close(); G.go('map'); }, { kind: 'moss' });
   const bw = Math.floor((r.w - 8) / 2), by = r.y + r.h - 24;

@@ -1,4 +1,4 @@
-// Game Center-prestationernas bilder (1024×1024 RGB) i Drömgården-stilen, ur spelets egna 16×16-ikoner i js/art.js
+// Game Center-prestationernas bilder (1024×1024 RGB) i Drömgården-stilen, ur spelets egna 16×16-ikoner i js/ikoner.js
 // (ritade med js/kit.js) plus tre egna ikoner här (träd, eldberg, stövel). Allt ritas på en 32×32-yta med EN
 // pixelstorlek: medaljong i guld med ljus uppifrån vänster, pergament inuti, sel-out-kontur, ikonen i mitten.
 // Förstoras ×32 utan utjämning. Game Center beskär bilden till en cirkel, så hörnen är bara bakgrund.
@@ -24,14 +24,14 @@ function stubCanvas(w = 0, h = 0) {
 globalThis.window = globalThis;
 globalThis.document = { createElement: () => stubCanvas() };
 vm.runInThisContext(fs.readFileSync(path.join(ROT, 'js', 'kit.js'), 'utf8'), { filename: 'kit.js' });
-const ART = await import('data:text/javascript;base64,' + Buffer.from(fs.readFileSync(path.join(ROT, 'js', 'art.js'), 'utf8')).toString('base64'));
+const ART = await import(new URL('../js/ikoner.js', import.meta.url));
 const A = window.ARK, C = A.PAL;
 
 // en ikon ur spelet som 16×16 RGBA
 function spelIkon(namn) {
   let im = null;
   ART.icon({ drawImage: (c) => { im = c._im; } }, namn, 0, 0);
-  if (!im) throw new Error(`ikonen ${namn} finns inte i js/art.js`);
+  if (!im) throw new Error(`ikonen ${namn} finns inte i js/ikoner.js`);
   return im;
 }
 // egna ikoner (16×16, samma regler: ramp 3–5 toner, ljus uppifrån vänster, sel-out)

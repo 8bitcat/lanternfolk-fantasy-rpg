@@ -317,9 +317,6 @@ export function campBg(w) {
     for (let i = 0; i < 12; i++) { const x = Math.floor(r() * w), y = Math.floor(G + 6 + r() * 66); if (((x - mid) / 62) ** 2 + ((y - 152) / 17) ** 2 > 1.2) { P.px(x, y, i % 2 ? 0xf4e4a0 : 0xe8a8d0); P.px(x + 1, y - 1, V[0]); } }
     for (const [rx, ry, a] of [[96, 34, 0.07], [74, 26, 0.09], [52, 18, 0.11], [32, 11, 0.13]]) platt(P, mid, 150, rx, ry, LY[2], a);
     for (const [x, q] of [[-2, 88], [w + 2, 94]]) del(P, (L) => gran(L, x, G + 12, q, [0x5ca070, 0x3e8060, 0x2a6050, 0x1e4644], false, r));
-    // tälten: tyg i två toner, öppning med lampljus, linor och vimpel
-    const talt = (x, y, C) => { P.skugga(x + 24, y + 1, 25, 3, 0.35); del(P, (L) => { poly(L, [[x + 14, y - 30], [x + 34, y - 28], [x + 48, y], [x + 26, y]], C[2]); poly(L, [[x + 14, y - 30], [x + 26, y], [x, y]], C[1]); for (let i = 1; i < 4; i++) L.linje(x + 14 + i * 5, y - 29 + i * 0.5, x + 26 + i * 5.5, y - 1, C[3]); L.linje(x + 14, y - 30, x, y - 1, C[0]); L.linje(x + 15, y - 30, x + 34, y - 28, C[0]); poly(L, [[x + 14, y - 22], [x + 19, y], [x + 8, y]], 0x3a2430); poly(L, [[x + 14, y - 14], [x + 17, y], [x + 11, y]], LY[3]); L.rect(x + 12, y - 5, 4, 5, LY[1]); L.linje(x + 14, y - 22, x + 7, y, C[3]); L.rect(x, y - 2, 48, 1, C[3]); L.rect(x + 13, y - 36, 1, 7, TRA[2]); poly(L, [[x + 14, y - 36], [x + 20, y - 34], [x + 14, y - 32]], LY[2]); }); P.linje(x + 48, y - 3, x + 52, y + 1, V[2]); P.rect(x + 51, y, 2, 2, TRA[1]); };
-    talt(12, 130, ROD); talt(w - 88, 124, [0xa8e4dc, 0x64b4b0, 0x43908e, 0x2c6868]);
     // stockarna runt elden
     for (const [x, m] of [[mid - 32, 1], [mid + 15, 0]]) del(P, (L) => { cap(L, x + 2, 158, x + 16, 158, 3, 3, TRA); L.linje(x + 4, 157, x + 13, 157, TRA[3]); ell(L, m ? x + 1 : x + 17, 158, 2.4, 3, [TRA[0], TRA[1]]); L.px(m ? x : x + 16, 157, TRA[2]); });
     del(P, (L) => { L.rect(w - 24, 156, 11, 9, TRA[2]); L.rect(w - 24, 156, 11, 1, TRA[0]); L.linje(w - 24, 157, w - 14, 164, TRA[3]); L.linje(w - 24, 164, w - 14, 157, TRA[3]); L.rect(w - 24, 164, 11, 1, TRA[4]); ell(L, w - 8, 160, 4.4, 5.6, TRA); L.rect(w - 12, 158, 9, 1, STEN[2]); L.rect(w - 12, 162, 9, 1, STEN[2]); });
@@ -399,3 +396,23 @@ export function chestSpr(open) {
 }
 // natthimmel med skogsrand till butiken, vännerna och panelen i striden
 export function nattBg(w, h) { return spr(`nb:${w}:${h}`, w, h, (P) => { const r = A.rng(w + h); himmel(P, w, h, h * 1.05, r, false); for (let x = -3; x < w + 5; x += 7) gran(P, x, h + 3, 24 + r() * 22, [0x26406a, 0x22385e, 0x1c2f52, 0x182848], false, r); for (let x = 0; x < w + 5; x += 11) gran(P, Math.round(x + r() * 4), h + 5, 16 + r() * 14, [0x1c3450, 0x182c46, 0x14253c, 0x111e34], false, r); }, false); }
+// förmågornas skott (17×13, åt höger)
+export function shotSpr(k) {
+  return spr('shot:' + k, 17, 13, (P) => {
+    if (k === 'slime') { ell(P, 9, 6, 5, 4.4, [0xe4fca0, 0xb0ec5c, 0x7ac74f, 0x4a9440]); P.rect(1, 6, 4, 2, 0x7ac74f); P.px(0, 4, 0xb0ec5c); P.rect(7, 4, 2, 1, V[0]); }
+    else if (k === 'arrow' || k === 'aim') { P.rect(1, 6, 12, 1, TRA[1]); P.rect(1, 7, 12, 1, TRA[3]); poly(P, [[12, 3], [17, 6.5], [12, 10]], STEN[0]); for (const y of [4, 5, 8, 9]) P.rect(0, y, 3, 1, k === 'aim' ? LY[1] : ROD[1]); }
+    else if (k === 'feather') { for (let i = 0; i < 13; i++) { const h = Math.round(3.4 * Math.sin((i + 1) / 14 * Math.PI)); P.rect(2 + i, 6 - h, 1, h, V[0]); P.rect(2 + i, 6, 1, h, 0xb8cce8); } P.rect(0, 6, 15, 1, 0x7c98c4); }
+    else if (k === 'snowball') { ell(P, 9, 6, 5, 5, SNO); P.px(2, 4, V[0]); P.px(1, 8, SNO[2]); }
+    else if (k === 'nuts' || k === 'acorn') { ell(P, 9, 7, 4, 4.4, [0xf0c078, 0xd09048, 0xa06830]); ell(P, 9, 4, 4.6, 2.4, TRA); P.rect(8, 0, 2, 2, TRA[3]); }
+    else if (k === 'foe') { ell(P, 8, 6, 5.4, 5, [0xf4d8ff, 0xc088f0, 0x8450b8, 0x52307c]); P.rect(0, 5, 3, 1, 0xc088f0); P.rect(1, 8, 2, 1, 0x8450b8); }
+    else { ell(P, 9, 6, 5, 5, LY); P.rect(1, 5, 3, 1, LY[2]); P.rect(2, 8, 2, 1, LY[3]); P.rect(7, 4, 2, 2, V[0]); }
+  });
+}
+// tälten i lägret (54×38, foten på y=36)
+export function tentSpr(kind) {
+  return spr('tent:' + kind, 54, 40, (P) => {
+    const C = kind ? [0xa8e4dc, 0x64b4b0, 0x43908e, 0x2c6868] : ROD, x = 1, y = 37;
+    del(P, (L) => { poly(L, [[x + 14, y - 30], [x + 34, y - 28], [x + 48, y], [x + 26, y]], C[2]); poly(L, [[x + 14, y - 30], [x + 26, y], [x, y]], C[1]); for (let i = 1; i < 4; i++) L.linje(x + 14 + i * 5, y - 29 + i * 0.5, x + 26 + i * 5.5, y - 1, C[3]); L.linje(x + 14, y - 30, x, y - 1, C[0]); L.linje(x + 15, y - 30, x + 34, y - 28, C[0]); poly(L, [[x + 14, y - 22], [x + 19, y], [x + 8, y]], 0x3a2430); poly(L, [[x + 14, y - 14], [x + 17, y], [x + 11, y]], LY[3]); L.rect(x + 12, y - 5, 4, 5, LY[1]); L.linje(x + 14, y - 22, x + 7, y, C[3]); L.rect(x, y - 2, 48, 1, C[3]); L.rect(x + 13, y - 36, 1, 7, TRA[2]); poly(L, [[x + 14, y - 36], [x + 20, y - 34], [x + 14, y - 32]], LY[2]); });
+    P.linje(x + 48, y - 3, x + 51, y, V[2]); P.rect(x + 50, y - 1, 2, 2, TRA[1]);
+  });
+}

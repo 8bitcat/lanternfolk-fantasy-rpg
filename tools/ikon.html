@@ -35,7 +35,7 @@ function ikon() {
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   g.drawImage(P.canvas(), 0, 0);
   g.fillStyle = 'rgba(42,28,30,0.5)'; g.fillRect(9, 27, 13, 2);
-  g.drawImage(A.heroSpr('igel', 0), 6, 4);
+  g.drawImage(A.miniSpr('igel', 0), 6, 7);
   const ut = document.createElement('canvas'); ut.width = 1024; ut.height = 1024;
   const u = ut.getContext('2d'); u.imageSmoothingEnabled = false; u.drawImage(c, 0, 0, 1024, 1024);
   return ut;
@@ -48,8 +48,8 @@ function splash() {
   g.drawImage(P.canvas(), 0, 0);
   // byn som lyser i bakgrunden och karavanen framför
   g.drawImage(A.glowSpr(20, 0), N / 2 - 21, 70);
-  g.drawImage(A.villageSpr(true, false, 0), N / 2 - 15, 66);
-  ['groda', 'igel', 'skramma'].forEach((id, i) => { const x = N / 2 - 34 + i * 24, y = 88 + (i === 1 ? 2 : 0); g.fillStyle = 'rgba(42,28,30,0.5)'; g.fillRect(x + 3, y + 23, 14, 2); g.drawImage(A.heroSpr(id, 0), x, y); });
+  g.drawImage(A.villageSpr(true, false, 0, 2), N / 2 - 24, 56);
+  ['groda', 'igel', 'skramma'].forEach((id, i) => { const x = N / 2 - 40 + i * 40, y = 112 + (i === 1 ? 3 : 0); g.fillStyle = 'rgba(42,28,30,0.5)'; g.fillRect(x - 11, y, 22, 2); A.heroAt(g, id, 0, x, y); });
   text(g, 'Lanternfolk', N / 2, 124, { align: 'c', color: hex(LYKT[1]), shadow: '#2a1c1e' });
   text(g, 'Fantasy RPG', N / 2, 135, { align: 'c', color: hex(LYKT[3]), shadow: '#2a1c1e' });
   const ut = document.createElement('canvas'); ut.width = 2732; ut.height = 2732;

@@ -127,49 +127,57 @@ SCR.map = (c) => {
   for (const k of ks) {
     if (k === 0 || VILLAGES[k - 1].r !== pg) continue;
     const [x1, y1] = villageXY(k - 1, a.w, oy), [x2, y2] = villageXY(k, a.w, oy);
-    const lit = k <= S.lit, next = k === S.lit + 1, n = Math.max(6, Math.round(Math.hypot(x2 - x1, y2 - y1) / 6));
+    const lit = k <= S.lit, next = k === S.lit + 1, n = Math.max(6, Math.round(Math.hypot(x2 - x1, y2 - y1) / 7));
     for (let i = 0; i <= n; i++) {
-      const q = i / n, x = x1 + (x2 - x1) * q, y = y1 + (y2 - y1) * q;
-      if (lit) { rect(c, x - 1, y - 1, 3, 3, PAL.lykt4); rect(c, x - 1, y - 1, 2, 2, PAL.lykt2); }
-      else if (next) { if ((i + Math.floor(G.t * 3)) % 3 !== 0) rect(c, x - 1, y - 1, 2, 2, PAL.lykt1); }
-      else if (i % 3 === 0) rect(c, x, y, 1, 1, PAL.natt1);
+      const q = i / n, [vx, vy] = A.vagPt(k, q, a.w), x = V.cx + Math.round(vx), y = oy + Math.round(vy);
+      if (lit) { rect(c, x - 2, y - 1, 4, 3, PAL.lykt4); rect(c, x - 1, y - 2, 2, 5, PAL.lykt4); rect(c, x - 1, y - 1, 2, 3, PAL.lykt2); rect(c, x - 1, y - 1, 1, 1, PAL.lykt0); }
+      else if (next) { if ((i + Math.floor(G.t * 3)) % 3 !== 0) { rect(c, x - 1, y, 3, 2, PAL.kontur); rect(c, x - 1, y - 1, 3, 2, PAL.lykt1); } }
+      else if (i % 2 === 0) rect(c, x, y, 2, 1, pg === 1 ? PAL.natt1 : PAL.natt4);
     }
   }
   // byarna
-  const fr = Math.floor(G.t * 2) % 2;
+  const fr = Math.floor(G.t * 2) % 2, namn = [];   // namnen ritas sist, så att karavanen aldrig täcker dem
   for (const k of ks) {
     const [x, y] = villageXY(k, a.w, oy), lit = k <= S.lit, next = k === S.lit + 1;
     // a8: den nyss tända byn tänds på kartan: först mörk, sedan ett sken som växer och stjärnor runt
     const la = G.mapLight?.k === k ? G.t - G.mapLight.t0 : 9, on = lit && la > 0.4;
-    if (on) { const gr = la < 1.2 ? Math.max(6, Math.round(6 + (la - 0.4) * 20)) : 22; blit(c, A.glowSpr(gr, fr), x - gr - 1, y - 8); }
-    blit(c, A.villageSpr(lit && la > 0.4, false, fr), x - 15, y - 20);
-    if (la > 0.4 && la < 1.8) for (let s2 = 0; s2 < 5; s2++) { const an = G.t * 2 + s2 * 1.26; blit(c, A.starSpr(s2 % 2), x + Math.cos(an) * 20 - 2, y - 10 + Math.sin(an) * 10); }
-    if (S.fest?.hung?.includes(k)) festLantern(c, x + 11, y - 22 + Math.round(Math.sin(G.t * 2 + k) * 1));
-    const lab = vName(k), lw = textW(lab);
-    text(c, lab, x - lw / 2, y + 7, { color: lit ? PAL.lykt1 : next ? PAL.vit : PAL.natt0, outline: PAL.natt5 });
-    if (VILLAGES[k].boss && !lit) A.icon(c, 'skull', x + 8, y - 26);
-    hit(x - 16, y - 22, 32, 36, () => { if (lit) { G.show('village', { k }); if (!S.seen.vilTip) { S.seen.vilTip = 1; persist(); } } else if (next) G.goRoad?.(); else say1(L(['Light the villages before it first.', 'Tänd byarna före den först.']), 'bad'); });
-    R('vil_' + k, x - 16, y - 22, 32, 36);
+    if (on) { const gr = la < 1.2 ? Math.max(6, Math.round(6 + (la - 0.4) * 36)) : 34; blit(c, A.glowSpr(gr, fr), x - gr - 2, y - Math.round(gr * 0.65) - 2); }
+    blit(c, A.villageSpr(lit && la > 0.4, false, fr, k), x - A.BYX, y - 31);
+    if (la > 0.4 && la < 1.8) for (let s2 = 0; s2 < 5; s2++) { const an = G.t * 2 + s2 * 1.26; blit(c, A.starSpr(s2 % 2), x + Math.cos(an) * 28 - 3, y - 14 + Math.sin(an) * 16); }
+    if (S.fest?.hung?.includes(k)) festLantern(c, x + 15, y - 24 + Math.round(Math.sin(G.t * 2 + k) * 1));
+    namn.push(() => { const lab = vName(k), lw = textW(lab);
+    text(c, lab, Math.max(V.cx + 2, Math.min(V.cx + a.w - lw - 2, Math.round(x - lw / 2))), y + 10, { color: lit ? PAL.lykt1 : next ? PAL.vit : PAL.natt0, outline: PAL.natt5 }); });
+    if (VILLAGES[k].boss && !lit) A.icon(c, 'skull', x + 9, y - 26);
+    hit(x - 22, y - 28, 44, 46, () => { if (lit) { G.show('village', { k }); if (!S.seen.vilTip) { S.seen.vilTip = 1; persist(); } } else if (next) G.goRoad?.(); else say1(L(['Light the villages before it first.', 'Tänd byarna före den först.']), 'bad'); });
+    R('vil_' + k, x - 22, y - 28, 44, 46);
   }
   // karavanen vid senaste tända byn (eller på vägen)
   const at = S.road ? S.road.k : S.lit;
   if (VILLAGES[S.lit].r === pg || (S.road && VILLAGES[S.road.k].r === pg)) {
-    let [cx, cy] = villageXY(Math.min(at, LAST_VILLAGE), a.w, oy);
-    if (S.road && (!S.road.replay || G.walk)) {
-      const prevK = VILLAGES[S.road.k - 1].r !== pg ? S.road.k : S.road.k - 1, [px, py] = villageXY(prevK, a.w, oy), n0 = fightsOn(S.road.k);
-      let q = (S.road.fight + 0.5) / n0;
+    // på väg: längs den krökta vägen mellan byarna. I vila: en bit ut på vägen, så att byn aldrig skyms
+    const pt = (k2, q) => { const [px, py] = A.vagPt(k2, q, a.w); return [V.cx + px, oy + py]; }, sameR = (k2) => k2 >= 1 && k2 <= LAST_VILLAGE && VILLAGES[k2].r === pg && VILLAGES[k2 - 1].r === pg;
+    let cx, cy;
+    if (S.road && (!S.road.replay || G.walk) && sameR(S.road.k)) {
+      const n0 = fightsOn(S.road.k), at0 = (f) => 0.24 + 0.5 * ((f + 0.5) / n0);
+      let q = at0(S.road.fight);
       // a5: under vandringen glider karavanen från förra mötet till nästa
-      if (G.walk) { const p = Math.min(1, (G.t - G.walk.t0) / 0.7), q0 = S.road.fight ? (S.road.fight - 0.5) / n0 : 0; q = q0 + (q - q0) * p; }
-      cx = Math.round(px + (cx - px) * q); cy = Math.round(py + (cy - py) * q);
+      if (G.walk) { const p = Math.min(1, (G.t - G.walk.t0) / 0.7), q0 = S.road.fight ? at0(S.road.fight - 1) : 0.16; q = q0 + (q - q0) * p; }
+      [cx, cy] = pt(S.road.k, q);
+    } else {
+      const k2 = Math.min(at, LAST_VILLAGE);
+      if (S.road && VILLAGES[S.road.k].r === pg) { [cx, cy] = villageXY(S.road.k, a.w, oy); cy += 32; }
+      else if (sameR(k2 + 1)) [cx, cy] = pt(k2 + 1, 0.44); else if (sameR(k2)) [cx, cy] = pt(k2, 0.7); else { [cx, cy] = villageXY(k2, a.w, oy); cy += 32; }
     }
+    cx = Math.max(V.cx + 38, Math.min(V.cx + a.w - 20, Math.round(cx))); cy = Math.round(cy);
     // p6: karavanens vagn rullar bakom ledaren
-    const wg = wagon(), wb = G.walk ? Math.floor(G.t * 8) % 2 : fr;
-    shadow(c, cx - 19, cy + 1, 13, 2);
-    blit(c, A.wagonSpr(wg, wb), cx - 36, cy - 22);
-    shadow(c, cx + 2, cy + 2, 6, 1);
-    blit(c, A.heroSpr(S.party[0] || 'igel', G.walk ? Math.floor(G.t * 8) % 2 : fr), cx - 10, cy - 22 - (G.walk ? Math.floor(G.t * 8) % 2 : 0));
-    if (S.fest?.red) festLantern(c, cx + 8, cy - 26);
+    const wg = wagon(), wb = G.walk ? Math.floor(G.t * 8) % 2 : 0;
+    shadow(c, cx - 18, cy + 1, 15, 2);
+    blit(c, A.vagnMini(wg, wb), cx - 36, cy - 22);
+    shadow(c, cx + 8, cy + 1, 6, 1);
+    blit(c, A.miniSpr(S.party[0] || 'igel', G.walk ? Math.floor(G.t * 8) % 2 : fr), cx, cy - 20);
+    if (S.fest?.red) festLantern(c, cx + 14, cy - 28);
   }
+  namn.forEach((f) => f());
   c.restore();
   // m7: efter guiden pekar en lapp i taget på dagens gåva och dagens väg, sedan på byarnas affär (u2)
   const note = G.guideOn?.() || S.lit < 1 || G.modal ? null : !S.seen.tipGift && giftReady() ? 'gift' : !S.seen.tipDaily && dailyOpen() ? 'daily' : null;
@@ -219,9 +227,9 @@ SCR.map = (c) => {
 
 // s6: en röd festlykta, 5×7 bildpunkter, med ett guldsken
 export function festLantern(c, x, y) {
-  rect(c, x + 2, y - 2, 1, 2, PAL.kontur);
-  rect(c, x, y, 5, 7, PAL.rod3); rect(c, x + 1, y + 1, 3, 5, PAL.rod1); rect(c, x + 1, y + 1, 1, 4, PAL.rod0);
-  rect(c, x + 2, y + 3, 1, 1, PAL.lykt1); rect(c, x + 1, y + 7, 3, 1, PAL.lykt4);
+  rect(c, x + 3, y - 3, 1, 3, PAL.kontur); rect(c, x + 1, y - 1, 5, 11, PAL.rod3); rect(c, x, y + 1, 7, 7, PAL.rod3);
+  rect(c, x + 1, y + 1, 5, 7, PAL.rod1); rect(c, x + 2, y, 3, 9, PAL.rod1); rect(c, x + 1, y + 1, 2, 5, PAL.rod0); rect(c, x + 3, y + 2, 1, 5, PAL.lykt2); rect(c, x + 3, y + 3, 1, 2, PAL.lykt0);
+  rect(c, x + 2, y - 1, 3, 1, PAL.lykt3); rect(c, x + 2, y + 9, 3, 1, PAL.lykt3); rect(c, x + 3, y + 10, 1, 2, PAL.lykt4);
 }
 
 const NOTE = {
@@ -249,36 +257,39 @@ SCR.camp = (c) => {
   c.save(); c.beginPath(); c.rect(V.cx, y0, a.w, sceneH); c.clip();
   c.drawImage(A.campBg(a.w), V.cx, y0 - (A.CAMP_H - sceneH));
   const base = y0 - (A.CAMP_H - sceneH);
-  const fr = Math.floor(G.t * 8) % 4, mid = V.cx + Math.round(a.w / 2);
-  blit(c, A.fireSpr(fr), mid - 11, base + 130);
-  // gruppen runt elden
-  S.party.forEach((id, i) => { const sx = mid + [-40, 28, -62, 50][i], sy = base + [146, 146, 156, 156][i]; shadow(c, sx + 10, sy + 23, 7, 1); blit(c, i % 2 ? flipped(id, Math.floor(G.t * 1.5 + i) % 2) : A.heroSpr(id, Math.floor(G.t * 1.5 + i) % 2), sx, sy); });
-  // s5: byggnaderna längst bak vid trädkanten (tryck på dem eller på Bygg)
-  if (buildOpen() || S.build) {
-    const spots = { torn: [V.cx + 2, base + 50], smedja: [V.cx + 50, base + 70], kok: [mid + 12, base + 74] };
+  const fr = Math.floor(G.t * 8) % 4, mid = V.cx + Math.round(a.w / 2), stad = buildOpen() || !!S.build;
+  // s5: längst bak vid trädkanten står byggnaderna (tryck på dem eller på Bygg) och tälten
+  if (stad) {
+    const spots = { torn: [V.cx + 1, base + 113], smedja: [V.cx + 28, base + 116], kok: [V.cx + a.w - 72, base + 117] };
+    blit(c, A.tentSpr(0), mid - 24, base + 120 - 37);
     for (const k of ['torn', 'smedja', 'kok']) {
-      const im = A.buildSpr(k, buildLv(k)), [bx, by] = spots[k];
-      shadow(c, bx + im.width / 2, by + im.height, im.width / 2 - 2, 1);
+      const im = A.buildSpr(k, buildLv(k)), bx = spots[k][0], by = spots[k][1] - im.height;
+      shadow(c, bx + im.width / 2, by + im.height - 1, im.width / 2 - 2, 2);
       blit(c, im, bx, by);
-      if (k === 'smedja' && buildLv(k) >= 1) for (let p = 0; p < 3; p++) { const age = (G.t * 0.6 + p / 3) % 1; rect(c, bx + 25 + Math.round(Math.sin(age * 6 + p) * 2), by - Math.round(age * 16), 2, 2, age < 0.5 ? PAL.natt0 : PAL.natt1); }
-      if (k === 'kok' && buildLv(k) >= 1) for (let p = 0; p < 2; p++) { const age = (G.t * 0.5 + p / 2) % 1; rect(c, bx + 13 + p * 4, by + 12 - Math.round(age * 10), 1, 2, PAL.pap0); }
+      if (k === 'smedja' && buildLv(k) >= 1) for (let p = 0; p < 4; p++) { const age = (G.t * 0.45 + p / 4) % 1, q = age < 0.4 ? 2 : age < 0.75 ? 4 : 3; rect(c, bx + 36 + Math.round(Math.sin(age * 6 + p) * 2 + age * 5), by - 2 - Math.round(age * 22), q, q, age < 0.5 ? PAL.natt0 : PAL.natt1); }
+      if (k === 'kok' && buildLv(k) >= 1) for (let p = 0; p < 3; p++) { const age = (G.t * 0.5 + p / 3) % 1; rect(c, bx + 13 + p * 6, by + 18 - Math.round(age * 8), 1, 2, PAL.pap0); }
       hit(bx, by, im.width, im.height, () => G.show('build'));
       R('bld_' + k, bx, by, im.width, im.height);
     }
-  }
-  // p6: karavanens vagn framför vänstra tältet – tryck på den för att byta utseende
-  const wx = V.cx + 4, wy = base + 116, wg = wagon();
-  blit(c, A.wagonGlow(wg), wx + 24, wy + 1);
-  shadow(c, wx + 17, wy + 22, 15, 2);
+  } else { blit(c, A.tentSpr(0), V.cx + 18, base + 126 - 37); blit(c, A.tentSpr(1), mid + 10, base + 121 - 37); }
+  // lägrets lykta
+  const oil = campOil(), cap = campCap(), lx = V.cx + a.w - 34, ly = base + 92;
+  blit(c, A.glowSpr(26, Math.floor(G.t * 2) % 2), lx - 13, ly + 38);
+  blit(c, A.campLantern(oil / cap, Math.floor(G.t * 2) % 2), lx, ly);
+  if (oil > 0) { const lab = `+${fmtN(oil)}`; text(c, lab, lx + 15, ly - 11 + Math.round(Math.sin(G.t * 3) * 2), { align: 'c', color: PAL.lykt1, outline: PAL.natt5 }); }
+  // p6: karavanens vagn till vänster – tryck på den för att byta utseende
+  const wx = V.cx + 1, wy = base + 101, wg = wagon();
+  shadow(c, wx + 24, wy + 38, 22, 3);
   blit(c, A.wagonSpr(wg, 0), wx, wy);
+  blit(c, A.wagonGlow(wg), wx + 31, wy - 6);
   hit(wx, wy, A.WAGON_W, A.WAGON_H, () => { if (!S.seen.wagonTip) { S.seen.wagonTip = 1; persist(); } G.st8('vagn_oppnad'); G.show('look'); });
   R('wagon', wx, wy, A.WAGON_W, A.WAGON_H);
-  // lägrets lykta
-  const oil = campOil(), cap = campCap(), lx = V.cx + a.w - 64, ly = base + 98;
-  blit(c, A.campLantern(oil / cap, Math.floor(G.t * 2) % 2), lx, ly);
-  if (oil > 0) { const lab = `+${fmtN(oil)}`; text(c, lab, lx + 11, ly - 11 + Math.round(Math.sin(G.t * 3) * 2), { align: 'c', color: PAL.lykt1, outline: PAL.natt5 }); }
-  hit(lx - 8, ly - 14, 40, 60, () => G.collect?.());
-  R('lantern', lx - 8, ly - 14, 40, 60);
+  // elden och gruppen runt den
+  blit(c, A.glowSpr(30, fr % 2), mid - 32, base + 129);
+  blit(c, A.fireSpr(fr), mid - 15, base + 124);
+  [[-31, 156], [32, 157], [-66, 172], [56, 173]].forEach(([dx, fy], i) => { const id = S.party[i]; if (!id) return; shadow(c, mid + dx, base + fy + 1, 12, 2); A.heroAt(c, id, A.heroIdle(G.t * 0.8, i), mid + dx, base + fy, { flip: i % 2 === 1, glow: Math.floor(G.t * 2 + i) % 2 }); });
+  hit(lx - 4, ly - 14, 38, 62, () => G.collect?.());
+  R('lantern', lx - 4, ly - 14, 38, 62);
   c.restore();
   // p6: en lapp en gång som pekar på vagnen (bara när vagnarna finns att köpa)
   if (!S.seen.wagonTip && S.lit >= 1 && !G.guideOn?.() && !G.modal && hasProduct('vagn_frost')) {
@@ -354,20 +365,13 @@ SCR.camp = (c) => {
   // a6: oljedroppar flyger från lyktan till räknaren uppe till vänster
   if (G.oilFly && G.t - G.oilFly.t0 < 0.8) {
     const o = PREV.oil || { x: V.cx + 4, y: V.top + 2, w: 40, h: 20 }, age = G.t - G.oilFly.t0;
-    for (let k = 0; k < 6; k++) { const p = Math.max(0, Math.min(1, (age - k * 0.06) / 0.55)); if (p <= 0 || p >= 1) continue; const e = p * p; const sx = lx + 10, sy = ly + 10; blit(c, A.starSpr(0), Math.round(sx + (o.x + 8 - sx) * e + Math.sin(p * Math.PI) * (k - 3) * 4), Math.round(sy + (o.y + 8 - sy) * e - Math.sin(p * Math.PI) * 20)); }
+    for (let k = 0; k < 6; k++) { const p = Math.max(0, Math.min(1, (age - k * 0.06) / 0.55)); if (p <= 0 || p >= 1) continue; const e = p * p; const sx = lx + 14, sy = ly + 16; blit(c, A.starSpr(0), Math.round(sx + (o.x + 8 - sx) * e + Math.sin(p * Math.PI) * (k - 3) * 4), Math.round(sy + (o.y + 8 - sy) * e - Math.sin(p * Math.PI) * 20)); }
   }
 };
-const flipCache = new Map();
-function flipped(id, f) {
-  const k = id + f; let cv = flipCache.get(k);
-  if (!cv) { const im = A.heroSpr(id, f); cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.translate(im.width, 0); g.scale(-1, 1); g.drawImage(im, 0, 0); flipCache.set(k, cv); }
-  return cv;
-}
-
 // ======================================================================= BUTIKEN
 SCR.shop = (c) => {
   const a = area();
-  rect(c, 0, a.y, V.W, a.h, PAL.natt5);
+  rect(c, 0, a.y, V.W, a.h, PAL.natt5); c.drawImage(A.nattBg(a.w, a.h), a.x, a.y);
   const x = a.x + 4, w = a.w - 8;
   const offerK = ['startkaravan', 'lyktsmed', 'frostpaket'].find((k) => offerLeft(k) > 0 && !owns(k));
   const bought = (k) => PRODUCTS[k].once && owns(k);
@@ -405,7 +409,7 @@ const fr = { t: -99, busy: false, list: null, entering: false, code: '' };
 export const friends = fr;
 SCR.friends = (c) => {
   const a = area();
-  rect(c, 0, a.y, V.W, a.h, PAL.natt5);
+  rect(c, 0, a.y, V.W, a.h, PAL.natt5); c.drawImage(A.nattBg(a.w, a.h), a.x, a.y);
   if (G.t - fr.t > 20 && !fr.busy) { fr.t = G.t; fr.busy = true; G.tellServer?.(); vanner.lista(today()).then((l) => { fr.list = l?.vanner || vanner.cachad?.()?.vanner || fr.list || []; }).catch(() => {}).finally(() => { fr.busy = false; }); }
   const x = a.x + 4, w = a.w - 8, kod = vanner.kod();
   let y = a.y + 6;
@@ -466,7 +470,7 @@ SCR.friends = (c) => {
 // ======================================================================= ritning
 export function drawScreen(c, dt) {
   G.rects = {}; G.toastY = null;
-  if (G.screen === 'battle') { drawBattle(c, dt); G.toastY = V.top + 26; return; }
+  if (G.screen === 'battle') { drawBattle(c, dt); G.toastY = G.rects.foeText ? G.rects.foeText.y : V.top + (G.rects.turnOrder ? 50 : 26); return; }
   (SCR[G.screen] || SCR.map)(c, dt);
   drawTop(c);
   drawTabs(c);
