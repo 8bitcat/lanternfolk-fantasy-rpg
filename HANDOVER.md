@@ -31,11 +31,13 @@
 - Inga.
 
 ## Bevis
-- BESLUT.md, sista raden: 1.1 godkänd, alla köp APPROVED (20 dec).
+- Kollat 22 dec kl. 18:03 med `node asc/asc-app.mjs inskick`: 1.2 WAITING_FOR_REVIEW. Byggjobbet job-000413 är klart och allt efter det är gjort (TestFlight, inskick, klart-notis, KLAR till Mapp för implementerade rapporter).
+- Kollat före inskicket: 270 skärmbilder och 210 Game Center-bilder COMPLETE, 0 kraschrapporter.
+- BESLUT.md: 1.1 godkänd, alla köp APPROVED (20 dec).
 - Kollat 20 dec med `node asc/asc-app.mjs`: «version 1.1 READY_FOR_SALE, bygge 3 VALID».
 - Kollat 20 dec med `node asc/asc-iap.mjs lista`: alla tio köp har state APPROVED.
 - Klart-notisen (typ slappt) är skickad till tornet.
-- Commits och taggarna v1.0.1–v1.0.6 finns i git log.
+- Commits och taggarna v1.0.1–v1.0.7 finns i git log.
 
 ## Verktyg
 - Spelprov: `node tools/spelprov.mjs`.
