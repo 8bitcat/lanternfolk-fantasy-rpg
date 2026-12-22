@@ -102,5 +102,5 @@ https://8bitcat.github.io/lanternfolk-fantasy-rpg/
 
 8) Game Center is optional: 14 achievements and four leaderboards (villages lit, longest win streak, battles won, Lantern Tower), reported only when the player is signed in. The button is under More → Game Center.
 
-9) New in 1.2: all graphics in the game are redrawn (companions, creatures, battle scenes, maps, camp, icons, panels), with a new app icon, new screenshots and new achievement images. The gameplay and the in-app purchases are unchanged.
+9) New in 1.2: all graphics are redrawn, with a new app icon and new achievement images. Gameplay and purchases are unchanged.
 ```
