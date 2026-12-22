@@ -52,7 +52,7 @@
       rect(x, y, rw, rh, c, al){ for(let j = 0; j < rh; j++) for(let i = 0; i < rw; i++) P.px(x + i, y + j, c, al); },
       ram(x, y, rw, rh, c){ for(let i = 0; i < rw; i++){ P.px(x + i, y, c); P.px(x + i, y + rh - 1, c); } for(let j = 0; j < rh; j++){ P.px(x, y + j, c); P.px(x + rw - 1, y + j, c); } },
       linje(x0, y0, x1, y1, c){ const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for(let i = 0; i <= n; i++) P.px(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), c); },
-      ellips(cx, cy, rx, ry, c, al){ for(let y = -ry; y <= ry; y++) for(let x = -rx; x <= rx; x++) if((x * x) / (rx * rx + .5) + (y * y) / (ry * ry + .5) <= 1) P.px(cx + x, cy + y, c, al); },
+      ellips(cx, cy, rx, ry, c, al){ for(let y = -ry; y <= ry; y++) for(let x = -rx; x <= rx; x++) if((x * x) / ((rx + .45) * (rx + .45)) + (y * y) / ((ry + .45) * (ry + .45)) <= 1) P.px(cx + x, cy + y, c, al); },
       dither(x, y, rw, rh, c1, c2, t){ for(let j = 0; j < rh; j++) for(let i = 0; i < rw; i++) P.px(x + i, y + j, bayer(x + i, y + j) < t ? c2 : c1); },
       skugga(cx, cy, rx, ry, al = 0.28){ for(let y = -ry; y <= ry; y++) for(let x = -rx; x <= rx; x++) if((x * x) / (rx * rx + .5) + (y * y) / (ry * ry + .5) <= 1){
         const i = Math.floor(cy + y) * w + Math.floor(cx + x); if(cx + x < 0 || cy + y < 0 || cx + x >= w || cy + y >= h) continue;
