@@ -190,8 +190,8 @@ export function roadWin(hpLeft, oil, drop) {
   persist();
   return { done, lit, light, recruit, k: r.k };
 }
-// b3: varje förlust på vägen till nästa by gör gruppen lite starkare just där (3 %, högst 45 %), så att ingen by blir en mur. Flykt räknas inte.
-export const VANA = { per: 0.03, max: 15 };
+// b3: varje förlust på vägen till nästa by gör gruppen lite starkare just där (4 %, högst 60 %), så att ingen by blir en mur. Flykt räknas inte.
+export const VANA = { per: 0.04, max: 15 };
 export const roadVana = (k) => (S.van?.k === k ? Math.min(VANA.max, S.van.n) * VANA.per : 0);
 export function roadLose(fled = false) { const r = S.road; if (r && !r.replay && !fled) S.van = { k: r.k, n: S.van?.k === r.k ? S.van.n + 1 : 1 }; S.road = null; persist(); }
 
@@ -305,6 +305,8 @@ export function takeExped(id) {
 // ---------- s5: lägret växer ----------
 export const buildLv = (k) => S.build?.[k] || 0;
 export const buildBonus = (k) => buildLv(k) * BUILD[k].per;
+// oljan för en vunnen strid (utkikstornet ger mer). Balansen: 8 per by i stället för 7, så att spelandet väger mer än bortavaron
+export const fightOil = (k, n) => Math.round((14 + 8 * k) * (1 + n * 0.15) * (1 + buildBonus('torn')));
 export const buildOpen = () => S.lit >= BUILD_LIT;
 export const buildCost = (k) => BUILD_COST[buildLv(k)] ?? null;
 export const canBuildAny = () => buildOpen() && Object.keys(BUILD).some((k) => buildCost(k) != null && S.oil >= buildCost(k));

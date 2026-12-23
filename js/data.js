@@ -130,7 +130,7 @@ export const ENEMIES = {
   krabba: { n: ['Ember Crab', 'Glödkrabba'], kind: 'crab', tag: 'beast', hp: 50, atk: 15, def: 7, spd: 4, ai: 'slam', snd: 'golem' },
   manet: { n: ['Glow Jelly', 'Glödmanet'], kind: 'jelly', tag: 'shadow', hp: 34, atk: 15, def: 1, spd: 9, ai: 'drain', snd: 'moth' },
   tangtroll: { n: ['Kelp Troll', 'Tångtroll'], kind: 'kelp', tag: 'moss', hp: 84, atk: 16, def: 8, spd: 3, ai: 'howl', snd: 'golem' },
-  orm: { n: ['The Tide Serpent', 'Tidvattenormen'], kind: 'serpent', tag: 'shadow', hp: 360, atk: 11, def: 10, spd: 5, ai: 'boss', boss: true, snd: 'roar' },
+  orm: { n: ['The Tide Serpent', 'Tidvattenormen'], kind: 'serpent', tag: 'shadow', hp: 300, atk: 10, def: 10, spd: 5, ai: 'boss', boss: true, snd: 'roar' },
   natjatte: { n: ['The Night Giant', 'Nattjätten'], kind: 'giant', tag: 'shadow', hp: 300, atk: 14, def: 4, spd: 5, ai: 'boss', boss: true, snd: 'roar' },
 };
 
@@ -165,7 +165,7 @@ export const LAST_VILLAGE = VILLAGES.length - 1;
 // antal möten på vägen till by k
 // b1 (balans): nya spelare får en jämnare kurva (villageLv, fightsOn). Sparfiler från 1.0.7 och äldre behåller sina vägar (state.js sätter BAL.ny).
 export const BAL = { ny: false };
-const NY_LV = [1, 1, 2, 4, 10, 16, 22, 25, 28, 31, 32, 34, 36, 38, 40, 42], NY_MOTEN = [3, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6];
+const NY_LV = [1, 1, 2, 4, 10, 16, 21, 24, 27, 30, 33, 37, 40, 43, 46, 47], NY_MOTEN = [3, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6];
 export const villageLv = (k) => (BAL.ny ? NY_LV[k] : VILLAGES[k].lv);
 export const fightsOn = (k) => (BAL.ny ? NY_MOTEN[k] : Math.min(5, 3 + Math.floor((k - 1) / 2)));
 // lyktolja för att tända byns stora lykta (belöningen när man når den)
