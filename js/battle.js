@@ -589,6 +589,6 @@ function drawTip(c) {
 }
 export const battleOn = () => !!B && G.screen === 'battle';
 export function endBattle() { B = null; }
-export const _battle = { foesFor, makeFoe, autoPick, get B() { return B; } };
+export const _battle = { foesFor, makeFoe, autoPick, tick, get B() { return B; } };
 export { DAILY_FOES };
 void iconButton; void blitF;

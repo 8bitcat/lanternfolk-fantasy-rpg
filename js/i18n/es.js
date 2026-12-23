@@ -459,7 +459,7 @@ export default {
   "Win on a road or take the Midwinter road for more lanterns.": "Gana en un camino o toma el Camino del solsticio para más faroles.",
   "Daily gift": "Regalo diario",
   "Day {0}": "Día {0}",
-  "Come back every day. Miss one day and your streak still holds. Day 7 brings Flicker, the rare Firefly Mage.": "Vuelve cada día. Si faltas un día, tu racha sigue. El día 7 llega Flicker, el raro Mago Luciérnaga.",
+  "One card a day, and missed days cost nothing. Card 7 brings Flicker, the rare Firefly Mage.": "Una carta al día, y los días perdidos no cuestan nada. La carta 7 trae a Flicker, el raro Mago Luciérnaga.",
   "Open": "Abrir",
   "Come back tomorrow": "Vuelve mañana",
   "+1 potion": "+1 poción",

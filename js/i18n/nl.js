@@ -459,7 +459,7 @@ export default {
   "Win on a road or take the Midwinter road for more lanterns.": "Win op een pad of neem het Midwinterpad voor meer lantaarns.",
   "Daily gift": "Dagcadeau",
   "Day {0}": "Dag {0}",
-  "Come back every day. Miss one day and your streak still holds. Day 7 brings Flicker, the rare Firefly Mage.": "Kom elke dag terug. Mis je een dag, dan blijft je reeks staan. Dag 7 brengt Flicker, de zeldzame vuurvliegmagiër.",
+  "One card a day, and missed days cost nothing. Card 7 brings Flicker, the rare Firefly Mage.": "Eén kaart per dag, en gemiste dagen kosten niets. Kaart 7 brengt Flicker, de zeldzame vuurvliegmagiër.",
   "Open": "Open",
   "Come back tomorrow": "Kom morgen terug",
   "+1 potion": "+1 drankje",

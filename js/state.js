@@ -35,7 +35,7 @@ export const addDays = (date, n) => { const d = new Date(date + 'T12:00:00'); d.
 export const dayNum = (date) => Math.round(new Date(date + 'T12:00:00').getTime() / 864e5);
 export function weekOf(date) { const d = new Date(date + 'T12:00:00'); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day + 3); const w1 = new Date(d.getFullYear(), 0, 4); return `${d.getFullYear()}-W${pad(1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7))}`; }
 export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); persist(); } }
-export function markSession() { const n = now(); if (n - (S.lastSeen || 0) > 20 * MIN) S.sessions++; S.lastSeen = n; persist(); }
+export function markSession() { const n = now(); if (n - (S.lastSeen || 0) > 20 * MIN) { S.sessions++; newPass(); } S.lastSeen = n; persist(); }
 export function touch() { S.lastSeen = now(); }
 export const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
@@ -69,12 +69,15 @@ export function grantProduct(k) {
 // lägret är fullt, frostpaketet före Frostdalens boss (vägen till Vinterborgen)
 export const offerLeft = (k) => (S.offers[k] ? Math.max(0, S.offers[k] + 72 * H - now()) : 0);
 export function offerDue() {
+  if (offerShown) return null;   // högst en säljruta per spelpass
   if (!owns('startkaravan') && S.lit >= 2 && !S.offers.startkaravan) return 'startkaravan';
   if (!owns('lyktsmed') && S.seen.campFull && !S.offers.lyktsmed) return 'lyktsmed';
   if (!owns('frostpaket') && S.lit >= 9 && !S.offers.frostpaket) return 'frostpaket';   // före Vinterborgen (by 10)
   return null;
 }
-export function markOffer(k) { S.offers[k] = now(); persist(); }
+let offerShown = false;
+export const newPass = () => { offerShown = false; };
+export function markOffer(k) { offerShown = true; S.offers[k] = now(); persist(); }
 
 // ---------- följeslagare ----------
 export function addHero(id) {
@@ -209,13 +212,13 @@ export function collectCamp() {
   return n;
 }
 
-// ---------- dagens gåva (sju kort, förlåtande svit: en missad dag förlåts) ----------
+// ---------- dagens gåva (sju kort, missade dagar flyttar inget) ----------
 export const giftReady = () => S.gift.last !== today();
 export function takeGift() {
   if (!giftReady()) return null;
   const t = today();
   const gap = S.gift.last ? dayNum(t) - dayNum(S.gift.last) : 1;
-  if (gap > 2) { S.gift.i = 0; S.stats.giftRow = 0; }
+  if (gap > 2) S.stats.giftRow = 0;   // korten ligger kvar: en missad dag kostar inget
   const day = S.gift.i % 7, g = { ...GIFTS[day] };
   S.stats.giftRow = gap > 2 ? 1 : (S.stats.giftRow | 0) + 1;
   S.gift.i++; S.gift.last = t;
@@ -227,7 +230,7 @@ export function takeGift() {
   persist();
   return out;
 }
-export const giftDay = () => (giftReady() ? (S.gift.last && dayNum(today()) - dayNum(S.gift.last) > 2 ? 0 : S.gift.i % 7) : (S.gift.i - 1) % 7);
+export const giftDay = () => (giftReady() ? S.gift.i % 7 : (S.gift.i - 1) % 7);
 
 // ---------- dagens väg (slumpade möten med bonus, en gång om dagen) ----------
 export function dailyRoad() {

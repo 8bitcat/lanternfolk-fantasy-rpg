@@ -459,7 +459,7 @@ export default {
   "Win on a road or take the Midwinter road for more lanterns.": "Vinn på en vei eller ta Midtvinterveien for flere lykter.",
   "Daily gift": "Dagens gave",
   "Day {0}": "Dag {0}",
-  "Come back every day. Miss one day and your streak still holds. Day 7 brings Flicker, the rare Firefly Mage.": "Kom tilbake hver dag. Går du glipp av en dag, holder rekka likevel. Dag 7 kommer Flicker, den sjeldne ildfluemagikeren.",
+  "One card a day, and missed days cost nothing. Card 7 brings Flicker, the rare Firefly Mage.": "Ett kort om dagen, og dager du mister koster ingenting. Kort 7 gir Flicker, den sjeldne ildfluemagikeren.",
   "Open": "Åpne",
   "Come back tomorrow": "Kom tilbake i morgen",
   "+1 potion": "+1 eliksir",

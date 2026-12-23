@@ -459,7 +459,7 @@ export default {
   "Win on a road or take the Midwinter road for more lanterns.": "Bir yolda kazan ya da daha çok fener için Kış Ortası yoluna çık.",
   "Daily gift": "Günlük hediye",
   "Day {0}": "Gün {0}",
-  "Come back every day. Miss one day and your streak still holds. Day 7 brings Flicker, the rare Firefly Mage.": "Her gün geri gel. Bir gün kaçırsan da serin bozulmaz. 7. günde nadir Ateşböceği Büyücü Flicker gelir.",
+  "One card a day, and missed days cost nothing. Card 7 brings Flicker, the rare Firefly Mage.": "Günde bir kart; kaçırılan günlerin bedeli yok. 7. kart nadir Ateşböceği Büyücü Flicker getirir.",
   "Open": "Aç",
   "Come back tomorrow": "Yarın gel",
   "+1 potion": "+1 iksir",

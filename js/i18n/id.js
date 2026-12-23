@@ -459,7 +459,7 @@ export default {
   "Win on a road or take the Midwinter road for more lanterns.": "Menang di jalan atau ambil Jalan Pertengahan Musim Dingin untuk lebih banyak lentera.",
   "Daily gift": "Hadiah harian",
   "Day {0}": "Hari {0}",
-  "Come back every day. Miss one day and your streak still holds. Day 7 brings Flicker, the rare Firefly Mage.": "Kembali setiap hari. Terlewat sehari, rentetanmu tetap aman. Hari ke-7 membawa Flicker, Penyihir Kunang-kunang yang langka.",
+  "One card a day, and missed days cost nothing. Card 7 brings Flicker, the rare Firefly Mage.": "Satu kartu per hari, dan hari yang terlewat tidak merugikan. Kartu 7 membawa Flicker, Penyihir Kunang-kunang yang langka.",
   "Open": "Buka",
   "Come back tomorrow": "Kembali besok",
   "+1 potion": "+1 ramuan",

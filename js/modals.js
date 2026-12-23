@@ -450,7 +450,7 @@ M.gift = (c) => {
     text(c, g.rare && !S.heroes[g.rare] ? heroName(g.rare) : `+${g.oil}`, x + cw / 2, y + 34, { align: 'c', color: today ? PAL.ink2 : PAL.natt0 });
     if (done && !(today && ready)) A.icon(c, 'check', x + cw - 14, y + 30);
   });
-  para(c, L(['Come back every day. Miss one day and your streak still holds. Day 7 brings Flicker, the rare Firefly Mage.', 'Kom tillbaka varje dag. Missar du en dag håller sviten ändå. Dag 7 kommer Flimmer, den sällsynta eldflugemagikern.']), r.x, r.y + 112, r.w, { color: PAL.natt0, align: 'c' });
+  para(c, L(['One card a day, and missed days cost nothing. Card 7 brings Flicker, the rare Firefly Mage.', 'Ett kort om dagen, och missade dagar kostar inget. Kort 7 ger Flimmer, den sällsynta eldflugemagikern.']), r.x, r.y + 112, r.w, { color: PAL.natt0, align: 'c' });
   button(c, r.x + 20, r.y + r.h - 24, r.w - 40, 22, ready ? L(['Open', 'Öppna']) : L(['Come back tomorrow', 'Kom tillbaka i morgon']), () => {
     const g = takeGift(); if (!g) return;
     play('gift'); G.st8('gava_dag' + g.day);

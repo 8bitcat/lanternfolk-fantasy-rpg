@@ -459,7 +459,7 @@ export default {
   "Win on a road or take the Midwinter road for more lanterns.": "Voita tiellä tai kulje Talvipäivänseisauksen tie saadaksesi lisää lyhtyjä.",
   "Daily gift": "Päivän lahja",
   "Day {0}": "Päivä {0}",
-  "Come back every day. Miss one day and your streak still holds. Day 7 brings Flicker, the rare Firefly Mage.": "Palaa joka päivä. Yksi väliin jäänyt päivä ei katkaise putkea. Päivänä 7 saat Flickerin, harvinaisen tulikärpästaikurin.",
+  "One card a day, and missed days cost nothing. Card 7 brings Flicker, the rare Firefly Mage.": "Yksi kortti päivässä, eivätkä väliin jääneet päivät maksa mitään. Kortti 7 tuo Flickerin, harvinaisen tulikärpästaikurin.",
   "Open": "Avaa",
   "Come back tomorrow": "Palaa huomenna",
   "+1 potion": "+1 juoma",
