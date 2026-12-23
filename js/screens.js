@@ -6,9 +6,9 @@ import { hit, button, iconButton, scroll, endScroll, dot } from './ui.js';
 import { G, say1 } from './app.js';
 import { L, LANG } from './i18n.js';
 import * as A from './art.js';
-import { HEROES, VILLAGES, REGIONS, PRODUCTS, SHOP_ORDER, LAST_VILLAGE, fightsOn } from './data.js';
+import { HEROES, VILLAGES, REGIONS, PRODUCTS, SHOP_ORDER, LAST_VILLAGE, fightsOn, villageLv } from './data.js';
 import {
-  S, persist, ownedHeroes, stat, power, upCost, upgrade, treeSteps, campOil, campCap, campRate, campFull, campFullAt, collectCamp, now,
+  S, persist, ownedHeroes, stat, power, stepCost, stepNo, upSteps, upgrade, treeSteps, campOil, campCap, campRate, campFull, campFullAt, collectCamp, now,
   giftReady, dailyOpen, dailyRoad, giantOpen, giantState, owns, offerLeft, nick, today, canUpgradeAny, partySize, allLit, festOn, fest, festRoadOpen, onExped, expedLeft, expedHome, anyExpedHome, exped, buildLv, buildOpen, canBuildAny, towerOpen, towerReady, tower, wagon, useWagon,
 } from './state.js';
 import { drawBattle } from './battle.js';
@@ -199,7 +199,7 @@ SCR.map = (c) => {
   } else {
     const road = S.road && !S.road.replay ? S.road : null;
     text(c, fit(L(['Road to {0}', 'Vägen till {0}'], vName(k)), a.w - 100), a.x + 10, y + 5, { color: PAL.lykt1 });
-    text(c, road ? L(['Battle {0} of {1}', 'Möte {0} av {1}'], road.fight + 1, fightsOn(k)) : L(['{0} battles · level {1}', '{0} möten · nivå {1}'], fightsOn(k), VILLAGES[k].lv), a.x + 10, y + 16, { color: PAL.natt0 });
+    text(c, road ? L(['Battle {0} of {1}', 'Möte {0} av {1}'], road.fight + 1, fightsOn(k)) : L(['{0} battles · level {1}', '{0} möten · nivå {1}'], fightsOn(k), villageLv(k)), a.x + 10, y + 16, { color: PAL.natt0 });
     if (VILLAGES[k].boss) text(c, L(['A great night beast waits!', 'Ett stort nattodjur väntar!']), a.x + 10, y + 27, { color: PAL.rod0 });
     button(c, a.x + a.w - 84, y + 8, 74, 25, road ? L(['Go on', 'Fortsätt']) : L(['Go!', 'Gå!']), () => G.goRoad?.(), { kind: 'go', icon: 'road' });
     R('go', a.x + a.w - 84, y + 8, 74, 25);
@@ -354,11 +354,11 @@ SCR.camp = (c) => {
       button(c, sx, yy + 3, swW, 30, fit(S.party.length < partySize() ? L(['Take', 'Ta med']) : L(['Swap in', 'Byt in']), swW - 6), () => G.swapIn?.(id), { kind: 'night' });
       R('swap_' + id, sx, yy + 3, swW, 30);
     }
-    const cost = upCost(h.lvl), max = h.lvl >= MAX_LV, can = S.oil >= cost && !max, bx = x + w - upW - 2;
+    const cost = stepCost(id), max = h.lvl >= MAX_LV, can = S.oil >= cost && !max, bx = x + w - upW - 2;
     button(c, bx, yy + 3, upW, 30, '', () => G.upgrade?.(id), { kind: can ? 'go' : 'dark', disabled: max || S.oil < cost, onDisabled: () => { if (!max) G.show('needOil', { need: cost, from: 'lagret' }); } });
     const c1 = can ? PAL.natt5 : PAL.sten2;
     if (max) text(c, L(['Max', 'Max']), bx + upW / 2, yy + 13, { align: 'c', color: c1 });
-    else { text(c, `→ ${L(['Lv {0}', 'Nv {0}'], h.lvl + 1)}`, bx + upW / 2, yy + 7, { align: 'c', color: c1 }); text(c, `${fmtN(cost)} ${L(['oil', 'olja'])}`, bx + upW / 2, yy + 18, { align: 'c', color: can ? PAL.ink2 : PAL.natt1 }); }
+    else { text(c, upSteps(h.lvl) > stepNo(id) ? fit(L(['Train {0}/{1}', 'Träna {0}/{1}'], stepNo(id), upSteps(h.lvl)), upW - 4) : `→ ${L(['Lv {0}', 'Nv {0}'], h.lvl + 1)}`, bx + upW / 2, yy + 7, { align: 'c', color: c1 }); text(c, `${fmtN(cost)} ${L(['oil', 'olja'])}`, bx + upW / 2, yy + 18, { align: 'c', color: can ? PAL.ink2 : PAL.natt1 }); }
     R('up_' + id, bx, yy + 3, upW, 30);
   });
   endScroll(c);
@@ -379,21 +379,20 @@ SCR.shop = (c) => {
   const list = [...list0.filter((k) => !bought(k)), ...list0.filter(bought)];
   // u5: innehållet som märken (ikon + några ord) i stället för en lång mening
   const cw2 = w - 108, rows = (k) => chipRows(shopChips(k), cw2);
-  const hOf = (k) => Math.max(52, 22 + rows(k).length * 20 + (offerK === k ? 14 : 4));
+  const hOf = (k) => Math.max(52, 22 + rows(k).length * 20 + 4);
   const total = list.reduce((t, k) => t + hOf(k), 0) + 72;
   const off = scroll(c, 'shop', a.x, a.y + 2, a.w, a.h - 2, total);
   let y = a.y + 8 - off;
   const intro = L(['Fixed packs, no lucky boxes. Every region can be cleared for free.', 'Fasta paket, inga slumplådor. Alla regioner går att klara gratis.']);
   y += (para(c, intro, x, y - 2, w, { align: 'c', color: PAL.natt0 }) - 1) * LINE + 12;
   list.forEach((k) => {
-    const rowH = hOf(k), P = PRODUCTS[k], own = bought(k), offer = offerK === k, best = k === 'allt', pop = k === 'startkaravan' && !offer;
+    const rowH = hOf(k), P = PRODUCTS[k], own = bought(k), offer = offerK === k, best = k === 'allt';
     panel(c, x, y, w, rowH - 5, (best || offer) && !own ? 'gold' : own ? 'dark' : 'night');
     const gold = (best || offer) && !own, ink = gold ? PAL.natt5 : PAL.lykt1;
     rect(c, x + 5, y + 8, 26, 26, PAL.natt5); rect(c, x + 6, y + 9, 24, 24, PAL.natt3); A.icon(c, P.icon, x + 10, y + 13);
     text(c, fit(productName(k), w - 110), x + 37, y + 5, { color: ink });
     rows(k).forEach((row, ri) => { let cx2 = x + 37; for (const ch of row) { chip(c, cx2, y + 17 + ri * 20, ch, gold); cx2 += ch.w + 3; } });
-    if ((best || pop || offer) && !own) { const lab = offer ? L(['Offer', 'Erbjudande']) : best ? L(['Best value', 'Bäst värde']) : L(['Most popular', 'Populärast']), tw = textW(lab) + 8; rect(c, x + w - tw - 4, y - 4, tw, 11, PAL.rod2); text(c, lab, x + w - 8, y - 3, { align: 'r', color: PAL.vit }); }
-    if (offer && !own) text(c, L(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], fmtTime(offerLeft(k))), x + 37, y + rowH - 17, { color: PAL.rod2 });
+    if (best && !own) { const lab = L(['All in one', 'Allt i ett']), tw = textW(lab) + 8; rect(c, x + w - tw - 4, y - 4, tw, 11, PAL.rod2); text(c, lab, x + w - 8, y - 3, { align: 'r', color: PAL.vit }); }
     if (own && P.look) { const inUse = wagon() === k; button(c, x + w - 66, y + 12, 60, 24, inUse ? L(['In use', 'I bruk']) : L(['Use', 'Använd']), () => { if (!inUse && useWagon(k)) { play('gift'); say1(L(['{0} leads the caravan!', '{0} leder karavanen!'], productName(k))); } }, { kind: inUse ? 'dark' : 'go', quiet: inUse }); }
     else if (own) text(c, L(['Owned', 'Köpt']), x + w - 10, y + 16, { align: 'r', color: PAL.mossa });
     else button(c, x + w - 66, y + 12, 60, 24, priceText(k), () => doBuy(k), { kind: 'go' });

@@ -71,7 +71,7 @@ function roadFight0() {
     kind: 'road', k, n, total, region: v.r, boss: last && !!v.boss,
     title: L(['To {0} · {1}/{2}', 'Mot {0} · {1}/{2}'], vName(k), n + 1, total),
     foes: foesFor(k, n, last, hash(`${k}:${n}:${S.stats.wins}:${today()}`)),
-    hp: n ? r.hp : null,
+    hp: n ? r.hp : null, vana: r.replay ? 0 : ST.roadVana(k),
     onWin: (res) => {
       const boss = last && !!v.boss;
       const drop = boss || Math.random() < 0.22 ? randomDrop(k) : null;
@@ -90,7 +90,7 @@ function roadFight0() {
           play('village_lit');
           G.show('lit', { k: out.k, light: out.light });
           if (out.recruit) { G.show('recruit', { id: out.recruit }); G.st8('varvad_' + out.recruit); }
-          G.st8('by_' + out.k);
+          G.st8('by_' + out.k); window.balans8?.niva(out.k);
           if (out.k === 5) G.st8('alg_besegrad');
           if (out.k === 10) G.st8('vaktare_besegrad');
           if (out.k === 15) G.st8('orm_besegrad');
@@ -103,7 +103,7 @@ function roadFight0() {
         if (first && canAsk()) G.show('notis');
       }
     },
-    onLose: (res) => { roadLose(); countLoss(); G.st8(B?.fled ? 'flydde' : 'forlust'); G.show('lost', { fled: !!B?.fled, rounds: res.rounds }); },
+    onLose: (res) => { roadLose(!!B?.fled); countLoss(); G.st8(B?.fled ? 'flydde' : 'forlust'); G.show('lost', { fled: !!B?.fled, rounds: res.rounds, vana: r.replay || B?.fled ? 0 : ST.roadVana(k) }); },
   });
 }
 // efter rutan «En lykta är tänd!»: Frostdalen, erbjudanden och betygsfrågan
@@ -205,10 +205,11 @@ G.collect = () => {
 };
 G.upgrade = (id) => {
   const r = upgrade(id);
-  if (!r) { play('fel'); say1(L(['Not enough oil.', 'Inte tillräckligt med olja.']), 'bad'); return; }
+  if (!r) { window.balans8?.valutaSlut(); play('fel'); say1(L(['Not enough oil.', 'Inte tillräckligt med olja.']), 'bad'); return; }
   play('levelup'); tipStep(10); G.st8('uppgradering');
   G.lvlFx = { id, t0: G.t };   // a6: följeslagaren hoppar och stjärnor faller
   if (r.newStep) { const t = HEROES[id].tree[r.newStep - 1]; say1(L(['{0} learned: {1}', '{0} lärde sig: {1}'], heroName(id), L(t)), 'info'); G.st8('trad_' + r.newStep); }
+  else if (r.part) say1(L(['{0} trained: {1} of {2} to level {3}', '{0} tränade: {1} av {2} till nivå {3}'], heroName(id), r.part, r.of, r.lvl + 1));
   else say1(L(['{0} reached level {1}!', '{0} nådde nivå {1}!'], heroName(id), r.lvl));
 };
 
@@ -245,7 +246,7 @@ G.onScreen = (s) => {
   music(musicFor(s));
   miljo(s === 'camp' ? { lager: 1 } : {});
   if (s === 'shop') { G.st8('butik_oppnad'); G.st8('butik_fran_' + (G.shopFrom || 'flik')); G.shopFrom = null; }   // p1: platsen
-  if (s === 'camp') { tipStep(8); G.st8('lagret_oppnat'); if (campFull() && !S.seen.campFull) { S.seen.campFull = 1; persist(); } if (!G.modal && offerDue() !== 'lyktsmed') maybeOffer(); }
+  if (s === 'camp') { if (S.lit >= 1 && !ST.canUpgradeAny() && !ST.canBuildAny()) window.balans8?.ingetAttKopa(); tipStep(8); G.st8('lagret_oppnat'); if (campFull() && !S.seen.campFull) { S.seen.campFull = 1; persist(); } if (!G.modal && offerDue() !== 'lyktsmed') maybeOffer(); }
   if (s === 'map') { tipStep(11); }
   if (s === 'friends') G.st8('vanner_oppnad');
 };
@@ -317,7 +318,7 @@ boot();
 let last = performance.now(), slowT = 0;
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 10 ? f : 1; } catch { return 1; } })();
 function frame(t) {
-  const dt = Math.min(0.1, (t - last) / 1000) * (window.__fart || FART); last = t; G.t += dt;
+  const dt = Math.min(0.1, (t - last) / 1000) * (window.__fart || FART); last = t; G.t += dt; window.balans8?.tick(document.hidden ? 0 : dt);
   if (G.t - slowT > 5) { slowT = G.t; if (G.screen === 'camp' && campFull() && !S.seen.campFull) { S.seen.campFull = 1; persist(); } }
   ctx.imageSmoothingEnabled = false;
   G.rects = {};

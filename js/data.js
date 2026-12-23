@@ -130,7 +130,7 @@ export const ENEMIES = {
   krabba: { n: ['Ember Crab', 'Glödkrabba'], kind: 'crab', tag: 'beast', hp: 50, atk: 15, def: 7, spd: 4, ai: 'slam', snd: 'golem' },
   manet: { n: ['Glow Jelly', 'Glödmanet'], kind: 'jelly', tag: 'shadow', hp: 34, atk: 15, def: 1, spd: 9, ai: 'drain', snd: 'moth' },
   tangtroll: { n: ['Kelp Troll', 'Tångtroll'], kind: 'kelp', tag: 'moss', hp: 84, atk: 16, def: 8, spd: 3, ai: 'howl', snd: 'golem' },
-  orm: { n: ['The Tide Serpent', 'Tidvattenormen'], kind: 'serpent', tag: 'shadow', hp: 980, atk: 27, def: 10, spd: 5, ai: 'boss', boss: true, snd: 'roar' },
+  orm: { n: ['The Tide Serpent', 'Tidvattenormen'], kind: 'serpent', tag: 'shadow', hp: 360, atk: 11, def: 10, spd: 5, ai: 'boss', boss: true, snd: 'roar' },
   natjatte: { n: ['The Night Giant', 'Nattjätten'], kind: 'giant', tag: 'shadow', hp: 300, atk: 14, def: 4, spd: 5, ai: 'boss', boss: true, snd: 'roar' },
 };
 
@@ -158,12 +158,16 @@ export const VILLAGES = [
   { n: ['Saltcliff', 'Saltklippan'], r: 2, x: 0.24, y: 0.7, lv: 24, foes: ['krabba', 'manet', 'tangtroll'] },
   { n: ['Shell Bay', 'Snäckviken'], r: 2, x: 0.7, y: 0.54, lv: 26, foes: ['tangtroll', 'manet', 'krabba'] },
   { n: ['Beacon Point', 'Fyrudden'], r: 2, x: 0.3, y: 0.36, lv: 28, foes: ['tangtroll', 'krabba', 'manet', 'manet'] },
-  { n: ['Tidefall', 'Tidvattnet'], r: 2, x: 0.58, y: 0.12, lv: 30, foes: ['krabba', 'manet', 'tangtroll'], boss: 'orm' },
+  { n: ['Tidefall', 'Tidvattnet'], r: 2, x: 0.58, y: 0.12, lv: 30, foes: ['manet', 'krabba', 'tangtroll'], boss: 'orm' },
 ];
 export const REGION_FIRST = VILLAGES.map((v, k) => (k > 0 && VILLAGES[k - 1].r !== v.r ? k : -1)).filter((k) => k > 0);   // [6, 11]: första byn i en ny region
 export const LAST_VILLAGE = VILLAGES.length - 1;
-// antal möten på vägen till by k (3–5)
-export const fightsOn = (k) => Math.min(5, 3 + Math.floor((k - 1) / 2));
+// antal möten på vägen till by k
+// b1 (balans): nya spelare får en jämnare kurva (villageLv, fightsOn). Sparfiler från 1.0.7 och äldre behåller sina vägar (state.js sätter BAL.ny).
+export const BAL = { ny: false };
+const NY_LV = [1, 1, 2, 4, 10, 16, 22, 25, 28, 31, 32, 34, 36, 38, 40, 42], NY_MOTEN = [3, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6];
+export const villageLv = (k) => (BAL.ny ? NY_LV[k] : VILLAGES[k].lv);
+export const fightsOn = (k) => (BAL.ny ? NY_MOTEN[k] : Math.min(5, 3 + Math.floor((k - 1) / 2)));
 // lyktolja för att tända byns stora lykta (belöningen när man når den)
 export const lightReward = (k) => 120 + k * 60;
 
