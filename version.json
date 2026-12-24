@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7",
-  "title": "Ny grafik i hela spelet",
-  "zip": "app-paket/lanternfolk-1.0.7.zip",
-  "sha256": "b822e12ccfd733f956109e2dd31b7209684a38c1fbb54c19cde9573db346be91"
+  "version": "1.0.8",
+  "title": "Safer purchases",
+  "zip": "app-paket/lanternfolk-1.0.8.zip",
+  "sha256": "8f3f3b87295cb4a5631d882e02f785ea42b87ec3820089a6c86673cf20452b3e"
 }
