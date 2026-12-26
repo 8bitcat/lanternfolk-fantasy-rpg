@@ -118,7 +118,7 @@ const SCEN = {
     const { pg } = await kust(); await shot(pg, 'kust-karta');
     await show(pg, 'lit', { k: 10, light: 900 }); await shot(pg, 'kust-tand10', { wait: 1200 }); await close(pg);
     await ev(pg, () => window.__sh.G.goRoad()); await waitFor(pg, () => window.__sh.B?.phase === 'pick'); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'kust-strid', { wait: 500 });
-    await ev(pg, () => { const { S, G } = window.__sh; G.endBattle?.(); S.lit = 14; S.road = { k: 15, fight: 4, hp: {}, replay: false, oil: 0, drops: [] }; G.go('map'); G.goRoad(); });
+    await ev(pg, () => { const { S, G } = window.__sh; G.endBattle?.(); S.lit = 14; S.road = { k: 15, fight: S.bal ? 5 : 4, hp: {}, replay: false, oil: 0, drops: [] }; G.go('map'); G.goRoad(); });
     await waitFor(pg, () => window.__sh.B?.phase === 'pick' && window.__sh.B.foes.some((f) => f.boss)); await ev(pg, () => { window.__sh.B.auto = false; }); await shot(pg, 'kust-boss', { wait: 600 });
     await ev(pg, () => { const { S, G } = window.__sh; S.lit = 15; S.road = null; G.go('map'); G.mapPage = 2; }); await close(pg); await show(pg, 'lit', { k: 15, light: 1500 }); await shot(pg, 'kust-tand15', { wait: 1200 }); await close(pg); await shot(pg, 'kust-karta-klar');
     await ev(pg, () => { const { G } = window.__sh; G.mapPage = 0; G.go('map'); }); await shot(pg, 'kust-flikar');

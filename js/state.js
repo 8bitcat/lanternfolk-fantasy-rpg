@@ -1,7 +1,7 @@
 // Sparläget (lanternfolk.save) och köpen (lanternfolk.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Här bor reglerna utanför striden: följeslagarna (nivå, träd, utrustning), gruppen, kartan och vägen man går,
 // lägrets lykta, dagens gåva med förlåtande svit, dagens väg, veckans jätte, erbjudandena och statistiken.
-import { HEROES, HERO_ORDER, STARTERS, TREE_LV, MAX_LV, VILLAGES, LAST_VILLAGE, ITEM, ITEMS, itemCost, GIFTS, CAMP, PRODUCTS, NICK_A, NICK_B, fightsOn, lightReward, BUILD, BUILD_COST, BUILD_LIT } from './data.js';
+import { HEROES, HERO_ORDER, STARTERS, TREE_LV, MAX_LV, VILLAGES, LAST_VILLAGE, ITEM, ITEMS, itemCost, GIFTS, CAMP, PRODUCTS, NICK_A, NICK_B, fightsOn, villageLv, BAL, lightReward, BUILD, BUILD_COST, BUILD_LIT } from './data.js';
 
 export { PRODUCTS };
 const KEY = 'lanternfolk.save', KOP_KEY = 'lanternfolk.kop';
@@ -10,13 +10,14 @@ const fresh = () => ({
   v: 1, oil: 40, potions: 2, heroes: {}, party: [], inv: [], lit: 0, road: null, camp: { t: 0 }, gift: { i: 0, last: '' },
   daily: { day: '', fight: 0, done: false }, giant: { week: '', done: false, tryDay: '' }, days: [], sessions: 0, lastSeen: 0,
   nick: '', seen: {}, offers: {}, guide: 0, news: '', ach: [], stats: { wins: 0, losses: 0, row: 0, bestRow: 0, combos: 0, giants: 0, giftRow: 0 },
-  t0: Date.now(),
+  t0: Date.now(), bal: 1,
 });
 function read() {
-  try { const s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.stats = { ...fresh().stats, ...s.stats }; return s; }
+  try { const l = JSON.parse(localStorage.getItem(KEY) || 'null'), s = { ...fresh(), ...(l || {}) }; if (l && !l.bal) s.bal = 0;   /* sparad före balansen: behåller sina vägar */ s.stats = { ...fresh().stats, ...s.stats }; return s; }
   catch { return fresh(); }
 }
 export const S = read();
+BAL.ny = S.bal === 1;
 export const isNew = !localStorage.getItem(KEY);
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ingen lagring */ } }
 export const pending = [];     // nyheter till main.js (prestationer m.m.)
@@ -34,7 +35,7 @@ export const addDays = (date, n) => { const d = new Date(date + 'T12:00:00'); d.
 export const dayNum = (date) => Math.round(new Date(date + 'T12:00:00').getTime() / 864e5);
 export function weekOf(date) { const d = new Date(date + 'T12:00:00'); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day + 3); const w1 = new Date(d.getFullYear(), 0, 4); return `${d.getFullYear()}-W${pad(1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7))}`; }
 export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); persist(); } }
-export function markSession() { const n = now(); if (n - (S.lastSeen || 0) > 20 * MIN) S.sessions++; S.lastSeen = n; persist(); }
+export function markSession() { const n = now(); if (n - (S.lastSeen || 0) > 20 * MIN) { S.sessions++; newPass(); } S.lastSeen = n; persist(); }
 export function touch() { S.lastSeen = now(); }
 export const rng = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
@@ -63,16 +64,20 @@ export function grantProduct(k) {
   persist(); persistKop();
   return true;
 }
-// erbjudandena (konceptets betalplan): startkaravanen efter andra tända byn i 72 h, smedens förråd första gången
+// erbjudandena (konceptets betalplan) visas en gång var och ligger överst i butiken i 72 h. Priset är alltid detsamma, så
+// det finns ingen nedräkning: startkaravanen efter andra tända byn, smedens förråd första gången
 // lägret är fullt, frostpaketet före Frostdalens boss (vägen till Vinterborgen)
 export const offerLeft = (k) => (S.offers[k] ? Math.max(0, S.offers[k] + 72 * H - now()) : 0);
 export function offerDue() {
+  if (offerShown) return null;   // högst en säljruta per spelpass
   if (!owns('startkaravan') && S.lit >= 2 && !S.offers.startkaravan) return 'startkaravan';
   if (!owns('lyktsmed') && S.seen.campFull && !S.offers.lyktsmed) return 'lyktsmed';
   if (!owns('frostpaket') && S.lit >= 9 && !S.offers.frostpaket) return 'frostpaket';   // före Vinterborgen (by 10)
   return null;
 }
-export function markOffer(k) { S.offers[k] = now(); persist(); }
+let offerShown = false;
+export const newPass = () => { offerShown = false; };
+export function markOffer(k) { offerShown = true; S.offers[k] = now(); persist(); }
 
 // ---------- följeslagare ----------
 export function addHero(id) {
@@ -102,7 +107,7 @@ export const has = (id, step) => treeSteps(id) >= step;    // steg 1–5
 // stats för en följeslagare med nivå, träd och utrustning
 export function stat(id, lvl) {
   const H0 = HEROES[id], h = S.heroes[id] || { lvl: 1 };
-  const L0 = (lvl ?? h.lvl) - 1;
+  const L0 = (lvl ?? h.lvl) - 1 + (lvl == null ? (h.p || 0) / upSteps(h.lvl) : 0);   // b2: varje träning ger sin del av nivån direkt
   let hp = H0.hp * (1 + 0.09 * L0), atk = H0.atk * (1 + 0.08 * L0), def = H0.def + Math.floor(L0 / 4), spd = H0.spd;
   if (has(id, 1)) hp *= 1.15;
   if (has(id, 5)) { if (H0.tag === 'tank') def += id === 'isbjorn' ? 8 : 6; else if (id === 'uggla') spd += 5; else if (id !== 'rav' && id !== 'ekorre') atk *= id === 'groda' ? 1.25 : 1.2; }
@@ -115,17 +120,23 @@ export function stat(id, lvl) {
 }
 export const power = (id) => { const s = stat(id); return Math.round(s.hp / 4 + s.atk * 2 + s.def * 2); };
 export const upCost = (lvl) => Math.round(25 * Math.pow(lvl, 1.6));
+// b2: från nivå 6 köps en nivå i flera träningar. Summan är exakt samma som hela nivån kostade förut.
+export const upSteps = (lvl) => (lvl < 6 ? 1 : lvl < 12 ? 2 : lvl < 18 ? 3 : lvl < 26 ? 4 : 5);
+export const stepNo = (id) => (S.heroes[id]?.p || 0) + 1;
+export const stepCost = (id) => { const h = S.heroes[id], c = upCost(h.lvl), n = upSteps(h.lvl), p = h.p || 0; return Math.floor(c * (p + 1) / n) - Math.floor(c * p / n); };
 export function upgrade(id) {
   const h = S.heroes[id];
   if (!h || h.lvl >= MAX_LV) return false;
-  const c = upCost(h.lvl);
+  const c = stepCost(id), n = upSteps(h.lvl);
   if (S.oil < c) return false;
   const before = treeSteps(id);
-  S.oil -= c; h.lvl++;
+  S.oil -= c;
+  if ((h.p || 0) + 1 < n) { h.p = (h.p || 0) + 1; persist(); return { lvl: h.lvl, part: h.p, of: n, cost: c, newStep: 0 }; }
+  h.lvl++; h.p = 0;
   persist();
-  return { lvl: h.lvl, newStep: treeSteps(id) > before ? treeSteps(id) : 0 };
+  return { lvl: h.lvl, cost: c, newStep: treeSteps(id) > before ? treeSteps(id) : 0 };
 }
-export const canUpgradeAny = () => S.party.some((id) => S.heroes[id] && S.heroes[id].lvl < MAX_LV && S.oil >= upCost(S.heroes[id].lvl));
+export const canUpgradeAny = () => S.party.some((id) => S.heroes[id] && S.heroes[id].lvl < MAX_LV && S.oil >= stepCost(id));
 
 // ---------- utrustning ----------
 export function equip(id, itemId) {
@@ -179,7 +190,10 @@ export function roadWin(hpLeft, oil, drop) {
   persist();
   return { done, lit, light, recruit, k: r.k };
 }
-export function roadLose() { S.road = null; persist(); }
+// b3: varje förlust på vägen till nästa by gör gruppen lite starkare just där (4 %, högst 60 %), så att ingen by blir en mur. Flykt räknas inte.
+export const VANA = { per: 0.04, max: 15 };
+export const roadVana = (k) => (S.van?.k === k ? Math.min(VANA.max, S.van.n) * VANA.per : 0);
+export function roadLose(fled = false) { const r = S.road; if (r && !r.replay && !fled) S.van = { k: r.k, n: S.van?.k === r.k ? S.van.n + 1 : 1 }; S.road = null; persist(); }
 
 // ---------- lägrets lykta ----------
 export const campRate = () => (CAMP.rate + CAMP.perVillage * S.lit) * (owns('lyktsmed') ? 2 : 1);
@@ -198,13 +212,13 @@ export function collectCamp() {
   return n;
 }
 
-// ---------- dagens gåva (sju kort, förlåtande svit: en missad dag förlåts) ----------
+// ---------- dagens gåva (sju kort, missade dagar flyttar inget) ----------
 export const giftReady = () => S.gift.last !== today();
 export function takeGift() {
   if (!giftReady()) return null;
   const t = today();
   const gap = S.gift.last ? dayNum(t) - dayNum(S.gift.last) : 1;
-  if (gap > 2) { S.gift.i = 0; S.stats.giftRow = 0; }
+  if (gap > 2) S.stats.giftRow = 0;   // korten ligger kvar: en missad dag kostar inget
   const day = S.gift.i % 7, g = { ...GIFTS[day] };
   S.stats.giftRow = gap > 2 ? 1 : (S.stats.giftRow | 0) + 1;
   S.gift.i++; S.gift.last = t;
@@ -216,7 +230,7 @@ export function takeGift() {
   persist();
   return out;
 }
-export const giftDay = () => (giftReady() ? (S.gift.last && dayNum(today()) - dayNum(S.gift.last) > 2 ? 0 : S.gift.i % 7) : (S.gift.i - 1) % 7);
+export const giftDay = () => (giftReady() ? S.gift.i % 7 : (S.gift.i - 1) % 7);
 
 // ---------- dagens väg (slumpade möten med bonus, en gång om dagen) ----------
 export function dailyRoad() {
@@ -225,7 +239,7 @@ export function dailyRoad() {
   return S.daily;
 }
 export const dailyOpen = () => S.lit >= 1 && !dailyRoad().done;
-export const dailyLevel = () => Math.max(1, VILLAGES[Math.max(1, S.lit)].lv + 1);
+export const dailyLevel = () => Math.max(1, villageLv(Math.max(1, S.lit)) + 1);
 export function dailyWin() { const d = dailyRoad(); d.fight++; if (d.fight >= 3) d.done = true; persist(); return d.done; }
 
 // ---------- veckans jätte (en gång om dagen att försöka, belöning en gång i veckan) ----------
@@ -235,7 +249,7 @@ export function giantState() {
   return S.giant;
 }
 export const giantOpen = () => S.lit >= 2 && !giantState().done && giantState().tryDay !== today();
-export const giantLevel = () => Math.max(4, VILLAGES[Math.max(1, S.lit)].lv + 2);
+export const giantLevel = () => Math.max(4, villageLv(Math.max(1, S.lit)) + 2);
 export function giantTry() { giantState().tryDay = today(); persist(); }
 export function giantWin() { const g = giantState(); g.done = true; S.stats.giants++; S.oil += 800; persist(); }
 
@@ -291,6 +305,8 @@ export function takeExped(id) {
 // ---------- s5: lägret växer ----------
 export const buildLv = (k) => S.build?.[k] || 0;
 export const buildBonus = (k) => buildLv(k) * BUILD[k].per;
+// oljan för en vunnen strid (utkikstornet ger mer). Balansen: 8 per by i stället för 7, så att spelandet väger mer än bortavaron
+export const fightOil = (k, n) => Math.round((14 + 8 * k) * (1 + n * 0.15) * (1 + buildBonus('torn')));
 export const buildOpen = () => S.lit >= BUILD_LIT;
 export const buildCost = (k) => BUILD_COST[buildLv(k)] ?? null;
 export const canBuildAny = () => buildOpen() && Object.keys(BUILD).some((k) => buildCost(k) != null && S.oil >= buildCost(k));

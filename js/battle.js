@@ -10,8 +10,8 @@ import * as A from './art.js';
 import { G, say1 } from './app.js';
 import { L } from './i18n.js';
 import { play } from './sound.js';
-import { HEROES, ENEMIES, VILLAGES, DAILY_FOES, COMBOS, COMBO_OIL } from './data.js';
-import { S, persist, stat, has, rng, usePotion } from './state.js';
+import { HEROES, ENEMIES, VILLAGES, villageLv, DAILY_FOES, COMBOS, COMBO_OIL } from './data.js';
+import { S, persist, stat, has, rng, usePotion, roadVana } from './state.js';
 
 export let B = null;
 const SCN = A.BATTLE_H;
@@ -29,22 +29,22 @@ function makeFoe(key, lv, i) {
 }
 // fiendegrupp för ett möte. k = byn vägen leder till, n = mötets nummer, last = sista mötet (boss på bossvägar)
 export function foesFor(k, n, last, seed) {
-  const v = VILLAGES[k], r = rng(seed), lv = v.lv + (last ? 1 : 0);
+  const v = VILLAGES[k], r = rng(seed), lv = villageLv(k) + (last ? 1 : 0);
   if (last && v.boss) return [makeFoe(v.boss, lv, 0), makeFoe(v.foes[0], lv - 1, 1)];
   // guidens första möte: en skuggvarg som slemmet och taggrullen fäller tillsammans (m1)
   if (k === 1 && n === 0) { const f = makeFoe('varg', lv, 0); f.hp = f.max = 18; return [f]; }
   const count = k === 1 && n === 0 ? 1 : k <= 2 ? 2 : Math.min(3, 2 + (r() < 0.45 + n * 0.1 ? 1 : 0));
   return Array.from({ length: count }, (_, i) => makeFoe(v.foes[Math.floor(r() * v.foes.length)], lv, i));
 }
-function makeHero(id, hpLeft) {
-  const s = stat(id);
+function makeHero(id, hpLeft, vana = 0) {
+  const s = stat(id); if (vana) { s.hp = Math.round(s.hp * (1 + vana)); s.atk = Math.round(s.atk * (1 + vana)); }
   const hp = hpLeft == null ? s.hp : Math.max(0, Math.min(s.hp, hpLeft));
   return { id, hp, max: s.hp, atk: s.atk, def: s.def, spd: s.spd, cd: [0, 0, 0], st: {}, acted: false, flash: -9, dx: 0, down: hp <= 0 };
 }
 // opts: { kind: 'road'|'daily'|'giant', k, n, total, foes, region, title, hp, onWin, onLose }
 export function startBattle(opts) {
   B = {
-    ...opts, heroes: S.party.map((id) => makeHero(id, opts.hp?.[id])), foes: opts.foes, round: 1,
+    ...opts, heroes: S.party.map((id) => makeHero(id, opts.hp?.[id], opts.vana)), foes: opts.foes, round: 1,
     phase: 'pick', sel: -1, ab: -1, anim: null, fx: [], t: 0, combos: 0, msg: null, auto: !!S.seen.auto, speed: S.seen.speed || 1, endT: 0, slept: [],
   };
   if (B.heroes.every((h) => h.down)) B.heroes.forEach((h) => { h.hp = Math.ceil(h.max * 0.3); h.down = false; });
@@ -159,9 +159,9 @@ function autoPick(h) {
   if (cbI >= 0 && ready(cbI)) { const ab0 = ab[cbI], hitF = foes.find((f) => f.st[ab0.combo] > 0); if (hitF) return [cbI, ab0.t === 'all' ? -1 : B.foes.indexOf(hitF)]; }
   const slimeI = ab.findIndex((a) => a.fx === 'slime');
   const hasRoller = B.heroes.some((x) => !x.down && HEROES[x.id].ab.some((a) => a.combo === 'slime'));
-  const target = foes.slice().sort((p, q) => (q.boss ? 1 : 0) - (p.boss ? 1 : 0) || p.hp - q.hp)[0];
+  const target = foes.slice().sort((p, q) => (p.boss ? 1 : 0) - (q.boss ? 1 : 0) || p.hp - q.hp)[0];   // hjälparna först, sedan bossen
   if (slimeI >= 0 && hasRoller && !target.st.slime) return [slimeI, B.foes.indexOf(target)];
-  for (let i = 2; i >= 0; i--) { const a = ab[i]; if (!ready(i)) continue; if (a.t === 'all' && (foes.length >= 2 || a.fx)) return [i, -1]; if (a.fx === 'cheer' || a.fx === 'ward') { if (!party.some((p) => p.st[a.fx] > 0) && foes.length) return [i, -1]; continue; } if (a.t === 'self' && foes.length >= 2 && !h.st.guard) return [i, -1]; }
+  for (let i = 2; i >= 0; i--) { const a = ab[i]; if (!ready(i)) continue; if (a.fx === 'sleep' && !foes.some((f) => !f.boss && !f.st.sleep)) continue; /* en boss kan inte sova */ if (a.t === 'all' && (foes.length >= 2 || a.fx)) return [i, -1]; if (a.fx === 'cheer' || a.fx === 'ward') { if (!party.some((p) => p.st[a.fx] > 0) && foes.length) return [i, -1]; continue; } if (a.t === 'self' && (foes.length >= 2 || foes[0]?.boss) && !h.st.guard) return [i, -1]; }
   const dmgI = [2, 0].find((i) => ready(i) && ab[i].t === 'enemy' && ab[i].m >= 1) ?? 0;
   return [ab[dmgI].t === 'enemy' ? dmgI : 0, B.foes.indexOf(target)];
 }
@@ -589,6 +589,6 @@ function drawTip(c) {
 }
 export const battleOn = () => !!B && G.screen === 'battle';
 export function endBattle() { B = null; }
-export const _battle = { foesFor, makeFoe, autoPick, get B() { return B; } };
+export const _battle = { foesFor, makeFoe, autoPick, tick, get B() { return B; } };
 export { DAILY_FOES };
 void iconButton; void blitF;

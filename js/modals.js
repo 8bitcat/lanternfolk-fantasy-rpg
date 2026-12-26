@@ -9,8 +9,8 @@ import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import * as A from './art.js';
 import { HEROES, VILLAGES, ITEM, itemCost, shopItems, TREE_LV, MAX_LV, GIFTS, ACHS, PRODUCTS, WAGONS, WAGON_BAS, fightsOn, CAMP, COMBOS, COMBO_OIL, BUILD, BUILD_ORDER, BUILD_COST, BUILD_LIT } from './data.js';
 import {
-  S, persist, stat, power, upCost, treeSteps, setParty, partySize, equip, unequip, autoEquip, buyItem, giftReady, giftDay, takeGift,
-  dailyRoad, dailyOpen, giantOpen, giantState, owns, offerLeft, markOffer, now, collectCamp, campCap, campRate, fest, festRoadOpen, hangLantern, FEST, EXPED, exped, onExped, expedLeft, expedHome, expedOil, canExped, sendExped, takeExped, ownedHeroes, buildLv, buildCost, buildOpen, doBuild, tower, towerReady, towerLevel, towerOil,
+  S, persist, stat, power, stepCost, stepNo, upSteps, treeSteps, setParty, partySize, equip, unequip, autoEquip, buyItem, giftReady, giftDay, takeGift,
+  dailyRoad, dailyOpen, giantOpen, giantState, owns, markOffer, now, collectCamp, campCap, campRate, fest, festRoadOpen, hangLantern, FEST, EXPED, exped, onExped, expedLeft, expedHome, expedOil, canExped, sendExped, takeExped, ownedHeroes, buildLv, buildCost, buildOpen, doBuild, tower, towerReady, towerLevel, towerOil,
 } from './state.js';
 import { achDone, achCount } from './mal.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
@@ -88,12 +88,12 @@ M.hero = (c) => {
   text(c, `${L(['HP', 'Liv'])} ${s.hp} · ${L(['ATK', 'Anf'])} ${s.atk}`, r.x + 56, y + 23, { color: PAL.natt0 });
   text(c, `${L(['DEF', 'Förs'])} ${s.def}`, r.x + 56, y + 34, { color: PAL.natt0 });
   y += 51;
-  const cost = upCost(h.lvl), bw = Math.floor((r.w - 6) / 2);
+  const cost = stepCost(id), bw = Math.floor((r.w - 6) / 2);
   // u4: knappen säger vad den gör: «Höj till nivå 8» och priset under
   const upMax = h.lvl >= MAX_LV, upOk = !upMax && S.oil >= cost;
   button(c, r.x, y, bw, 30, '', () => G.upgrade?.(id), { kind: 'go', disabled: upMax || S.oil < cost, onDisabled: () => { if (!upMax) G.over('needOil', { need: cost, from: 'foljeslagare' }); } });
   if (upMax) text(c, L(['Max level', 'Högsta nivån']), r.x + bw / 2, y + 11, { align: 'c', color: PAL.sten2 });
-  else { text(c, fit(L(['Raise to level {0}', 'Höj till nivå {0}'], h.lvl + 1), bw - 6), r.x + bw / 2, y + 5, { align: 'c', color: upOk ? PAL.natt5 : PAL.sten2 }); text(c, `${fmtN(cost)} ${L(['oil', 'olja'])}`, r.x + bw / 2, y + 16, { align: 'c', color: upOk ? PAL.ink2 : PAL.natt1 }); }
+  else { text(c, fit(upSteps(h.lvl) > stepNo(id) ? L(['Train {0}/{1}', 'Träna {0}/{1}'], stepNo(id), upSteps(h.lvl)) : L(['Raise to level {0}', 'Höj till nivå {0}'], h.lvl + 1), bw - 6), r.x + bw / 2, y + 5, { align: 'c', color: upOk ? PAL.natt5 : PAL.sten2 }); text(c, `${fmtN(cost)} ${L(['oil', 'olja'])}`, r.x + bw / 2, y + 16, { align: 'c', color: upOk ? PAL.ink2 : PAL.natt1 }); }
   G.rects.heroUp = { x: r.x, y, w: bw, h: 30 };
   button(c, r.x + bw + 6, y, bw, 30, inP ? L(['In the party', 'I gruppen']) : L(['Take along', 'Ta med']), () => {
     if (!inP && onExped(id)) { say1(L(['{0} is on an expedition. Back in {1}.', '{0} är på expedition. Hemma om {1}.'], heroName(id), fmtTime(expedLeft(id))), 'bad'); return; }
@@ -299,18 +299,19 @@ M.recruit = (c) => {
 M.lost = (c) => {
   // p3: reträtten visar vem som är svagast och en kort väg: höj nivån, eller hämta olja när den inte räcker
   const weak = S.party.filter((id) => S.heroes[id] && S.heroes[id].lvl < MAX_LV).sort((p, q) => S.heroes[p].lvl - S.heroes[q].lvl || power(p) - power(q))[0];
-  const cost = weak ? upCost(S.heroes[weak].lvl) : 0, enough = weak && S.oil >= cost, fled = G.mdata?.fled;
-  const r = modal(c, 214, fled ? 150 : 214, L(['Retreat', 'Reträtt']), null, 'night');
+  const part = weak && upSteps(S.heroes[weak].lvl) > stepNo(weak), cost = weak ? stepCost(weak) : 0, enough = weak && S.oil >= cost, fled = G.mdata?.fled;
+  const vana = Math.round((G.mdata?.vana || 0) * 100), r = modal(c, 214, fled ? 150 : vana ? 240 : 214, L(['Retreat', 'Reträtt']), null, 'night');
   let y = r.y + 4;
   y += para(c, fled ? L(['The caravan slipped back to camp. The road starts over next time.', 'Karavanen smög tillbaka till lägret. Vägen börjar om nästa gång.']) : L(['The night was too strong this time. The caravan is back at camp, and nobody was hurt for real.', 'Natten var för stark den här gången. Karavanen är tillbaka i lägret, och ingen blev skadad på riktigt.']), r.x, y, r.w, { color: PAL.lykt1, align: 'c' }) * LINE + 6;
+  if (vana) y += para(c, L(['The caravan knows this road better now: +{0}% strength here.', 'Karavanen känner vägen bättre nu: +{0} % styrka där.'], vana), r.x, y, r.w, { color: PAL.mossa, align: 'c' }) * LINE + 6;
   if (weak && !fled) {
     panel(c, r.x, y, r.w, 30, 'dark');
     A.heroFace(c, weak, r.x + 4, y + 7);
     text(c, fit(L(['{0} is the weakest (lv {1})', '{0} är svagast (nv {1})'], heroName(weak), S.heroes[weak].lvl), r.w - 30), r.x + 28, y + 5, { color: PAL.lykt1 });
-    text(c, fit(enough ? L(['A level costs {0} oil.', 'En nivå kostar {0} olja.'], fmtN(cost)) : L(['You need {0} more oil.', 'Du behöver {0} olja till.'], fmtN(cost - S.oil)), r.w - 30), r.x + 28, y + 16, { color: PAL.natt0 });
+    text(c, fit(enough ? part ? L(['Training costs {0} oil.', 'Träningen kostar {0} olja.'], fmtN(cost)) : L(['A level costs {0} oil.', 'En nivå kostar {0} olja.'], fmtN(cost)) : L(['You need {0} more oil.', 'Du behöver {0} olja till.'], fmtN(cost - S.oil)), r.w - 30), r.x + 28, y + 16, { color: PAL.natt0 });
     y += 36;
     if (enough) {
-      button(c, r.x + 10, y, r.w - 20, 26, fit(L(['Raise {0} to level {1}', 'Höj {0} till nivå {1}'], heroName(weak), S.heroes[weak].lvl + 1), r.w - 30), () => G.upgrade?.(weak), { kind: 'moss' });
+      button(c, r.x + 10, y, r.w - 20, 26, fit(part ? `${heroName(weak)} · ${L(['Train {0}/{1}', 'Träna {0}/{1}'], stepNo(weak), upSteps(S.heroes[weak].lvl))}` : L(['Raise {0} to level {1}', 'Höj {0} till nivå {1}'], heroName(weak), S.heroes[weak].lvl + 1), r.w - 30), () => G.upgrade?.(weak), { kind: 'moss' });
       G.rects.lostUp = { x: r.x + 10, y, w: r.w - 20, h: 26 };
     } else {
       const bw = Math.floor((r.w - 6) / 2), sk = !owns('startkaravan') ? 'startkaravan' : 'olja';
@@ -449,7 +450,7 @@ M.gift = (c) => {
     text(c, g.rare && !S.heroes[g.rare] ? heroName(g.rare) : `+${g.oil}`, x + cw / 2, y + 34, { align: 'c', color: today ? PAL.ink2 : PAL.natt0 });
     if (done && !(today && ready)) A.icon(c, 'check', x + cw - 14, y + 30);
   });
-  para(c, L(['Come back every day. Miss one day and your streak still holds. Day 7 brings Flicker, the rare Firefly Mage.', 'Kom tillbaka varje dag. Missar du en dag håller sviten ändå. Dag 7 kommer Flimmer, den sällsynta eldflugemagikern.']), r.x, r.y + 112, r.w, { color: PAL.natt0, align: 'c' });
+  para(c, L(['One card a day, and missed days cost nothing. Card 7 brings Flicker, the rare Firefly Mage.', 'Ett kort om dagen, och missade dagar kostar inget. Kort 7 ger Flimmer, den sällsynta eldflugemagikern.']), r.x, r.y + 112, r.w, { color: PAL.natt0, align: 'c' });
   button(c, r.x + 20, r.y + r.h - 24, r.w - 40, 22, ready ? L(['Open', 'Öppna']) : L(['Come back tomorrow', 'Kom tillbaka i morgon']), () => {
     const g = takeGift(); if (!g) return;
     play('gift'); G.st8('gava_dag' + g.day);
@@ -548,7 +549,6 @@ M.offer = (c) => {
   y += 14;
   const rows = chipRows(shopChips(k), r.w);
   rows.forEach((row) => { const tw = row.reduce((t, ch) => t + ch.w + 3, -3); let x = mid - tw / 2; for (const ch of row) { chip(c, x, y, ch, true); x += ch.w + 3; } y += 21; });
-  if (offerLeft(k) > 0) text(c, L(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], fmtTime(offerLeft(k))), mid, r.y + r.h - 62, { align: 'c', color: PAL.rod2 });
   button(c, r.x + 10, r.y + r.h - 52, r.w - 20, 26, L(['Buy for {0}', 'Köp för {0}'], priceText(k)), async () => { const res = await doBuy(k, G.mdata.from || 'erbjudande'); if (res === 'ok') G.close(); }, { kind: 'go' });
   G.rects.offerBuy = { x: r.x + 10, y: r.y + r.h - 52, w: r.w - 20, h: 26 };
   button(c, r.x + 40, r.y + r.h - 24, r.w - 80, 22, L(['Not now', 'Inte nu']), close, { kind: 'night' });
