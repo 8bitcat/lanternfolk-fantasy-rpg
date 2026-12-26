@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Händelser i App Store (In-App Events) för Lanternfolk via API (kopierad från hollowmere-motel-night-desk 2026-12-15). Händelserna
 // syns på produktsidan, i sökresultaten och kan lyftas av Apple på fliken Spel – på alla språk som har en text här.
 // Nyckeln (Codemagic-nyckeln 94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.

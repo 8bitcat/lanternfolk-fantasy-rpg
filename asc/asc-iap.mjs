@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Lanternfolks köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // quillmoor-cases/app/tools/asc-iap.mjs 2026-12-13 (via Pebblepond, Sudsbury House), köpen ändrade för Lanternfolk 2026-12-15. Priser i USD med USA som basland (Apple räknar om övriga länder):
 // exakt dollarpriset i BESLUT.md. En förbrukningsvara (CONSUMABLE, Kruka lyktolja) och fyra engångsköp. Alla länder utom Kina.

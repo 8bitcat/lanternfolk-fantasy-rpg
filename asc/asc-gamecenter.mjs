@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Game Center för Lanternfolk (1.1) via App Store Connect API – kopierad från Hollowmere
 // (hollowmere-motel-night-desk/app/tools/asc-gamecenter.mjs, bafb476 + 1eb6201) 2026-12-15 och anpassad.
 // Nyckeln (94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.
