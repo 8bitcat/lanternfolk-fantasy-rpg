@@ -321,7 +321,7 @@ function frame(t) {
   const dt = Math.min(0.1, (t - last) / 1000) * (window.__fart || FART); last = t; G.t += dt; window.balans8?.tick(document.hidden ? 0 : dt);
   if (G.t - slowT > 5) { slowT = G.t; if (G.screen === 'camp' && campFull() && !S.seen.campFull) { S.seen.campFull = 1; persist(); } }
   ctx.imageSmoothingEnabled = false;
-  G.rects = {};
+  G.rects = {}; G.skydd = [];
   begin();
   drainNews();
   if (G.walk && G.t - G.walk.t0 >= 0.8) { const w = G.walk; G.walk = null; w.go(); }

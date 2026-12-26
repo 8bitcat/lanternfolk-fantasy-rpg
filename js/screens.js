@@ -187,7 +187,7 @@ SCR.map = (c) => {
     panel(c, tx, ty, tw2, th, 'pap');
     lines.forEach((l, i) => text(c, l, tx + 6, ty + 4 + i * LINE, { color: PAL.ink }));
     hit(tx, ty, tw2, th, () => { S.seen.vilTip = 1; persist(); });
-    R('vilTip', tx, ty, tw2, th);
+    R('vilTip', tx, ty, tw2, th); G.skydd.push(G.rects.vilTip);
   }
   // kortet längst ner: nästa väg, dagens väg och veckans jätte
   let y = y0 + mapH + 4;
@@ -246,7 +246,7 @@ function mapNote(c, k) {
   const ax = Math.round(r.x + r.w / 2);
   for (let i = 0; i < 4; i++) rect(c, ax - 3 + i, up ? y + bob + h + i : y + bob - 1 - i, 7 - i * 2, 1, PAL.pap2);
   hit(x, y + bob, w, h, () => { S.seen[k === 'gift' ? 'tipGift' : 'tipDaily'] = 1; persist(); }, { quiet: true });
-  R('note_' + k, x, y + bob, w, h);
+  R('note_' + k, x, y + bob, w, h); G.skydd.push({ x, y: y - 2, w, h: h + 4 });
 }
 
 // ======================================================================= LÄGRET
@@ -299,7 +299,7 @@ SCR.camp = (c) => {
     lines.forEach((l, i) => text(c, l, tx + 6, ty + 4 + i * LINE, { color: PAL.ink }));
     rect(c, tx + 18, ty + th, 4, 3, PAL.pap1);
     hit(tx, ty, tw2, th, () => { S.seen.wagonTip = 1; persist(); G.show('look'); });
-    R('wagonTip', tx, ty, tw2, th);
+    R('wagonTip', tx, ty, tw2, th); G.skydd.push(G.rects.wagonTip);
   }
   if (buildOpen()) { button(c, a.x + 4, y0 + 4, 60, 20, L(['Build', 'Bygg']), () => { G.st8('bygg_oppnad'); G.show('build'); }, { kind: canBuildAny() ? 'go' : 'night', icon: 'hammer', dot: canBuildAny() }); R('build', a.x + 4, y0 + 4, 60, 20); }
   // lyktans rad

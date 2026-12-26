@@ -575,17 +575,19 @@ const TIP = {
   speed: ['2× makes the battle twice as fast.', '2× gör striden dubbelt så snabb.'],
   potion: ['Potion heals the one whose turn it is by half.', 'Drycken läker den som står på tur med hälften.'],
 };
-// m3: lappen pekar på knappen den förklarar och försvinner efter 8 sekunder eller vid ett tryck på den
+// m3: lappen förklarar en knapp och försvinner efter 8 sekunder eller vid ett tryck på den. Den ligger på himlen under
+// fiendernas rader, så att förmågornas text syns, och knappen den gäller har samma blinkande ram som i guiden.
 function drawTip(c) {
   const k = B.tip; if (!k || B.tipGone || B.t > 8 || B.phase === 'won' || B.phase === 'lost') return;
   const r = G.rects[k]; if (!r) return;
   const w = Math.min(V.cw - 16, 170), lines = wrap(L(TIP[k]), w - 12), h = lines.length * LINE + 8;
-  const x = Math.max(V.cx + 6, Math.min(V.cx + V.cw - w - 6, Math.round(r.x + r.w / 2 - w / 2))), y = r.y - h - 7;
+  const x = Math.round(V.W / 2 - w / 2), y = G.rects.foeText ? G.rects.foeText.y + 4 : V.top + (G.rects.turnOrder ? 50 : 26);
   panel(c, x, y, w, h, 'pap');
   lines.forEach((l, i) => text(c, l, x + 6, y + 4 + i * LINE, { color: PAL.ink }));
-  const ax = Math.round(r.x + r.w / 2); for (let i = 0; i < 4; i++) rect(c, ax - 3 + i, y + h + i, 7 - i * 2, 1, PAL.pap2);
+  const p = Math.floor(G.t * 4) % 2, x0 = r.x - 2 - p, y0 = r.y - 2 - p, w0 = r.w + 4 + p * 2, h0 = r.h + 4 + p * 2;
+  rect(c, x0, y0, w0, 1, PAL.lykt1); rect(c, x0, y0 + h0 - 1, w0, 1, PAL.lykt1); rect(c, x0, y0, 1, h0, PAL.lykt1); rect(c, x0 + w0 - 1, y0, 1, h0, PAL.lykt1);
   hit(x, y, w, h, () => { B.tipGone = true; }, { quiet: true });
-  G.rects.battleTip = { x, y, w, h };
+  G.rects.battleTip = { x, y, w, h }; G.skydd.push(G.rects.battleTip, r);
 }
 export const battleOn = () => !!B && G.screen === 'battle';
 export function endBattle() { B = null; }

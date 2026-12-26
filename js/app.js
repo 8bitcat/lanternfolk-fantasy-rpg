@@ -15,7 +15,7 @@ function nastaIKon() {
 function lagg(modal, data) { G.modal = modal; G.mdata = data; }
 
 export const G = {
-  t: 0,
+  t: 0, skydd: [],
   screen: 'guild',
   data: null,
   modal: null,
@@ -64,6 +64,16 @@ export function say1(msg, kind = 'info') {
   else vantande.push({ msg, kind });
 }
 
+// Guiden och små lappar anmäler sina rutor i G.skydd varje bildruta. Ett meddelande läggs på närmaste lediga plats (helst nedanför) och
+// täcker aldrig dem. Finns ingen ledig plats: null, och meddelandet väntar tills guiden har gått vidare.
+export function friPlats(x, w, h, onskad) {
+  const min = V.top + 2, max = V.H - V.bot - h - 2, mark = 3, rutor = G.modal ? [] : G.skydd;
+  const krock = (y) => rutor.some((r) => x < r.x + r.w + mark && x + w > r.x - mark && y < r.y + r.h + mark && y + h > r.y - mark);
+  const alla = [onskad, ...rutor.flatMap((r) => [Math.ceil(r.y + r.h) + 6, Math.floor(r.y) - h - 6])];
+  const fria = alla.filter((y, i) => !krock(y) && (i === 0 || (y >= min && y <= max)));
+  return fria.length ? fria.sort((a, b) => (a < onskad) - (b < onskad) || Math.abs(a - onskad) - Math.abs(b - onskad))[0] : null;
+}
+
 export function drawToast(c) {
   const skymd = !!(G.modal || G.tipShown);
   if (aktuellt) {
@@ -81,8 +91,10 @@ export function drawToast(c) {
   // glider ner de första 0,125 sekunderna
   const glid = Math.round(-12 * Math.max(0, 1 - (G.t - aktuellt.t) * 8));
   // u4: när en ruta är öppen hamnar meddelandet längst ner, så att rutans rubrik och ✕ syns
-  const y = G.modal ? V.H - V.bot - h - 4 - glid : (G.toastY ?? V.top + 32) + glid;
   const x = Math.round(V.W / 2 - w / 2);
+  const plats = G.modal ? V.H - V.bot - h - 4 : friPlats(x, w, h, G.toastY ?? V.top + 32);
+  if (plats === null) { aktuellt.t = G.t; return; }   // guiden tar all plats: vänta
+  const y = G.modal ? plats - glid : plats + (G.skydd.length ? 0 : glid);   // glider inte in när guiden syns, då kunde den åka över guidens ruta
   panel(c, x, y, w, h, dalig ? 'dark' : 'night');
   const farg = dalig ? PAL.rod0 : PAL.lykt1;
   rader.forEach((r, i) => text(c, r, V.W / 2, y + 5 + i * LINE, { align: 'c', color: farg }));

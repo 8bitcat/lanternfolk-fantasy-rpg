@@ -723,6 +723,7 @@ export function drawTips(c) {
   button(c, skip.x, skip.y, skip.w, skip.h, L(['Skip guide', 'Hoppa över']), () => { S.guide = GUIDE_DONE; persist(); G.st8('guide_hoppad'); }, { kind: 'night' });
   G.rects.tipSkip = skip;
   if (r) rects.push(r);
+  G.skydd.push({ x: bx, y: by - 3, w: bw, h: bh + 3 }); if (r) G.skydd.push(r);
   focusOnly(rects);
 }
 void iconButton; void meter; void ITEM; void PRODUCTS; void owns; void markOffer; void now; void collectCamp; void dailyOpen; void giantOpen; void power; void TREE_LV;
